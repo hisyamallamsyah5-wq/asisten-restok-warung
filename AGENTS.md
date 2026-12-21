@@ -109,6 +109,10 @@ docs/                  kontrak, PRD, spec
 
 Format `<jenis>: <ringkasan Bahasa Indonesia>`, misalnya `feat: transaksi kasir dengan stok aman`. Jenis: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`. Satu commit hanya menyentuh satu stack.
 
+## Branch
+
+Branch tetap: `frontend`, `backend`, `agen`, dan `main`. Sebelum mengubah kode, cek branch aktif (`git branch --show-current`). Kalau tidak cocok dengan folder yang akan diubah (misalnya sedang di `frontend` tapi diminta mengubah `backend/`), berhenti dan beri tahu pengguna. Jangan push ke `main`.
+
 ## Pernyataan penggunaan AI
 
 Lomba mewajibkan tim mendeklarasikan alat AI yang dipakai (Surat Pernyataan Orisinalitas). Asisten AI yang dipakai untuk menulis kode di repo ini termasuk yang dideklarasikan.

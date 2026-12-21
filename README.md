@@ -106,7 +106,7 @@ cd frontend && npm test
 ## Aturan singkat
 
 - Jangan commit `.env`, `.env.local`, atau kunci API apa pun.
-- Kerja di branch sendiri (`fe/...`, `be/...`, `ai/...`), merge ke `main` lewat PR yang di-approve satu orang.
+- Kerja di branch stack (`frontend`, `backend`, `agen`), merge ke `main` lewat PR yang di-approve satu orang, paling lambat setiap 2 hari.
 - Semua data adalah data sintetis.
 
 Detailnya ada di [`CONTRIBUTING.md`](CONTRIBUTING.md).

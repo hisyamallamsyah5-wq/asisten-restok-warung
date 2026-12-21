@@ -18,7 +18,7 @@ Dokumen asal: *Rencana implementasi: Asisten Restok Warung* (bagian *Kontrak ber
 - Tool berisiko hanya dua: `kirim_pesanan` dan `ubah_harga_jual`.
 - Agen maksimal 12 langkah per run.
 - Fitur dibekukan 3 Januari 2027. Kumpul karya 6 Januari 2027 23.59 WIB. Link harus tetap hidup sampai 19 Januari 2027.
-- Kerja di branch masing-masing (`fe/...`, `be/...`, `ai/...`), merge ke `main` lewat pull request yang dicek satu orang lain.
+- Kerja di branch stack masing-masing (`frontend`, `backend`, `agen`), merge ke `main` lewat pull request yang dicek satu orang lain, paling lambat setiap 2 hari.
 
 ## 2. Fokus review
 

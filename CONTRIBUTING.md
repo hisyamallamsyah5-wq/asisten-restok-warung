@@ -27,20 +27,40 @@ Mau mengubah file di folder orang lain? Kabari pemiliknya dulu di grup.
 
 ## 3. Branch
 
-- `main` selalu bisa di-deploy. Tidak boleh push langsung ke `main`.
-- Nama branch: `<bagian>/<kode-tugas>-<ringkas>`, huruf kecil, pakai tanda hubung.
-  - `fe/h2-layar-kasir`
-  - `be/s2-transaksi`
-  - `ai/n1-tool-agen`
-  - `docs/i3-proposal`
-- Satu branch untuk satu tugas (atau satu bagian tugas). Jangan menumpuk banyak fitur di satu branch.
-- Sebelum membuka PR, ambil perubahan terbaru dari `main`:
-  ```bash
-  git checkout main
-  git pull
-  git checkout fe/h2-layar-kasir
-  git merge main
-  ```
+Ada empat branch tetap. Tidak ada yang push langsung ke `main`.
+
+| Branch | Isinya | Dipakai oleh |
+|---|---|---|
+| `main` | Versi stabil yang di-deploy ke Vercel dan backend production | semua (hanya lewat PR) |
+| `frontend` | Semua perubahan di `frontend/` | Haykal |
+| `backend` | Semua perubahan di `backend/` selain `app/agen/`, termasuk `scripts/` dan `migrations/` | Syahla, Isam |
+| `agen` | Perubahan di `backend/app/agen/`, `backend/app/db/agen.py`, `backend/app/routers/agen.py`, `backend/tests/agen/`, `backend/scripts/uji_skenario.py` | Naira |
+
+Perubahan `docs/`, `README.md`, dan file di root ikut branch orang yang mengubahnya.
+
+### Alur harian
+
+```bash
+# 1. Mulai kerja: pindah ke branch stack, ambil perubahan terbaru
+git switch backend
+git pull                      # perubahan teman satu branch
+git pull origin main          # perubahan stack lain yang sudah masuk main
+
+# 2. Kerja, commit kecil-kecil
+git add .
+git commit -m "feat: ..."
+
+# 3. Kirim
+git push
+```
+
+### Aturan supaya tidak konflik
+
+- **Merge ke `main` sering.** Buka PR `<branch stack> → main` setiap satu tugas selesai, atau paling lambat setiap 2 hari. Branch yang lama tidak di-merge akan menumpuk konflik menjelang deadline.
+- **Setelah PR di-merge, ambil lagi `main`:** `git pull origin main` di branch stack.
+- **Satu branch dipakai dua orang (`backend`): selalu `git pull` sebelum mulai kerja dan sebelum `git push`.** Kalau push ditolak, jalankan `git pull` dulu, selesaikan konflik kalau ada, lalu push lagi.
+- **Jangan menyentuh folder stack lain di branch-mu.** Butuh perubahan di stack lain? Minta pemiliknya.
+- Jangan `git push --force` ke branch bersama.
 
 ## 4. Commit
 
@@ -78,14 +98,15 @@ cd frontend && npm test              # frontend
 
 ## 6. Pull request
 
-1. Push branch, buka PR ke `main`.
-2. Judul PR sama dengan format commit. Isi deskripsi dengan:
+1. Push branch stack-mu, buka PR dari branch itu ke `main`.
+2. Judul PR: `<branch> → main: <ringkasan>`, misalnya `backend → main: S2 transaksi kasir`. Isi deskripsi dengan:
    - Kode tugas (misalnya S2, H4).
    - Apa yang berubah.
    - Cara mengetesnya.
    - Screenshot kalau ada perubahan tampilan.
 3. Minta review ke reviewer default (tabel di atas). Minimal satu approve, dan CI (GitHub Actions) harus hijau sebelum merge.
-4. Merge pakai **Squash and merge**, lalu hapus branch-nya.
+4. Merge pakai **Create a merge commit** (bukan Squash), dan **jangan hapus branch-nya**, karena branch stack dipakai terus.
+5. Setelah merge, semua orang di branch itu menjalankan `git pull origin main`.
 
 ### Checklist sebelum minta review
 
