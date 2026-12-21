@@ -1,0 +1,26 @@
+# Versi dikunci supaya semua anggota tim dan server memakai versi yang sama.
+# Ubah versi lewat PR, lalu kabari tim (versi ini juga dicatat di proposal bab D).
+
+# web
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+
+# database (Supabase Postgres)
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10
+
+# data dan konfigurasi
+pydantic==2.14.4
+python-dotenv==1.2.4
+
+# layanan luar
+google-genai==3.12.0
+resend==2.60.0
+
+# login
+pyjwt==2.15.1
+bcrypt==5.1.0
+
+# tes
+pytest==9.2.0
+httpx==0.29.0

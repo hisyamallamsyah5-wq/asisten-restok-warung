@@ -1,0 +1,2 @@
+-- Skema Postgres semua tabel di desain + pengguna + penomoran_struk + run_agen.riwayat jsonb.
+-- Nyalakan RLS di semua tabel. Pemilik: Isam + Syahla (Tugas I2, S1).

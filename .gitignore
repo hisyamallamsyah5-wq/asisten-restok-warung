@@ -1,0 +1,22 @@
+# rahasia
+.env
+.env.local
+.env.*.local
+.env.test
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node
+node_modules/
+.next/
+out/
+coverage/
+
+# lain-lain
+.DS_Store
+.vercel

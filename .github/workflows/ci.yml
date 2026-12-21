@@ -1,0 +1,67 @@
+# Menjalankan tes setiap ada push ke main dan setiap pull request.
+# PR baru boleh di-merge kalau semua job ini hijau.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend (pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: warung_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Tes di CI memakai Postgres sementara, bukan Supabase. Tidak ada kunci asli di sini.
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/warung_test
+      DATABASE_URL_TEST: postgresql+psycopg://postgres:postgres@localhost:5432/warung_test
+      SESSION_SECRET: kunci-khusus-ci
+      GEMINI_API_KEY: ""
+      GEMINI_MODEL: ""
+      RESEND_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: pytest
+
+  frontend:
+    name: Frontend (lint, tes, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      BACKEND_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
