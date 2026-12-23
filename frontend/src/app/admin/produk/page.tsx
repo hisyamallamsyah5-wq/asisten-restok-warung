@@ -1,4 +1,4 @@
-// Tabel produk + Barang diterima (H3).
+// Tabel produk, tambah / ubah / hapus barang, Barang diterima (H3).
 // Pemilik: Haykal. Lihat docs/prd-frontend.md dan docs/spec-frontend.md.
 export default function ProdukPage() {
   return (

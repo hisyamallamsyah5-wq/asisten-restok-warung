@@ -1,2 +1,3 @@
--- Skema Postgres semua tabel di desain + pengguna + penomoran_struk + run_agen.riwayat jsonb.
+-- Skema Postgres semua tabel.
+-- 17 tabel, daftar dan aturannya di docs/kontrak.md bagian 5.
 -- Nyalakan RLS di semua tabel. Pemilik: Isam + Syahla (Tugas I2, S1).
