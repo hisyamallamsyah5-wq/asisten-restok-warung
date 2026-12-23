@@ -135,7 +135,7 @@ Default `model` adalah Gemini lewat `google-genai`, nama model dari env `GEMINI_
 File: `prompt.py`, `app/routers/agen.py`, `scripts/uji_skenario.py`.
 
 - [ ] `INSTRUKSI_SISTEM` (AG-40 s.d. AG-46): peran asisten warung; `tulis_rencana` dulu untuk tugas lebih dari satu langkah; data warung wajib lewat tool, dilarang menebak angka; jangan melebihi budget; tolak sopan pertanyaan di luar urusan warung; jawab singkat Bahasa Indonesia; tanggal hari ini (WIB) disisipkan otomatis.
-- [ ] Route (login wajib):
+- [ ] Route (khusus pemilik, pakai `butuh_pemilik`):
   - `POST /api/agen/run`: pesan kosong → 400; buat run `berjalan`; jalankan di `BackgroundTasks`; balas 202 `{ status: 'berjalan' }` langsung.
   - `GET /api/agen/run/{id}`: `{ status, langkah, aksi }` atau 404.
   - `GET /api/agen/run` (AG-36): daftar run untuk halaman Riwayat.

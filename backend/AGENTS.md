@@ -90,7 +90,7 @@ buat_data_seed(benih: int) -> dict   # { produk, supplier, harga_supplier, trans
   ```
 - [ ] `data_seed.py` (BE-10 s.d. BE-13): pakai `random.Random(benih)`, bukan `random.random()` global. Nama barang warung asli (telur, gula, minyak, beras, mi instan, kopi sachet, ...), nama supplier fiktif, ID uuid dibuat dari pengacak yang sama supaya tetap deterministik.
 - [ ] `001_skema.sql` (BE-03): 12 tabel di `docs/kontrak.md` bagian 5, `ENABLE ROW LEVEL SECURITY` di setiap tabel. Jalankan di SQL Editor Supabase (proyek utama dan proyek tes).
-- [ ] `seed.py` (BE-14): kosongkan tabel, isi `buat_data_seed(42)`, buat akun pemilik demo (password di-hash bcrypt, nilainya dari env, bukan ditulis di kode). Jalankan `python -m scripts.seed`, cek di dasbor Supabase ada 25 produk.
+- [ ] `seed.py` (BE-14): kosongkan tabel, isi `buat_data_seed(42)`, buat akun demo kasir dan pemilik dengan kolom `peran` (password di-hash bcrypt, nilainya dari env `PASSWORD_DEMO_KASIR` dan `PASSWORD_DEMO_PEMILIK`, bukan ditulis di kode). Jalankan `python -m scripts.seed`, cek di dasbor Supabase ada 25 produk.
 - [ ] Commit `feat: skema dan data sintetis untuk demo`.
 
 ### S1: Fondasi dan deploy pertama (Syahla, 22–23 Des)
@@ -161,18 +161,26 @@ tolak_aksi(aksi_id: str, alasan: str) -> dict                            # { sta
 - [ ] Endpoint: `POST /api/aksi/{id}/setujui` (400, 409), `POST /api/aksi/{id}/tolak` (409).
 - [ ] Commit `feat: eksekusi aksi setelah persetujuan`.
 
-### S5: Login dan reset demo (Syahla, 2 Jan)
+### S5a: Login dan peran (Syahla, 28 Des, setelah S3)
 
-File: `app/auth.py`, `app/routers/auth.py`, `app/routers/demo.py`. Tes: `tests/test_auth.py`.
+Dikerjakan sebelum S4, karena layar kasir dan admin bergantung pada login.
 
-- [ ] Tes wajib: login benar → cookie `sesi`; password salah → 401; endpoint ber-Login "ya" tanpa cookie → 401.
-- [ ] Login (BE-50 s.d. BE-52) sesuai `docs/kontrak.md` bagian 8. Pasang dependency `butuh_pemilik` di semua endpoint ber-Login "ya", termasuk router agen (koordinasi dengan Naira).
+File: `app/auth.py`, `app/routers/auth.py`, `app/routers/produk.py`. Tes: `tests/test_auth.py`.
+
+- [ ] Tes wajib: login benar → cookie `sesi`; password salah → 401; endpoint selain `publik` tanpa cookie → 401; kasir memanggil endpoint khusus pemilik → 403 `Khusus pemilik`; `GET /api/produk` sebagai kasir → `harga_beli_terakhir` `null`, sebagai pemilik → terisi.
+- [ ] Login (BE-50 s.d. BE-52, BE-54) sesuai `docs/kontrak.md` bagian 8. Pasang `butuh_login` di endpoint `kasir + pemilik` dan `butuh_pemilik` di endpoint `pemilik`, termasuk router agen (koordinasi dengan Naira). Endpoint yang dibuat di S4 langsung memakai `butuh_pemilik`.
+- [ ] Commit `feat: login dengan peran kasir dan pemilik`.
+
+### S5b: Reset demo (Syahla, 2 Jan)
+
+File: `app/routers/demo.py`.
+
 - [ ] `POST /api/demo/reset` (BE-53): kosongkan tabel, isi ulang `buat_data_seed(42)`.
-- [ ] Commit `feat: login pemilik dan reset demo`.
+- [ ] Commit `feat: reset data demo`.
 
 ### X1: Uji alur lengkap (2–3 Jan, semua orang)
 
-Di link Vercel: transaksi + struk, stok dan omzet berubah, restok sampai email masuk ke inbox supplier tiruan, Setujui dua kali cepat = satu email, `/admin` tanpa login diarahkan ke `/login`, akun demo juri bisa masuk, `pytest` lulus.
+Di link Vercel: transaksi + struk, stok dan omzet berubah, restok sampai email masuk ke inbox supplier tiruan, Setujui dua kali cepat = satu email, `/admin` dan `/kasir` tanpa login diarahkan ke `/login`, akun kasir tidak bisa membuka admin, kedua akun demo juri bisa masuk, `pytest` lulus.
 
 ## Dilarang di backend
 
