@@ -1,0 +1,22 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "nama": "Gula Pasir",
+    "kategori": "Sembako",
+    "satuan": "kg",
+    "harga_jual": 18000,
+    "harga_beli_terakhir": 15000,
+    "stok": 12,
+    "stok_minimum": 5
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "nama": "Minyak Goreng",
+    "kategori": "Sembako",
+    "satuan": "liter",
+    "harga_jual": 19000,
+    "harga_beli_terakhir": 16500,
+    "stok": 6,
+    "stok_minimum": 4
+  }
+]
