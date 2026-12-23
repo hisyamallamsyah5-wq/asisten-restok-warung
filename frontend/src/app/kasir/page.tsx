@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useReducer, useState } from "react";
 import DialogBayar from "@/components/kasir/DialogBayar";
@@ -44,9 +45,14 @@ export default function KasirPage() {
             <Image src="/ikon-192.png" width={40} height={40} alt="" unoptimized className="rounded-xl" />
             <span className="text-sm font-bold text-blue-950 sm:text-base">Asisten Restok Warung</span>
           </div>
-          {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
-            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-950">Mode demo</span>
-          )}
+          <div className="flex items-center gap-2">
+            {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
+              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-950">Mode demo</span>
+            )}
+            <Link href="/login" className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-bold text-blue-900 underline underline-offset-4 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:text-sm">
+              Masuk pemilik
+            </Link>
+          </div>
         </div>
       </header>
 

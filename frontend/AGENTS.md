@@ -127,13 +127,13 @@ linkWhatsAppStruk(nomor: string, baseUrl: string): string
 
 File: `src/app/login/page.tsx`, `src/proxy.ts`, `src/app/admin/page.tsx`, `src/app/admin/produk/page.tsx`.
 
-- [ ] `/login` (FE-30): form email + password → `POST /api/auth/login` → ke `/admin`. Error 401 tampil "Email atau password salah".
-- [ ] `src/proxy.ts` (FE-31): sudah ada. `/admin/*` tanpa cookie `sesi` diarahkan ke `/login`. Ini hanya kenyamanan, keamanan sebenarnya dicek backend.
-- [ ] Tombol Keluar (FE-32): `POST /api/auth/logout` → ke `/login`.
-- [ ] `/admin` (FE-40 s.d. FE-42), memakai `GET /api/dasbor`: omzet hari ini, jumlah transaksi, stok menipis, kartu "Menunggu persetujuan" yang menautkan ke Asisten.
-- [ ] `/admin/produk` (FE-43, FE-44): tabel barang + tombol "Barang diterima" → input jumlah → `POST /api/produk/{id}/terima`. Jumlah ≤ 0 ditolak sebelum dikirim.
-- [ ] Tombol "Reset data demo" (FE-45) dengan konfirmasi → `POST /api/demo/reset`.
-- [ ] Commit `feat: login, dasbor, dan produk`.
+- [x] `/login` (FE-30): form email + password → `POST /api/auth/login` → ke `/admin`. Error 401 tampil "Email atau password salah".
+- [x] `src/proxy.ts` (FE-31): sudah ada. `/admin/*` tanpa cookie `sesi` diarahkan ke `/login`. Ini hanya kenyamanan, keamanan sebenarnya dicek backend.
+- [x] Tombol Keluar (FE-32): `POST /api/auth/logout` → ke `/login`.
+- [x] `/admin` (FE-40 s.d. FE-42), memakai `GET /api/dasbor`: omzet hari ini, jumlah transaksi, stok menipis, kartu "Menunggu persetujuan" yang menautkan ke Asisten.
+- [x] `/admin/produk` (FE-43, FE-44): tabel barang + tombol "Barang diterima" → input jumlah → `POST /api/produk/{id}/terima`. Jumlah ≤ 0 ditolak sebelum dikirim.
+- [x] Tombol "Reset data demo" (FE-45) dengan konfirmasi → `POST /api/demo/reset`.
+- [x] Commit `feat: login, dasbor, dan produk`.
 
 ### H4: Halaman Asisten (29 Des – 1 Jan)
 

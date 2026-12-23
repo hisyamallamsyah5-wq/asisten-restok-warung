@@ -7,8 +7,8 @@ export class ErrorApi extends Error {
 export async function api<T>(path: `/api/${string}`, init?: RequestInit): Promise<T> {
   let respons: Response;
   if (process.env.NEXT_PUBLIC_PAKAI_MOCK === "1") {
-    const { responsKasirMock } = await import("../mock/kasir");
-    respons = await responsKasirMock(path, init);
+    const { responsMock } = await import("../mock/api");
+    respons = await responsMock(path, init);
   } else {
     try {
       respons = await fetch(path, { ...init, credentials: "include" });

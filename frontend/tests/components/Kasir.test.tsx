@@ -36,19 +36,7 @@ const server = setupServer(
   http.get("*/api/produk", () => HttpResponse.json([gula])),
 );
 
-beforeAll(() => {
-  server.listen({ onUnhandledFrame: "error" });
-  if (!HTMLDialogElement.prototype.showModal) {
-    // jsdom belum menyediakan perilaku dialog modal.
-    Object.assign(HTMLDialogElement.prototype, {
-      showModal(this: HTMLDialogElement) { this.open = true; },
-      close(this: HTMLDialogElement) {
-        this.open = false;
-        this.dispatchEvent(new Event("close"));
-      },
-    });
-  }
-});
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 beforeEach(() => vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", ""));
 afterEach(() => {
   cleanup();

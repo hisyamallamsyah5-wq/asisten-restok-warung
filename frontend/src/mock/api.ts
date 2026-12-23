@@ -1,3 +1,4 @@
+import akun from "./akun.json";
 import produkAwal from "./produk.json";
 import type { ItemKeranjang, Produk, StrukLengkap } from "@/lib/types";
 
@@ -9,6 +10,7 @@ type Pembayaran = {
 };
 
 const kunciDemo = "restok-warung-kasir-demo";
+const sesiDemo = "sesi=restok-warung-demo";
 const tanggalStruk = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Jakarta",
   year: "numeric",
@@ -72,18 +74,48 @@ function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response
   return Response.json({ nomor_struk, total, kembalian });
 }
 
-export async function responsKasirMock(path: string, init?: RequestInit): Promise<Response> {
+function punyaSesiDemo(): boolean {
+  return document.cookie.split("; ").includes(sesiDemo);
+}
+
+function ringkasDasbor(): Response {
+  const { produk, struk } = bacaData();
+  const hariIni = tanggalStruk.format(new Date());
+  const transaksiHariIni = struk.filter((nota) => tanggalStruk.format(new Date(nota.dibuat_pada)) === hariIni);
+  return Response.json({
+    omzet_hari_ini: transaksiHariIni.reduce((omzet, nota) => omzet + nota.total, 0),
+    jumlah_transaksi_hari_ini: transaksiHariIni.length,
+    stok_menipis: produk.filter((barang) => barang.stok < barang.stok_minimum),
+    aksi_menunggu: 0,
+  });
+}
+
+function terimaBarang(id: string, jumlah: number): Response {
+  if (!Number.isSafeInteger(jumlah) || jumlah <= 0) {
+    return Response.json({ error: "Validasi: jumlah harus lebih dari 0" }, { status: 400 });
+  }
+  const data = bacaData();
+  const barang = data.produk.find((item) => item.id === id);
+  if (!barang) return Response.json({ error: "Produk tidak ditemukan" }, { status: 404 });
+  const hasil: Produk = { ...barang, stok: barang.stok + jumlah };
+  data.produk = data.produk.map((item) => item.id === id ? hasil : item);
+  localStorage.setItem(kunciDemo, JSON.stringify(data));
+  return Response.json(hasil);
+}
+
+async function ubahDataDemo(kerjakan: () => Response): Promise<Response> {
+  // Satukan penulisan demo dari beberapa tab pada browser yang sama.
+  return navigator.locks ? navigator.locks.request(kunciDemo, kerjakan) : kerjakan();
+}
+
+export async function responsMock(path: string, init?: RequestInit): Promise<Response> {
   const metode = init?.method?.toUpperCase() ?? "GET";
   try {
     if (metode === "GET" && path === "/api/produk") return Response.json(bacaData().produk);
 
     if (metode === "POST" && path === "/api/transaksi" && typeof init?.body === "string") {
       const pembayaran: Pembayaran = JSON.parse(init.body);
-      // Satukan penulisan demo dari beberapa tab pada browser yang sama.
-      if (navigator.locks) {
-        return await navigator.locks.request(kunciDemo, () => simpanTransaksi(pembayaran));
-      }
-      return simpanTransaksi(pembayaran);
+      return await ubahDataDemo(() => simpanTransaksi(pembayaran));
     }
 
     if (metode === "GET" && path.startsWith("/api/struk/")) {
@@ -92,6 +124,39 @@ export async function responsKasirMock(path: string, init?: RequestInit): Promis
       return nota
         ? Response.json(nota)
         : Response.json({ error: "Struk tidak ditemukan" }, { status: 404 });
+    }
+
+    if (metode === "POST" && path === "/api/auth/login" && typeof init?.body === "string") {
+      const { email, password } = JSON.parse(init.body);
+      if (email !== akun.email || password !== akun.password) {
+        return Response.json({ error: "Email atau password salah" }, { status: 401 });
+      }
+      // Cookie ini hanya penanda sesi dalam mode mock di browser.
+      document.cookie = `${sesiDemo}; Path=/; SameSite=Lax`;
+      return punyaSesiDemo()
+        ? Response.json({ email: akun.email })
+        : Response.json({ error: "Sesi demo tidak bisa disimpan di browser ini" }, { status: 503 });
+    }
+
+    if (!punyaSesiDemo()) return Response.json({ error: "Silakan masuk dulu" }, { status: 401 });
+
+    if (metode === "POST" && path === "/api/auth/logout") {
+      document.cookie = "sesi=; Path=/; SameSite=Lax; Max-Age=0";
+      return Response.json({ ok: true });
+    }
+    if (metode === "GET" && path === "/api/dasbor") return ringkasDasbor();
+
+    const cocokProduk = /^\/api\/produk\/([^/]+)\/terima$/.exec(path);
+    if (metode === "POST" && cocokProduk && typeof init?.body === "string") {
+      const { jumlah } = JSON.parse(init.body);
+      const id = decodeURIComponent(cocokProduk[1]);
+      return await ubahDataDemo(() => terimaBarang(id, jumlah));
+    }
+    if (metode === "POST" && path === "/api/demo/reset") {
+      return await ubahDataDemo(() => {
+        localStorage.removeItem(kunciDemo);
+        return Response.json({ ok: true });
+      });
     }
   } catch {
     return Response.json({ error: "Data demo tidak bisa diakses di browser ini" }, { status: 500 });

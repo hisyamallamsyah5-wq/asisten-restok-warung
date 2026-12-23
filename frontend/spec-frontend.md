@@ -11,6 +11,13 @@ Pemilik: Haykal. Folder: `frontend/`. Tugas terkait: H1–H5.
 - Helper API memakai path relatif, mengirim cookie sesi, dan mengarahkan halaman admin ke `/login` saat menerima 401. Tipe mengikuti kontrak, dengan format Rupiah dan waktu WIB.
 - Tes H1, lint, dan build produksi lulus. Manifest, ikon, pengalihan, serta navigasi diperiksa lewat HTTP lokal. Pemasangan dari Chrome Android belum diverifikasi di perangkat.
 
+### H2 — disetujui
+
+- `/kasir` menyediakan pencarian, jumlah barang sesuai stok, pembayaran tunai dan non-tunai, serta kembalian. Keranjang tetap terisi saat API menolak transaksi karena stok tidak cukup.
+- `/struk/[nomor]` menampilkan rincian, total, waktu WIB, tautan WhatsApp, dan tombol Transaksi baru. Nama yang ditampilkan adalah Warung Restok.
+- Tampilan memakai kartu terang, judul Bricolage Grotesque, teks Plus Jakarta Sans, dan palet biru-krem. Keranjang di bawah katalog pada HP dan di samping pada tablet.
+- Alur tiga barang sampai struk, perubahan stok, dan pemuatan ulang struk diperiksa di browser lokal dengan data sintetis. Tes H2, lint, dan build produksi lulus. Struk mock tersimpan di browser yang membuat transaksi.
+
 ## Stack
 
 | Bagian | Pilihan |
