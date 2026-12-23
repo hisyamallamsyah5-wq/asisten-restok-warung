@@ -104,7 +104,7 @@ File: `src/app/layout.tsx`, `src/app/manifest.ts`, `public/ikon-192.png`, `publi
 - [x] `manifest.ts` (FE-01): sudah ada, tinggal tambahkan dua ikon di `public/`.
 - [x] `admin/layout.tsx` + `NavAdmin` (FE-02): Dasbor, Produk, Asisten, Laporan, Riwayat, Keluar.
 - [ ] Selesai kalau: di Chrome Android muncul "Tambahkan ke layar utama" dan aplikasi terbuka layar penuh.
-- [ ] Commit `feat: kerangka aplikasi dan PWA`.
+- [x] Commit `feat: kerangka aplikasi dan PWA`.
 
 ### H2: Kasir dan struk digital (24–27 Des)
 
@@ -115,13 +115,13 @@ keranjangReducer(state: Keranjang, aksi: AksiKeranjang): Keranjang   // tambah, 
 linkWhatsAppStruk(nomor: string, baseUrl: string): string
 ```
 
-- [ ] Tes wajib:
+- [x] Tes wajib:
   - Tambah melebihi stok: jumlah tetap, `peringatan === 'Stok Gula Pasir tinggal 1'`.
   - `total` = Σ harga_jual × jumlah.
   - `linkWhatsAppStruk('TRX-20261224-0001', 'https://contoh.vercel.app')` = `'https://wa.me/?text=' + encodeURIComponent('Struk belanja Anda: https://contoh.vercel.app/struk/TRX-20261224-0001')`.
-- [ ] Layar kasir (FE-10 s.d. FE-16), memakai `GET /api/produk` dan `POST /api/transaksi`: grid barang (nama, harga, sisa stok), cari, keranjang di bawah (HP) atau samping (tablet), Bayar → Tunai / Non-tunai → uang diterima → kembalian. Error 409 ditampilkan, keranjang **tidak** dikosongkan. Sukses → `/struk/<nomor_struk>`.
-- [ ] Struk (FE-20 s.d. FE-23), memakai `GET /api/struk/{nomor}`, publik: nama warung, nomor, waktu WIB, barang, total, tunai, kembalian, tombol "Kirim via WhatsApp", tombol "Transaksi baru". 404 → "Struk tidak ditemukan".
-- [ ] Commit `feat: layar kasir dan struk digital`.
+- [x] Layar kasir (FE-10 s.d. FE-16), memakai `GET /api/produk` dan `POST /api/transaksi`: grid barang (nama, harga, sisa stok), cari, keranjang di bawah (HP) atau samping (tablet), Bayar → Tunai / Non-tunai → uang diterima → kembalian. Error 409 ditampilkan, keranjang **tidak** dikosongkan. Sukses → `/struk/<nomor_struk>`.
+- [x] Struk (FE-20 s.d. FE-23), memakai `GET /api/struk/{nomor}`, publik: nama warung, nomor, waktu WIB, barang, total, tunai, kembalian, tombol "Kirim via WhatsApp", tombol "Transaksi baru". 404 → "Struk tidak ditemukan".
+- [x] Commit `feat: layar kasir dan struk digital`.
 
 ### H3: Login, dasbor, produk (27–29 Des)
 

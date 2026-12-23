@@ -1,16 +1,22 @@
-import type { Produk } from "./types";
+export class ErrorApi extends Error {
+  constructor(public readonly status: number, pesan: string) {
+    super(pesan);
+  }
+}
 
 export async function api<T>(path: `/api/${string}`, init?: RequestInit): Promise<T> {
+  let respons: Response;
   if (process.env.NEXT_PUBLIC_PAKAI_MOCK === "1") {
-    const metode = init?.method?.toUpperCase() ?? "GET";
-    if (metode === "GET" && path === "/api/produk") {
-      const { default: produk } = await import("../mock/produk.json");
-      return (produk satisfies Produk[]) as T;
+    const { responsKasirMock } = await import("../mock/kasir");
+    respons = await responsKasirMock(path, init);
+  } else {
+    try {
+      respons = await fetch(path, { ...init, credentials: "include" });
+    } catch (error) {
+      if (init?.signal?.aborted) throw error;
+      throw new Error("Tidak bisa terhubung ke server. Coba lagi.");
     }
-    throw new Error("Data contoh untuk permintaan ini belum tersedia");
   }
-
-  const respons = await fetch(path, { ...init, credentials: "include" });
   if (respons.ok) return respons.json();
 
   if (respons.status === 401 && typeof window !== "undefined") {
@@ -22,5 +28,5 @@ export async function api<T>(path: `/api/${string}`, init?: RequestInit): Promis
 
   const isi = (await respons.json().catch(() => null)) as { error?: unknown } | null;
   const pesan = typeof isi?.error === "string" ? isi.error : "Permintaan ke server gagal";
-  throw new Error(pesan);
+  throw new ErrorApi(respons.status, pesan);
 }

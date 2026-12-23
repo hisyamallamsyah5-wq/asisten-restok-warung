@@ -18,5 +18,65 @@
     "harga_beli_terakhir": 16500,
     "stok": 6,
     "stok_minimum": 4
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "nama": "Beras Medium",
+    "kategori": "Sembako",
+    "satuan": "kg",
+    "harga_jual": 16000,
+    "harga_beli_terakhir": 13500,
+    "stok": 24,
+    "stok_minimum": 8
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "nama": "Telur Ayam",
+    "kategori": "Bahan Dapur",
+    "satuan": "butir",
+    "harga_jual": 2500,
+    "harga_beli_terakhir": 2000,
+    "stok": 3,
+    "stok_minimum": 12
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "nama": "Mi Goreng",
+    "kategori": "Makanan",
+    "satuan": "bungkus",
+    "harga_jual": 3500,
+    "harga_beli_terakhir": 2800,
+    "stok": 28,
+    "stok_minimum": 10
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "nama": "Susu UHT",
+    "kategori": "Minuman",
+    "satuan": "kotak",
+    "harga_jual": 6500,
+    "harga_beli_terakhir": 5000,
+    "stok": 9,
+    "stok_minimum": 5
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "nama": "Kopi Susu",
+    "kategori": "Minuman",
+    "satuan": "saset",
+    "harga_jual": 2000,
+    "harga_beli_terakhir": 1400,
+    "stok": 16,
+    "stok_minimum": 6
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "nama": "Tepung Terigu",
+    "kategori": "Bahan Dapur",
+    "satuan": "kg",
+    "harga_jual": 14000,
+    "harga_beli_terakhir": 11500,
+    "stok": 0,
+    "stok_minimum": 4
   }
 ]
