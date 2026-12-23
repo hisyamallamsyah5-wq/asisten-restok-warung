@@ -51,7 +51,7 @@ src/app/            halaman (App Router)
 src/components/     komponen; kasir/ dan asisten/ untuk komponen khusus halaman
 src/hooks/          hooks (usePollingRun)
 src/lib/            types.ts, format.ts, api.ts, keranjang.ts
-src/proxy.ts        proteksi /admin/*
+src/proxy.ts        proteksi /admin/* dan /kasir
 tests/              tes, mencerminkan src/
 ```
 
@@ -100,7 +100,7 @@ File: `src/app/layout.tsx`, `src/app/manifest.ts`, `public/ikon-192.png`, `publi
   ```
   Pakai `Intl.NumberFormat('id-ID')` dan `Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta' })`, lalu rapikan hasilnya (tanpa spasi setelah "Rp").
 - [ ] `types.ts`: salin persis dari `docs/kontrak.md` bagian 6.
-- [ ] `api.ts`: satu fungsi `api<T>(path, init?)` dengan `credentials: 'include'`. Respons tidak `ok` → baca `{ error }` → `throw new Error(error)`. Status 401 di halaman admin → ke `/login`. Kalau `NEXT_PUBLIC_PAKAI_MOCK=1`, ambil dari `src/mock/`.
+- [ ] `api.ts`: satu fungsi `api<T>(path, init?)` dengan `credentials: 'include'`. Respons tidak `ok` → baca `{ error }` → `throw new Error(error)`. Status 401 di halaman admin atau kasir → ke `/login`. Kalau `NEXT_PUBLIC_PAKAI_MOCK=1`, ambil dari `src/mock/`.
 - [ ] `manifest.ts` (FE-01): sudah ada, tinggal tambahkan dua ikon di `public/`.
 - [ ] `admin/layout.tsx` + `NavAdmin` (FE-02): Dasbor, Produk, Asisten, Laporan, Riwayat, Keluar.
 - [ ] Selesai kalau: di Chrome Android muncul "Tambahkan ke layar utama" dan aplikasi terbuka layar penuh.
@@ -127,9 +127,10 @@ linkWhatsAppStruk(nomor: string, baseUrl: string): string
 
 File: `src/app/login/page.tsx`, `src/proxy.ts`, `src/app/admin/page.tsx`, `src/app/admin/produk/page.tsx`.
 
-- [ ] `/login` (FE-30): form email + password → `POST /api/auth/login` → ke `/admin`. Error 401 tampil "Email atau password salah".
-- [ ] `src/proxy.ts` (FE-31): sudah ada. `/admin/*` tanpa cookie `sesi` diarahkan ke `/login`. Ini hanya kenyamanan, keamanan sebenarnya dicek backend.
-- [ ] Tombol Keluar (FE-32): `POST /api/auth/logout` → ke `/login`.
+- [ ] `/login` (FE-30): form email + password → `POST /api/auth/login` → kasir ke `/kasir`, pemilik ke `/admin` (FE-33). Error 401 tampil "Email atau password salah".
+- [ ] `src/proxy.ts` (FE-31): sudah ada untuk `/admin/*`, tambahkan `/kasir` ke `matcher`. Tanpa cookie `sesi` diarahkan ke `/login`. Ini hanya kenyamanan, keamanan sebenarnya dicek backend.
+- [ ] Batas peran (FE-34): `admin/layout.tsx` membaca `GET /api/auth/saya`, kasir diarahkan ke `/kasir`. Link ke admin di layar kasir hanya tampil untuk pemilik.
+- [ ] Tombol Keluar di admin dan layar kasir (FE-32): `POST /api/auth/logout` → ke `/login`.
 - [ ] `/admin` (FE-40 s.d. FE-42), memakai `GET /api/dasbor`: omzet hari ini, jumlah transaksi, stok menipis, kartu "Menunggu persetujuan" yang menautkan ke Asisten.
 - [ ] `/admin/produk` (FE-43, FE-44): tabel barang + tombol "Barang diterima" → input jumlah → `POST /api/produk/{id}/terima`. Jumlah ≤ 0 ditolak sebelum dikirim.
 - [ ] Tombol "Reset data demo" (FE-45) dengan konfirmasi → `POST /api/demo/reset`.
@@ -171,7 +172,7 @@ File: `src/app/admin/laporan/page.tsx`, `src/app/admin/riwayat/page.tsx`.
 
 ### X1: Uji alur lengkap (2–3 Jan, semua orang)
 
-Di link Vercel, dari HP dan laptop: jual 3 barang dan bagikan struk, dasbor berubah, restok sampai kartu persetujuan → Ubah jumlah → Setujui, Tolak dengan alasan, Setujui dua kali cepat, `/admin` tanpa login diarahkan ke `/login`, `npm test` lulus.
+Di link Vercel, dari HP dan laptop: jual 3 barang dan bagikan struk, dasbor berubah, restok sampai kartu persetujuan → Ubah jumlah → Setujui, Tolak dengan alasan, Setujui dua kali cepat, `/admin` dan `/kasir` tanpa login diarahkan ke `/login`, akun kasir tidak bisa membuka admin, `npm test` lulus.
 
 ## Dilarang di frontend
 
