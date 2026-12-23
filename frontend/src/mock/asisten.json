@@ -1,0 +1,25 @@
+{
+  "rencana": [
+    { "tool": "cek_stok", "judul": "Cek stok warung" },
+    { "tool": "lihat_penjualan", "judul": "Tinjau penjualan" },
+    { "tool": "cari_harga_supplier", "judul": "Bandingkan harga supplier" },
+    { "tool": "buat_draft_pesanan", "judul": "Susun draf belanja" },
+    { "tool": "kirim_pesanan", "judul": "Minta persetujuan pemilik" }
+  ],
+  "pesanan": {
+    "nama_supplier": "Toko Grosir Maju",
+    "budget": 2000000,
+    "items": [
+      { "produk_id": "00000000-0000-4000-8000-000000000003", "nama": "Beras Medium", "jumlah": 30, "harga_beli": 15000, "alasan": "Siapkan stok cadangan untuk penjualan pekan depan." },
+      { "produk_id": "00000000-0000-4000-8000-000000000002", "nama": "Minyak Goreng", "jumlah": 20, "harga_beli": 16500, "alasan": "Persediaan mendekati batas minimum." },
+      { "produk_id": "00000000-0000-4000-8000-000000000004", "nama": "Telur Ayam", "jumlah": 100, "harga_beli": 2300, "alasan": "Stok tersisa di bawah batas minimum." }
+    ]
+  },
+  "harga": {
+    "produk_id": "00000000-0000-4000-8000-000000000004",
+    "nama": "Telur Ayam",
+    "harga_lama": 2500,
+    "harga_baru": 2800,
+    "alasan": "Contoh penyesuaian harga setelah harga beli supplier naik."
+  }
+}

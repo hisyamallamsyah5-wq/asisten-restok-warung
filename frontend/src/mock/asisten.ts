@@ -1,0 +1,176 @@
+import { objek, perintahBelanja, perintahHarga, perintahStok, type HasilRun } from "@/lib/asisten";
+import { formatRupiah } from "@/lib/format";
+import type { AksiTertunda, ItemPesanan, LangkahAgen, Produk, StatusRun } from "@/lib/types";
+import contoh from "./asisten.json";
+
+type IsiLangkah = Pick<LangkahAgen, "jenis" | "tool" | "input" | "output" | "teks">;
+type RunDemo = {
+  id: string;
+  mulai: number;
+  riwayat: LangkahAgen[];
+  langkahBaru: LangkahAgen[];
+  akhir: StatusRun;
+  aksi: AksiTertunda | null;
+  diputuskan: string[];
+};
+
+const kunciRun = "restok-warung-asisten-demo";
+
+function bacaRun(): RunDemo[] {
+  const data = localStorage.getItem(kunciRun);
+  return data === null ? [] : JSON.parse(data);
+}
+
+function simpanRun(semua: RunDemo[], run: RunDemo) {
+  localStorage.setItem(kunciRun, JSON.stringify([run, ...semua.filter(({ id }) => id !== run.id)]));
+}
+
+export function resetRunDemo() {
+  localStorage.removeItem(kunciRun);
+}
+
+function keadaan(run: RunDemo): HasilRun {
+  const terlihat = Math.max(1, Math.floor((Date.now() - run.mulai) / 1000) + 1);
+  const tuntas = terlihat >= run.langkahBaru.length;
+  return {
+    status: tuntas ? run.akhir : "berjalan",
+    langkah: [...run.riwayat, ...run.langkahBaru.slice(0, terlihat)],
+    aksi: tuntas ? run.aksi : null,
+  };
+}
+
+export function jumlahPersetujuanDemo(): number {
+  return bacaRun().filter((run) => keadaan(run).status === "menunggu_persetujuan").length;
+}
+
+function isiLangkah(jenis: IsiLangkah["jenis"], teks: string, tool: string | null = null, input: unknown = null, output: unknown = null): IsiLangkah {
+  return { jenis, teks, tool, input, output };
+}
+
+function fase(run: RunDemo, isi: IsiLangkah[], akhir: StatusRun, aksi: AksiTertunda | null = null): RunDemo {
+  const mulai = Date.now();
+  const riwayat = [...run.riwayat, ...run.langkahBaru];
+  const urutanAwal = riwayat.at(-1)?.urutan ?? 0;
+  return {
+    ...run, mulai, akhir, aksi, riwayat,
+    langkahBaru: isi.map((langkah, indeks) => ({
+      ...langkah, run_id: run.id, urutan: urutanAwal + indeks + 1,
+      dibuat_pada: new Date(mulai + indeks * 1000).toISOString(),
+    })),
+  };
+}
+
+function buatAksi(run: RunDemo, tool: AksiTertunda["tool"], argumen: AksiTertunda["argumen"]): AksiTertunda {
+  return { id: crypto.randomUUID(), run_id: run.id, tool, argumen, status: "menunggu", alasan_tolak: null };
+}
+
+function buatPesanan(run: RunDemo, items: ItemPesanan[], ringkas: IsiLangkah[]) {
+  const total = items.reduce((jumlah, barang) => jumlah + barang.jumlah * barang.harga_beli, 0);
+  const aksi = buatAksi(run, "kirim_pesanan", { ...contoh.pesanan, items, total });
+  return fase(run, [
+    ...ringkas,
+    isiLangkah("tool", "Draf belanja disusun", "buat_draft_pesanan", { ringkasan: "Barang, jumlah, dan harga supplier" }, { ringkasan: `Total ${formatRupiah(total)}` }),
+    isiLangkah("persetujuan", "Menunggu keputusan pemilik", "kirim_pesanan", { ringkasan: contoh.pesanan.nama_supplier }),
+  ], "menunggu_persetujuan", aksi);
+}
+
+function jalankan(run: RunDemo, pesan: string, produk: Produk[]): RunDemo {
+  const perintah = pesan.trim().toLocaleLowerCase("id-ID");
+  if (perintah === perintahBelanja.toLowerCase()) {
+    return buatPesanan(run, contoh.pesanan.items, [
+      isiLangkah("rencana", "Rencana belanja stok", "tulis_rencana", { langkah: contoh.rencana }),
+      isiLangkah("tool", "Stok diperiksa", "cek_stok", { ringkasan: "Produk dalam daftar kasir" }, { ringkasan: "Telur ayam perlu ditinjau untuk stok pekan depan." }),
+      isiLangkah("tool", "Penjualan ditinjau", "lihat_penjualan", { ringkasan: "Penjualan pekan ini" }, { ringkasan: "Beras, minyak, dan telur diprioritaskan dalam contoh ini." }),
+      isiLangkah("tool", "Supplier dipilih", "cari_harga_supplier", { ringkasan: "Beras, minyak, dan telur" }, { ringkasan: contoh.pesanan.nama_supplier }),
+    ]);
+  }
+  if (perintah === perintahStok.toLowerCase()) {
+    const menipis = produk.filter(({ stok, stok_minimum }) => stok < stok_minimum);
+    return fase(run, [
+      isiLangkah("tool", "Stok diperiksa", "cek_stok", { ringkasan: "Produk dalam daftar kasir" }, { ringkasan: `${menipis.length} produk di bawah stok minimum` }),
+      isiLangkah("jawaban", menipis.length
+        ? `Stok menipis: ${menipis.map(({ nama, stok, satuan }) => `${nama} (${stok} ${satuan})`).join(", ")}.`
+        : "Semua produk memenuhi stok minimum."),
+    ], "selesai");
+  }
+  if (perintah === perintahHarga.toLowerCase()) {
+    const aksi = buatAksi(run, "ubah_harga_jual", contoh.harga);
+    return fase(run, [
+      isiLangkah("tool", "Harga saat ini diperiksa", "cek_stok", { ringkasan: contoh.harga.nama }, { ringkasan: formatRupiah(contoh.harga.harga_lama) }),
+      isiLangkah("persetujuan", "Menunggu persetujuan harga baru", "ubah_harga_jual"),
+    ], "menunggu_persetujuan", aksi);
+  }
+  if (perintah === "simulasi gagal") {
+    return fase(run, [isiLangkah("error", "Asisten demo tidak dapat menyelesaikan perintah.")], "gagal");
+  }
+  return fase(run, [isiLangkah("jawaban", "Mode demo menyediakan contoh cek stok, belanja stok, dan perubahan harga. Pilih salah satu contoh pada kotak perintah.")], "selesai");
+}
+
+function errorApi(error: string, status: number): Response {
+  return Response.json({ error }, { status });
+}
+
+function putuskan(semua: RunDemo[], id: string, tolak: boolean, isi: unknown): Response {
+  const run = semua.find((item) => item.aksi?.id === id || item.diputuskan.includes(id));
+  if (!run) return errorApi("Aksi tidak ditemukan", 404);
+  if (run.diputuskan.includes(id)) return errorApi("Sudah diputuskan", 409);
+  const aksi = keadaan(run).aksi;
+  if (!aksi) return errorApi("Aksi belum siap diputuskan", 409);
+  const data = objek(isi);
+  const alasan = typeof data?.alasan === "string" ? data.alasan.trim() : "";
+  if (tolak && !alasan) return errorApi("Alasan penolakan wajib diisi", 400);
+
+  const status = tolak ? "ditolak" : "disetujui";
+  const sesudah = { ...run, diputuskan: [...run.diputuskan, id] };
+  const keputusan = isiLangkah("persetujuan", tolak ? "Pemilik menolak usulan" : "Pemilik menyetujui usulan", aksi.tool, null, {
+    ringkasan: alasan || "Disetujui untuk simulasi", disetujui: !tolak,
+  });
+  const asli = aksi.tool === "kirim_pesanan" ? aksi.argumen.items as ItemPesanan[] : [];
+  if (tolak && aksi.tool === "kirim_pesanan") {
+    const items = asli.map((item) => ({ ...item, jumlah: Math.ceil(item.jumlah / 2) }));
+    const rencana = contoh.rencana.slice(-2);
+    simpanRun(semua, buatPesanan(sesudah, items, [
+      keputusan, isiLangkah("rencana", "Revisi draf belanja", "tulis_rencana", { langkah: rencana }),
+    ]));
+  } else {
+    const ubahan = objek(data?.argumen)?.items;
+    let total = asli.reduce((nilai, item) => nilai + item.harga_beli * item.jumlah, 0);
+    if (aksi.tool === "kirim_pesanan" && ubahan !== undefined) {
+      if (!Array.isArray(ubahan) || ubahan.length !== asli.length || ubahan.some((item: unknown) => {
+        const kuantitas = objek(item)?.jumlah;
+        return typeof kuantitas !== "number" || !Number.isSafeInteger(kuantitas) || kuantitas <= 0;
+      })) return errorApi("Validasi: jumlah harus lebih dari 0", 400);
+      total = asli.reduce((nilai, item, indeks) => nilai + item.harga_beli * ubahan[indeks].jumlah, 0);
+      if (total > contoh.pesanan.budget) return errorApi("Validasi: total pesanan melebihi anggaran", 400);
+    }
+    const jawaban = tolak ? "Usulan perubahan harga demo ditolak."
+      : aksi.tool === "kirim_pesanan" ? `Persetujuan pesanan senilai ${formatRupiah(total)} tercatat di demo. Tidak ada email yang dikirim.`
+        : "Persetujuan harga tercatat di demo. Harga jual di kasir belum berubah.";
+    simpanRun(semua, fase(sesudah, [keputusan, isiLangkah("jawaban", jawaban)], "selesai"));
+  }
+  return Response.json({ status });
+}
+
+export function responsAsistenMock(path: string, metode: string, body: BodyInit | null | undefined, produk: Produk[]): Response {
+  const semua = bacaRun();
+  if (metode === "POST" && path === "/api/agen/run" && typeof body === "string") {
+    const { pesan, run_id, lanjutan } = JSON.parse(body);
+    if (typeof pesan !== "string" || !pesan.trim()) return errorApi("Perintah tidak boleh kosong", 400);
+    const lama = semua.find(({ id }) => id === run_id);
+    if (lanjutan && !lama) return errorApi("Run tidak ditemukan", 404);
+    if (lama && (!lanjutan || keadaan(lama).status !== "selesai")) return errorApi("Run sudah ada atau masih berjalan", 409);
+    const run: RunDemo = lama ?? { id: run_id, mulai: 0, riwayat: [], langkahBaru: [], akhir: "selesai", aksi: null, diputuskan: [] };
+    simpanRun(semua, jalankan(run, pesan, produk));
+    return Response.json({ status: "berjalan" }, { status: 202 });
+  }
+  if (metode === "GET" && path.startsWith("/api/agen/run/")) {
+    const id = decodeURIComponent(path.slice("/api/agen/run/".length));
+    const run = semua.find((item) => item.id === id);
+    return run ? Response.json(keadaan(run)) : errorApi("Run tidak ditemukan", 404);
+  }
+  const aksi = /^\/api\/aksi\/([^/]+)\/(setujui|tolak)$/.exec(path);
+  if (metode === "POST" && aksi) {
+    return putuskan(semua, decodeURIComponent(aksi[1]), aksi[2] === "tolak", typeof body === "string" ? JSON.parse(body) : null);
+  }
+  return errorApi("Data contoh untuk permintaan ini belum tersedia", 404);
+}

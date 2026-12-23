@@ -1,4 +1,97 @@
-// Tes KartuPersetujuan. Tulis tes yang gagal dulu (lihat rencana implementasi).
-import { test } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { delay, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import KartuPersetujuan from "@/components/asisten/KartuPersetujuan";
+import type { AksiTertunda } from "@/lib/types";
+import { handlerKeputusan } from "../msw-handlers";
 
-test.todo("KartuPersetujuan");
+const server = setupServer();
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+beforeEach(() => vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", ""));
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+  vi.unstubAllEnvs();
+});
+afterAll(() => server.close());
+
+const aksi: AksiTertunda = {
+  id: "aksi-uji", run_id: "run-uji", tool: "kirim_pesanan", status: "menunggu", alasan_tolak: null,
+  argumen: {
+    nama_supplier: "Toko Grosir Maju", budget: 2000000, total: 1010000,
+    items: [{ produk_id: "beras", nama: "Beras Medium", jumlah: 101, harga_beli: 10000, alasan: "Stok menipis" }],
+  },
+};
+
+test("menampilkan supplier, total, dan anggaran", () => {
+  render(<KartuPersetujuan aksi={aksi} lanjutkan={vi.fn()} />);
+  expect(screen.getByText("Toko Grosir Maju")).toBeVisible();
+  expect(screen.getByText("Rp1.010.000")).toBeVisible();
+  expect(screen.getByText("Rp2.000.000")).toBeVisible();
+});
+
+test("mengunci tombol Setujui dan mengirim keputusan hanya sekali", async () => {
+  const kirim = vi.fn();
+  const lanjutkan = vi.fn();
+  server.use(handlerKeputusan("setujui", async () => {
+    kirim();
+    await delay(250);
+    return HttpResponse.json({ status: "disetujui" });
+  }));
+  const pengguna = userEvent.setup();
+  render(<KartuPersetujuan aksi={aksi} lanjutkan={lanjutkan} />);
+
+  await pengguna.dblClick(screen.getByRole("button", { name: "Setujui" }));
+  expect(screen.getByRole("button", { name: "Memproses..." })).toBeDisabled();
+  await vi.waitFor(() => expect(lanjutkan).toHaveBeenCalledTimes(1));
+  expect(kirim).toHaveBeenCalledTimes(1);
+});
+
+test("menampilkan pesan 400 dari server setelah jumlah diubah", async () => {
+  const kirim = vi.fn();
+  server.use(handlerKeputusan("setujui", async (request) => {
+    kirim(await request.json());
+    return HttpResponse.json({ error: "Validasi: jumlah harus lebih dari 0" }, { status: 400 });
+  }));
+  const pengguna = userEvent.setup();
+  render(<KartuPersetujuan aksi={aksi} lanjutkan={vi.fn()} />);
+
+  await pengguna.click(screen.getByRole("button", { name: "Ubah jumlah" }));
+  const input = screen.getByLabelText("Jumlah Beras Medium");
+  await pengguna.clear(input);
+  await pengguna.type(input, "0");
+  await pengguna.click(screen.getByRole("button", { name: "Setujui" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Validasi: jumlah harus lebih dari 0");
+  expect(kirim).toHaveBeenCalledWith({ argumen: { ...aksi.argumen, items: [{ ...((aksi.argumen.items as object[])[0]), jumlah: 0 }] } });
+});
+
+test("meminta alasan penolakan dan menampilkan 409 dari server", async () => {
+  const kirim = vi.fn();
+  server.use(handlerKeputusan("tolak", async (request) => {
+    kirim(await request.json());
+    return HttpResponse.json({ error: "Sudah diputuskan" }, { status: 409 });
+  }));
+  const pengguna = userEvent.setup();
+  render(<KartuPersetujuan aksi={aksi} lanjutkan={vi.fn()} />);
+
+  await pengguna.click(screen.getByRole("button", { name: "Tolak" }));
+  await pengguna.click(screen.getByRole("button", { name: "Kirim penolakan" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Alasan penolakan wajib diisi");
+  expect(kirim).not.toHaveBeenCalled();
+  await pengguna.type(screen.getByLabelText("Alasan penolakan"), "Stok masih cukup");
+  await pengguna.click(screen.getByRole("button", { name: "Kirim penolakan" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Sudah diputuskan");
+  expect(kirim).toHaveBeenCalledExactlyOnceWith({ alasan: "Stok masih cukup" });
+});
+
+test("menampilkan harga lama, harga baru, dan alasan perubahan harga", () => {
+  render(<KartuPersetujuan aksi={{
+    ...aksi, tool: "ubah_harga_jual",
+    argumen: { nama: "Telur Ayam", harga_lama: 2500, harga_baru: 2800, alasan: "Harga beli naik" },
+  }} lanjutkan={vi.fn()} />);
+  for (const teks of ["Rp2.500", "Rp2.800", "Harga beli naik"]) {
+    expect(screen.getByText(teks)).toBeVisible();
+  }
+});

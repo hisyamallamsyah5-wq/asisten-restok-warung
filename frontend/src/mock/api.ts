@@ -1,4 +1,5 @@
 import akun from "./akun.json";
+import { jumlahPersetujuanDemo, resetRunDemo, responsAsistenMock } from "./asisten";
 import produkAwal from "./produk.json";
 import type { ItemKeranjang, Produk, StrukLengkap } from "@/lib/types";
 
@@ -86,7 +87,7 @@ function ringkasDasbor(): Response {
     omzet_hari_ini: transaksiHariIni.reduce((omzet, nota) => omzet + nota.total, 0),
     jumlah_transaksi_hari_ini: transaksiHariIni.length,
     stok_menipis: produk.filter((barang) => barang.stok < barang.stok_minimum),
-    aksi_menunggu: 0,
+    aksi_menunggu: jumlahPersetujuanDemo(),
   });
 }
 
@@ -145,6 +146,10 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
       return Response.json({ ok: true });
     }
     if (metode === "GET" && path === "/api/dasbor") return ringkasDasbor();
+    if (path.startsWith("/api/agen/run") || path.startsWith("/api/aksi/")) {
+      const baca = () => responsAsistenMock(path, metode, init?.body, bacaData().produk);
+      return metode === "POST" ? await ubahDataDemo(baca) : baca();
+    }
 
     const cocokProduk = /^\/api\/produk\/([^/]+)\/terima$/.exec(path);
     if (metode === "POST" && cocokProduk && typeof init?.body === "string") {
@@ -155,6 +160,7 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
     if (metode === "POST" && path === "/api/demo/reset") {
       return await ubahDataDemo(() => {
         localStorage.removeItem(kunciDemo);
+        resetRunDemo();
         return Response.json({ ok: true });
       });
     }

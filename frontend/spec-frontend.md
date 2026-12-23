@@ -18,6 +18,13 @@ Pemilik: Haykal. Folder: `frontend/`. Tugas terkait: H1–H5.
 - Tampilan memakai kartu terang, judul Bricolage Grotesque, teks Plus Jakarta Sans, dan palet biru-krem. Keranjang di bawah katalog pada HP dan di samping pada tablet.
 - Alur tiga barang sampai struk, perubahan stok, dan pemuatan ulang struk diperiksa di browser lokal dengan data sintetis. Tes H2, lint, dan build produksi lulus. Struk mock tersimpan di browser yang membuat transaksi.
 
+### H3 — disetujui
+
+- Pemilik masuk dari `/login` dan keluar lewat navigasi admin. Rute admin tanpa cookie sesi mengarahkan ke login.
+- Dasbor menampilkan omzet dan transaksi hari ini, stok menipis, serta tautan ke persetujuan. Produk menampilkan harga, stok, dan batas minimum. Penerimaan barang memvalidasi jumlah, dan reset demo meminta konfirmasi.
+- Tampilan admin memakai panel navigasi biru tua, kartu terang, dan latar krem. Daftar produk menyesuaikan susunan pada HP.
+- Login, dasbor, dan logout diperiksa pada browser lokal. 18 tes, lint, dan build produksi lulus. Alur demo memakai data sintetis dalam browser. Integrasi backend asli menunggu endpoint tim.
+
 ## Stack
 
 | Bagian | Pilihan |
