@@ -28,23 +28,23 @@ frontend/
     format.ts         formatRupiah, formatTanggalWIB
     api.ts            helper fetch
     keranjang.ts      keranjangReducer, linkWhatsAppStruk
-  src/proxy.ts        proteksi /admin/* (Next.js 16, dulu middleware.ts)
+  src/proxy.ts        proteksi /admin/* dan /kasir (Next.js 16, dulu middleware.ts)
   next.config.ts      rewrites /api/* ke backend
   tests/              lib/ dan components/
 ```
 
 ## Halaman
 
-| Path | Login | Isi |
+| Path | Akses | Isi |
 |---|---|---|
-| `/login` | tidak | Form email + password, panggil `POST /api/auth/login`, lalu ke `/admin` |
-| `/kasir` | tidak | Grid barang + cari, keranjang, Bayar (Tunai / Non-tunai), kembalian |
-| `/struk/[nomor]` | tidak | Struk publik + tombol "Kirim via WhatsApp". Nomor tidak ada: "Struk tidak ditemukan" |
-| `/admin` | ya | Omzet hari ini, jumlah transaksi, stok menipis, kartu "Menunggu persetujuan" |
-| `/admin/produk` | ya | Tabel barang, tombol "Barang diterima" |
-| `/admin/asisten` | ya | Kotak perintah, checklist rencana, riwayat langkah, jawaban, kartu persetujuan |
-| `/admin/laporan` | ya | Daftar laporan, isi markdown, unduh lewat `window.print()` |
-| `/admin/riwayat` | ya | Daftar run dan keputusan setuju / tolak |
+| `/login` | publik | Form email + password, panggil `POST /api/auth/login`, lalu kasir ke `/kasir`, pemilik ke `/admin` |
+| `/kasir` | kasir + pemilik | Grid barang + cari, keranjang, Bayar (Tunai / Non-tunai), kembalian |
+| `/struk/[nomor]` | publik | Struk publik + tombol "Kirim via WhatsApp". Nomor tidak ada: "Struk tidak ditemukan" |
+| `/admin` | pemilik | Omzet hari ini, jumlah transaksi, stok menipis, kartu "Menunggu persetujuan" |
+| `/admin/produk` | pemilik | Tabel barang, tombol "Barang diterima" |
+| `/admin/asisten` | pemilik | Kotak perintah, checklist rencana, riwayat langkah, jawaban, kartu persetujuan |
+| `/admin/laporan` | pemilik | Daftar laporan, isi markdown, unduh lewat `window.print()` |
+| `/admin/riwayat` | pemilik | Daftar run dan keputusan setuju / tolak |
 
 Layar kasir dirancang untuk HP tegak dulu, lalu tablet (keranjang di samping).
 
@@ -56,7 +56,7 @@ Layar kasir dirancang untuk HP tegak dulu, lalu tablet (keranjang di samping).
 - Semua request lewat helper di `src/lib/api.ts`, yang:
   - mengirim `credentials: 'include'` supaya cookie sesi ikut;
   - kalau respons tidak `ok`, membaca `{ error }` dan melempar `Error(error)`;
-  - kalau status 401 di halaman admin, mengarahkan ke `/login`.
+  - kalau status 401 di halaman admin atau kasir, mengarahkan ke `/login`.
 - Daftar endpoint, body, dan respons: `docs/kontrak.md` bagian 7. Jangan menebak bentuk respons.
 
 ### Tipe data
@@ -94,8 +94,9 @@ Layar kasir dirancang untuk HP tegak dulu, lalu tablet (keranjang di samping).
 
 ### Login
 
-- `src/proxy.ts` hanya mengecek cookie `sesi` ada. Kalau tidak ada, `/admin/*` diarahkan ke `/login`.
-- Pemeriksaan sungguhan dilakukan backend (401).
+- `src/proxy.ts` hanya mengecek cookie `sesi` ada. Kalau tidak ada, `/admin/*` dan `/kasir` diarahkan ke `/login`.
+- Peran dibaca dari respons login atau `GET /api/auth/saya`. `admin/layout.tsx` mengarahkan kasir ke `/kasir`, dan link ke admin di layar kasir hanya tampil untuk pemilik.
+- Pemeriksaan sungguhan dilakukan backend (401 tanpa sesi, 403 kalau peran salah).
 
 ## Sebelum backend siap
 

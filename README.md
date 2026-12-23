@@ -40,7 +40,7 @@ PRD menjelaskan **apa** yang dibuat dan kapan dianggap selesai. Spec menjelaskan
 │   ├── src/components/    komponen (kasir/, asisten/)
 │   ├── src/hooks/         usePollingRun
 │   ├── src/lib/           types, format, api, keranjang
-│   ├── src/proxy.ts       proteksi /admin/*
+│   ├── src/proxy.ts       proteksi /admin/* dan /kasir
 │   ├── tests/             Vitest
 │   └── next.config.ts     rewrites /api/* → backend
 ├── backend/               FastAPI · Syahla, Naira, Isam
@@ -89,7 +89,7 @@ cp .env.example .env.local         # Windows: copy .env.example .env.local
 npm run dev
 ```
 
-Buka http://localhost:3000. Halaman awal langsung ke `/kasir`.
+Buka http://localhost:3000. Halaman awal ke `/kasir`, dan diarahkan ke `/login` kalau belum masuk (setelah tugas login selesai).
 
 ### 3. Tes
 
@@ -110,6 +110,15 @@ cd frontend && npm test
 - Semua data adalah data sintetis.
 
 Detailnya ada di [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Hak akses
+
+| Peran | Bisa |
+|---|---|
+| Kasir | Mencatat penjualan, memberi struk, melihat stok dan harga jual |
+| Pemilik | Semua akses kasir, ditambah harga beli, omzet, laba, terima barang, agen AI, laporan, dan persetujuan |
+
+Pembeli membuka struk tanpa login. Rinciannya di [`docs/kontrak.md`](docs/kontrak.md) bagian 8.
 
 ## Tim
 

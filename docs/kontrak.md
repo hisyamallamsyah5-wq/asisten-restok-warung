@@ -2,6 +2,8 @@
 
 Revisi 22 Des 2026: frontend Next.js, backend Python (FastAPI), database Supabase Postgres.
 
+Revisi 23 Des 2026: dua peran (kasir dan pemilik) dengan hak akses berbeda, lihat bagian 8.
+
 Kontrak ini disepakati sebelum ada yang menulis fitur. Kalau ada yang perlu diubah, ubah dokumen ini dulu, lalu kabari yang lain (lihat `CONTRIBUTING.md` bagian 7). Kontrak ini yang membuat empat orang bisa bekerja paralel tanpa saling menunggu.
 
 Dokumen asal: *Rencana implementasi: Asisten Restok Warung* (bagian *Kontrak bersama*). Kalau isinya berbeda, perbarui keduanya.
@@ -17,6 +19,7 @@ Dokumen asal: *Rencana implementasi: Asisten Restok Warung* (bagian *Kontrak ber
 - Waktu ditampilkan dalam WIB (Asia/Jakarta).
 - Tool berisiko hanya dua: `kirim_pesanan` dan `ubah_harga_jual`.
 - Agen maksimal 12 langkah per run.
+- Dua peran: `kasir` dan `pemilik`. Hak akses selalu dicek di server, bukan hanya disembunyikan di tampilan.
 - Fitur dibekukan 3 Januari 2027. Kumpul karya 6 Januari 2027 23.59 WIB. Link harus tetap hidup sampai 19 Januari 2027.
 - Kerja di branch stack masing-masing (`frontend`, `backend`, `agen`), merge ke `main` lewat pull request yang dicek satu orang lain, paling lambat setiap 2 hari.
 
@@ -86,7 +89,7 @@ Next.js di Vercel ── rewrites /api/* ──► FastAPI (backend Python)
 | `run_agen` | id, perintah, status, riwayat (jsonb), dibuat_pada |
 | `langkah_agen` | run_id, urutan, jenis, tool, input (jsonb), output (jsonb), teks, dibuat_pada |
 | `aksi_tertunda` | id, run_id, tool, argumen (jsonb), status (`menunggu` / `disetujui` / `ditolak`), alasan_tolak, diputuskan_pada |
-| `pengguna` | id, email, hash_password |
+| `pengguna` | id, email, hash_password, peran (`kasir` / `pemilik`) |
 | `penomoran_struk` | tanggal, terakhir |
 
 Laba kotor = `harga_jual_saat_itu − harga_beli_saat_itu`. Harga disalin ke `item_transaksi` saat bayar, supaya laporan lama tidak berubah ketika harga diganti.
@@ -124,6 +127,11 @@ from pydantic import BaseModel
 StatusRun = Literal['berjalan', 'menunggu_persetujuan', 'selesai', 'gagal']
 JenisLangkah = Literal['rencana', 'tool', 'jawaban', 'persetujuan', 'error']
 NamaToolBerisiko = Literal['kirim_pesanan', 'ubah_harga_jual']
+Peran = Literal['kasir', 'pemilik']
+
+class Sesi(BaseModel):
+    email: str
+    peran: Peran
 
 class Produk(BaseModel):
     id: str
@@ -131,7 +139,7 @@ class Produk(BaseModel):
     kategori: str
     satuan: str
     harga_jual: int
-    harga_beli_terakhir: int
+    harga_beli_terakhir: int | None   # null kalau yang meminta kasir
     stok: int
     stok_minimum: int
 
@@ -168,13 +176,15 @@ class ItemPesanan(BaseModel):
 ```ts
 // frontend/src/lib/types.ts
 export type Produk = { id: string; nama: string; kategori: string; satuan: string;
-  harga_jual: number; harga_beli_terakhir: number; stok: number; stok_minimum: number };
+  harga_jual: number; harga_beli_terakhir: number | null; stok: number; stok_minimum: number };
 export type ItemKeranjang = { produk_id: string; jumlah: number };
 export type StatusRun = 'berjalan' | 'menunggu_persetujuan' | 'selesai' | 'gagal';
 export type JenisLangkah = 'rencana' | 'tool' | 'jawaban' | 'persetujuan' | 'error';
 export type LangkahAgen = { run_id: string; urutan: number; jenis: JenisLangkah;
   tool: string | null; input: unknown; output: unknown; teks: string | null; dibuat_pada: string };
 export type NamaToolBerisiko = 'kirim_pesanan' | 'ubah_harga_jual';
+export type Peran = 'kasir' | 'pemilik';
+export type Sesi = { email: string; peran: Peran };
 export type AksiTertunda = { id: string; run_id: string; tool: NamaToolBerisiko;
   argumen: Record<string, unknown>; status: 'menunggu' | 'disetujui' | 'ditolak'; alasan_tolak: string | null };
 export type ItemPesanan = { produk_id: string; nama: string; jumlah: number; harga_beli: number; alasan: string };
@@ -185,43 +195,61 @@ export type StrukLengkap = { nomor_struk: string; dibuat_pada: string; metode: '
 
 ## 7. Endpoint API
 
-Semua path diawali `/api`. Semua error dikirim sebagai `{ "error": "pesan" }`. Error validasi Pydantic (biasanya 422) diubah menjadi 400 dengan format yang sama. Login "ya" berarti butuh cookie sesi pemilik (tanpa cookie: 401).
+Semua path diawali `/api`. Semua error dikirim sebagai `{ "error": "pesan" }`. Error validasi Pydantic (biasanya 422) diubah menjadi 400 dengan format yang sama. Kolom Akses: `publik` tanpa login, `kasir + pemilik` untuk semua akun yang login, `pemilik` khusus pemilik. Tanpa sesi: 401. Kasir memanggil endpoint khusus pemilik: 403.
 
-| Endpoint | Body | Respons sukses | Respons gagal | Login | Pemilik |
+| Endpoint | Body | Respons sukses | Respons gagal | Akses | Dikerjakan |
 |---|---|---|---|---|---|
-| `GET /api/produk` | — | `Produk[]` | — | tidak | Syahla |
-| `POST /api/transaksi` | `{ items: ItemKeranjang[], metode: 'tunai' \| 'non_tunai', uang_diterima }` | `{ nomor_struk, total, kembalian }` | 409 `Stok tidak cukup: Telur`, 400 `Uang kurang` | tidak | Syahla |
-| `GET /api/struk/{nomor}` | — | `StrukLengkap` | 404 | tidak | Syahla |
-| `POST /api/produk/{id}/terima` | `{ jumlah }` | `Produk` | 400 kalau jumlah ≤ 0 | ya | Syahla |
-| `POST /api/agen/run` | `{ pesan, run_id, lanjutan }` | 202 `{ status: 'berjalan' }` langsung, run jalan di BackgroundTasks | 400 kalau pesan kosong | ya | Naira |
-| `GET /api/agen/run/{id}` | — | `{ status, langkah: LangkahAgen[], aksi: AksiTertunda \| null }` | 404 | ya | Naira |
-| `POST /api/aksi/{id}/setujui` | `{ argumen? }` | `{ status: 'disetujui' }` | 400 validasi, 409 sudah diputuskan | ya | Syahla |
-| `POST /api/aksi/{id}/tolak` | `{ alasan }` | `{ status: 'ditolak' }` | 409 sudah diputuskan | ya | Syahla |
-| `GET /api/supplier-tiruan/harga?produk_id=` | — | `{ supplier_id, nama, harga_beli, minimal_order }[]` | — | tidak | Syahla |
-| `POST /api/auth/login` | `{ email, password }` | `{ email }` + cookie sesi | 401 `Email atau password salah` | tidak | Syahla |
-| `POST /api/auth/logout` | — | `{ ok: true }`, cookie dihapus | — | ya | Syahla |
-| `GET /api/auth/saya` | — | `{ email }` | 401 | ya | Syahla |
-| `POST /api/demo/reset` | — | `{ ok: true }` | — | ya | Syahla |
-| `GET /api/sehat` | — | `{ ok: true }` | — | tidak | Syahla |
-| `GET /api/dasbor` | — | `{ omzet_hari_ini, jumlah_transaksi_hari_ini, stok_menipis: Produk[], aksi_menunggu: number }` | — | ya | Syahla |
-| `GET /api/laporan` | — | `{ id, periode_mulai, periode_selesai, dibuat_pada }[]` (terbaru dulu) | — | ya | Syahla |
-| `GET /api/laporan/{id}` | — | `{ id, periode_mulai, periode_selesai, isi, dibuat_pada }` | 404 | ya | Syahla |
-| `GET /api/agen/run` | — | `{ id, perintah, status, dibuat_pada, keputusan: 'disetujui' \| 'ditolak' \| null }[]` (terbaru dulu, maks 50) | — | ya | Naira |
+| `GET /api/produk` | — | `Produk[]` | — | kasir + pemilik | Syahla |
+| `POST /api/transaksi` | `{ items: ItemKeranjang[], metode: 'tunai' \| 'non_tunai', uang_diterima }` | `{ nomor_struk, total, kembalian }` | 409 `Stok tidak cukup: Telur`, 400 `Uang kurang` | kasir + pemilik | Syahla |
+| `GET /api/struk/{nomor}` | — | `StrukLengkap` | 404 | publik | Syahla |
+| `POST /api/produk/{id}/terima` | `{ jumlah }` | `Produk` | 400 kalau jumlah ≤ 0 | pemilik | Syahla |
+| `POST /api/agen/run` | `{ pesan, run_id, lanjutan }` | 202 `{ status: 'berjalan' }` langsung, run jalan di BackgroundTasks | 400 kalau pesan kosong | pemilik | Naira |
+| `GET /api/agen/run/{id}` | — | `{ status, langkah: LangkahAgen[], aksi: AksiTertunda \| null }` | 404 | pemilik | Naira |
+| `POST /api/aksi/{id}/setujui` | `{ argumen? }` | `{ status: 'disetujui' }` | 400 validasi, 409 sudah diputuskan | pemilik | Syahla |
+| `POST /api/aksi/{id}/tolak` | `{ alasan }` | `{ status: 'ditolak' }` | 409 sudah diputuskan | pemilik | Syahla |
+| `GET /api/supplier-tiruan/harga?produk_id=` | — | `{ supplier_id, nama, harga_beli, minimal_order }[]` | — | pemilik | Syahla |
+| `POST /api/auth/login` | `{ email, password }` | `Sesi` + cookie sesi | 401 `Email atau password salah` | publik | Syahla |
+| `POST /api/auth/logout` | — | `{ ok: true }`, cookie dihapus | — | kasir + pemilik | Syahla |
+| `GET /api/auth/saya` | — | `Sesi` | 401 | kasir + pemilik | Syahla |
+| `POST /api/demo/reset` | — | `{ ok: true }` | — | pemilik | Syahla |
+| `GET /api/sehat` | — | `{ ok: true }` | — | publik | Syahla |
+| `GET /api/dasbor` | — | `{ omzet_hari_ini, jumlah_transaksi_hari_ini, stok_menipis: Produk[], aksi_menunggu: number }` | — | pemilik | Syahla |
+| `GET /api/laporan` | — | `{ id, periode_mulai, periode_selesai, dibuat_pada }[]` (terbaru dulu) | — | pemilik | Syahla |
+| `GET /api/laporan/{id}` | — | `{ id, periode_mulai, periode_selesai, isi, dibuat_pada }` | 404 | pemilik | Syahla |
+| `GET /api/agen/run` | — | `{ id, perintah, status, dibuat_pada, keputusan: 'disetujui' \| 'ditolak' \| null }[]` (terbaru dulu, maks 50) | — | pemilik | Naira |
 
 Catatan:
 
+- `GET /api/produk` mengirim `harga_beli_terakhir: null` kalau yang meminta kasir. Pengosongan dilakukan di router. Fungsi `ambil_stok` tetap mengembalikan harga beli karena dipakai agen.
 - "Hari ini" di `/api/dasbor` dihitung menurut WIB. `stok_menipis` berisi produk dengan stok < stok_minimum.
 - `run_id` dibuat browser dengan `crypto.randomUUID()`. `lanjutan: true` untuk melanjutkan percakapan di run lama.
 - Frontend membaca kemajuan agen dengan polling `GET /api/agen/run/{id}` setiap 1 detik sampai status bukan `berjalan`.
 - Batas run: 12 langkah, timeout 30 detik per panggilan Gemini.
 
-## 8. Login pemilik
+## 8. Login dan hak akses
+
+### Hak akses
+
+| Akses | Kasir | Pemilik |
+|---|---|---|
+| Mencatat penjualan dan memberi struk | ya | ya |
+| Melihat stok dan harga jual | ya | ya |
+| Melihat harga beli, omzet, dan laba | tidak | ya |
+| Menerima barang dari supplier | tidak | ya |
+| Memakai agen AI dan membuka laporan | tidak | ya |
+| Menyetujui pesanan dan perubahan harga | tidak | ya |
+| Reset data demo | tidak | ya |
+
+Pembeli membuka struk tanpa login. Tidak ada fitur kelola akun: cukup dua akun demo.
+
+### Cara kerja
 
 - Supabase hanya dipakai sebagai database. Login ditangani backend sendiri (tanpa Supabase Auth).
-- `POST /api/auth/login` mencocokkan password dengan hash bcrypt di tabel `pengguna`, lalu memasang cookie httpOnly `sesi` berisi JWT (PyJWT, `SESSION_SECRET`, 7 hari, SameSite=Lax, Secure di production).
+- `POST /api/auth/login` mencocokkan password dengan hash bcrypt di tabel `pengguna`, lalu memasang cookie httpOnly `sesi` berisi JWT dengan `email` dan `peran` (PyJWT, `SESSION_SECRET`, 7 hari, SameSite=Lax, Secure di production).
 - Karena browser hanya bicara ke domain frontend, cookie ini cookie domain sendiri, bukan cookie pihak ketiga.
-- `frontend/src/proxy.ts` (Next.js 16, dulu `middleware.ts`) cukup mengecek cookie `sesi` ada. Pemeriksaan sungguhan dilakukan backend lewat dependency `butuh_pemilik`.
-- Akun pemilik demo untuk juri dibuat oleh `scripts/seed.py`.
+- `frontend/src/proxy.ts` (Next.js 16, dulu `middleware.ts`) cukup mengecek cookie `sesi` ada untuk `/admin/*` dan `/kasir`. Pemeriksaan sungguhan dilakukan backend lewat dua dependency: `butuh_login` (kasir atau pemilik) dan `butuh_pemilik` (khusus pemilik).
+- Setelah login, kasir diarahkan ke `/kasir` dan pemilik ke `/admin`. Pemilik juga boleh membuka `/kasir`.
+- Dua akun demo untuk juri (kasir dan pemilik) dibuat oleh `scripts/seed.py`. Password-nya dari env `PASSWORD_DEMO_KASIR` dan `PASSWORD_DEMO_PEMILIK`.
 
 ## 9. Tanda tangan fungsi data
 
@@ -278,6 +306,7 @@ lanjutkan_run(run_id: str, hasil: dict, model: ModelAgen | None = None) -> Statu
 | `SudahDiputuskan` | 409 | `Sudah diputuskan` |
 | `TidakDitemukan(pesan)` | 404 | `Struk tidak ditemukan` |
 | belum login | 401 | `Silakan masuk dulu` |
+| peran tidak boleh | 403 | `Khusus pemilik` |
 | error lain | 500 | `Terjadi kesalahan di server` |
 
 ## 11. Environment variable
@@ -292,6 +321,7 @@ lanjutkan_run(run_id: str, hasil: dict, model: ModelAgen | None = None) -> Statu
 | `GEMINI_MODEL` | model Flash terbaru dari dokumentasi Google |
 | `RESEND_API_KEY`, `EMAIL_PENGIRIM`, `EMAIL_SUPPLIER_TIRUAN` | email |
 | `SESSION_SECRET` | string acak panjang |
+| `PASSWORD_DEMO_KASIR`, `PASSWORD_DEMO_PEMILIK` | password dua akun demo, dipakai `scripts/seed.py` |
 
 `frontend/.env.local`:
 

@@ -20,9 +20,9 @@ Tugas lengkap (file, kontrak, tes wajib, kriteria selesai) ada di `AGENTS.md` ti
 |---|---|---|---|---|
 | 22–23 Des | I1 daftar, I2 data seed | S1 fondasi + deploy | N0 belajar function calling, N1 mulai | H1 kerangka + PWA |
 | 24–27 Des | I1 selesai, riset data UMKM | S2 transaksi, S3 fungsi data | N1 tool | H2 kasir + struk |
-| 27–30 Des | I3 proposal mulai | S3 selesai | N2 putaran agen | H3 login, dasbor, produk |
+| 27–30 Des | I3 proposal mulai | S3 selesai, S5a login + peran | N2 putaran agen | H3 login, dasbor, produk |
 | 29 Des – 1 Jan | I3 proposal | S4 persetujuan + email | N3 prompt + API | H4 halaman Asisten |
-| 2–3 Jan | X1 uji | S5 login + reset, X1 | N3 uji skenario, X1 | H5 laporan + riwayat, X1 |
+| 2–3 Jan | X1 uji | S5b reset demo, X1 | N3 uji skenario, X1 | H5 laporan + riwayat, X1 |
 | 4–6 Jan | I4 + X2 kumpul | perbaikan bug | perbaikan bug | poster + screenshot |
 
 Tugas I2 (skema dan data seed) ada di `backend/AGENTS.md`. Tugas Isam lainnya (I1, I3, I4, X2) bukan kode, jadi hanya ada di dokumen rencana.
@@ -73,6 +73,11 @@ docs/                  kontrak, PRD, spec
 - Tool berisiko hanya dua: `kirim_pesanan` dan `ubah_harga_jual`.
 - Keduanya hanya boleh dijalankan oleh `backend/app/persetujuan.py` setelah pemilik menekan Setujui.
 - Jangan menambah jalan pintas, flag debug, atau endpoint yang melewati gerbang ini, walaupun diminta "untuk testing".
+
+### Hak akses
+
+- Dua peran: `kasir` dan `pemilik`. Aturannya di `docs/kontrak.md` bagian 8.
+- Hak akses selalu dicek di backend. Menyembunyikan menu di frontend saja tidak cukup.
 
 ### Kontrak
 

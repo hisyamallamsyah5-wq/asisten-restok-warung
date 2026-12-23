@@ -26,7 +26,7 @@ Backend adalah fondasi yang dipakai semua orang: data barang dan penjualan, tran
 ## 3. Bukan tujuan
 
 - Integrasi pembayaran sungguhan.
-- Multi-warung, multi-cabang, atau banyak akun pemilik.
+- Multi-warung, multi-cabang, atau fitur kelola akun (cukup dua akun demo: kasir dan pemilik).
 - API supplier sungguhan (supplier dan harganya data sintetis).
 - Prediksi dengan machine learning.
 - Supabase Auth atau supabase-py.
@@ -62,13 +62,13 @@ Prioritas: **P0** wajib untuk demo, **P1** sebaiknya ada, **P2** kalau sempat.
 | BE-11 | 25 produk dengan nama barang warung, 3 supplier fiktif, harga supplier untuk tiap produk | P0 |
 | BE-12 | Transaksi 28 hari terakhir dengan pola realistis (telur, gula, minyak laku; beberapa barang jarang laku) | P0 |
 | BE-13 | Stok Telur Ayam di bawah stok minimum, supaya agen pasti menyarankan restok | P0 |
-| BE-14 | `scripts/seed.py` mengosongkan tabel, mengisi data benih 42, membuat akun pemilik demo | P0 |
+| BE-14 | `scripts/seed.py` mengosongkan tabel, mengisi data benih 42, membuat akun demo kasir dan pemilik | P0 |
 
 ### 5.3 Kasir (S2)
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
-| BE-20 | `GET /api/produk` mengembalikan semua produk | P0 |
+| BE-20 | `GET /api/produk` mengembalikan semua produk. Untuk kasir, `harga_beli_terakhir` bernilai `null` | P0 |
 | BE-21 | `POST /api/transaksi`: stok berkurang, transaksi + item tersimpan dengan harga jual dan harga beli saat itu | P0 |
 | BE-22 | Stok tidak cukup → 409 `Stok tidak cukup: <nama>`, tidak ada data yang tersimpan | P0 |
 | BE-23 | Tunai dengan uang kurang → 400 `Uang kurang` | P0 |
@@ -104,14 +104,15 @@ Prioritas: **P0** wajib untuk demo, **P1** sebaiknya ada, **P2** kalau sempat.
 | BE-46 | `ubah_harga_jual` setelah disetujui langsung terlihat di kasir | P0 |
 | BE-47 | Email gagal terkirim: aksi tidak ditandai dikirim, error dicatat dan diteruskan ke agen | P1 |
 
-### 5.6 Login dan reset demo (S5)
+### 5.6 Login dan reset demo (S5a, S5b)
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
 | BE-50 | `POST /api/auth/login` dengan bcrypt, cookie `sesi` JWT httpOnly | P0 |
-| BE-51 | Semua endpoint ber-Login "ya" mengembalikan 401 tanpa sesi yang sah | P0 |
-| BE-52 | `POST /api/auth/logout`, `GET /api/auth/saya` | P1 |
+| BE-51 | Semua endpoint selain `publik` mengembalikan 401 tanpa sesi yang sah | P0 |
+| BE-52 | `POST /api/auth/logout`, `GET /api/auth/saya` (berisi `peran`) | P0 |
 | BE-53 | `POST /api/demo/reset` mengembalikan data ke kondisi benih 42 | P0 |
+| BE-54 | Kasir memanggil endpoint khusus `pemilik` → 403 `Khusus pemilik` | P0 |
 
 ## 6. Kebutuhan non-fungsional
 
@@ -148,8 +149,9 @@ Prioritas: **P0** wajib untuk demo, **P1** sebaiknya ada, **P2** kalau sempat.
 | 22–23 Des | S1 fondasi + deploy, I2 data seed |
 | 24–26 Des | S2 transaksi kasir |
 | 26–28 Des | S3 fungsi data + supplier tiruan |
+| 28 Des | S5a login + peran (setelah S3) |
 | 29 Des – 1 Jan | S4 persetujuan + email |
-| 2 Jan | S5 login + reset demo |
+| 2 Jan | S5b reset demo |
 | 3 Jan | Fitur dibekukan |
 | 4–6 Jan | Perbaikan bug, versi library untuk proposal |
 

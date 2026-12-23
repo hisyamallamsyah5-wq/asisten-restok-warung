@@ -98,7 +98,7 @@ def lanjutkan_run(run_id: str, hasil: dict, model: ModelAgen | None = None) -> S
 
 - `POST /api/agen/run` `{ pesan, run_id, lanjutan }`: validasi pesan tidak kosong (400), buat baris run dengan status `berjalan`, jalankan `jalankan_run` di `BackgroundTasks`, lalu langsung balas `202 { "status": "berjalan" }`.
 - `GET /api/agen/run/{id}`: `{ status, langkah: LangkahAgen[], aksi: AksiTertunda | null }`, atau 404.
-- Keduanya butuh login pemilik.
+- Keduanya khusus pemilik (`butuh_pemilik`): tanpa sesi 401, kasir 403.
 
 ## Instruksi sistem (`prompt.py`)
 

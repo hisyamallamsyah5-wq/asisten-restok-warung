@@ -32,16 +32,16 @@ Frontend adalah satu-satunya bagian yang dilihat pengguna dan juri. Kasir harus 
 - Cetak ke printer thermal.
 - Aplikasi native Android/iOS.
 - Mode offline penuh (PWA hanya untuk dipasang di layar utama).
-- Multi-warung, multi-pengguna, atau multi-bahasa.
+- Multi-warung, fitur kelola akun, atau multi-bahasa.
 
 ## 4. Pengguna
 
 | Pengguna | Perangkat | Kebutuhan |
 |---|---|---|
-| Kasir / penjaga warung | HP tegak, kadang tablet | Cepat, tombol besar, sedikit ketikan |
+| Kasir / penjaga warung | HP tegak, kadang tablet | Cepat, tombol besar, sedikit ketikan. Hanya bisa membuka layar Kasir |
 | Pemilik warung | HP atau laptop | Melihat ringkasan, memberi perintah ke agen, menyetujui atau menolak |
 | Pembeli | HP, lewat link WhatsApp | Melihat struk tanpa login |
-| Juri | Laptop dan HP | Membuka link, langsung mencoba kasir, masuk dengan akun demo |
+| Juri | Laptop dan HP | Membuka link, masuk dengan akun demo kasir atau pemilik |
 
 ## 5. Kebutuhan fungsional
 
@@ -84,13 +84,15 @@ Prioritas: **P0** wajib untuk demo, **P1** sebaiknya ada, **P2** kalau sempat.
 | FE-22 | Nomor tidak ada: tampil "Struk tidak ditemukan" | P0 |
 | FE-23 | Tombol "Transaksi baru" kembali ke `/kasir` | P1 |
 
-### 5.4 Login (bersama S5)
+### 5.4 Login (bersama S5a)
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
 | FE-30 | Form email + password, pesan error dari server | P0 |
-| FE-31 | `/admin/*` tanpa sesi diarahkan ke `/login` | P0 |
-| FE-32 | Tombol Keluar di navigasi admin | P1 |
+| FE-31 | `/admin/*` dan `/kasir` tanpa sesi diarahkan ke `/login` | P0 |
+| FE-32 | Tombol Keluar di navigasi admin dan layar kasir | P0 |
+| FE-33 | Setelah login, kasir ke `/kasir` dan pemilik ke `/admin` | P0 |
+| FE-34 | Kasir yang membuka `/admin/*` diarahkan ke `/kasir`. Menu admin tidak tampil untuk kasir | P0 |
 
 ### 5.5 Dasbor dan produk (H3)
 
@@ -152,7 +154,8 @@ Prioritas: **P0** wajib untuk demo, **P1** sebaiknya ada, **P2** kalau sempat.
 | Dari | Apa | Kapan dibutuhkan |
 |---|---|---|
 | Syahla | `GET /api/produk`, `POST /api/transaksi`, `GET /api/struk/{nomor}` | 26 Des |
-| Syahla | Login, `POST /api/produk/{id}/terima`, setujui / tolak | 1–2 Jan |
+| Syahla | Login dan peran (S5a) | 28 Des |
+| Syahla | `POST /api/produk/{id}/terima`, setujui / tolak | 1–2 Jan |
 | Naira | `POST /api/agen/run`, `GET /api/agen/run/{id}` | 30 Des |
 | Isam | Nama produk final dan logo | sebelum poster |
 

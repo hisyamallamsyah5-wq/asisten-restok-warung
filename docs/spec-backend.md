@@ -52,6 +52,7 @@ Fungsi domain melempar kelas dari `app/errors.py`. `main.py` mengubahnya menjadi
 | `TidakDitemukan(pesan)` | 404 | `Struk tidak ditemukan` |
 | error validasi Pydantic | 400 | pesan dari field yang salah |
 | belum login | 401 | `Silakan masuk dulu` |
+| peran tidak boleh | 403 | `Khusus pemilik` |
 | error lain | 500 | `Terjadi kesalahan di server` (detail hanya di log) |
 
 Pesan error dalam Bahasa Indonesia, karena frontend menampilkannya apa adanya.
@@ -88,9 +89,10 @@ Di `persetujuan.py → setujui_aksi`:
 
 ## Login
 
-- `POST /api/auth/login`: cocokkan bcrypt di tabel `pengguna`, pasang cookie `sesi` (JWT, `SESSION_SECRET`, 7 hari, httpOnly, SameSite=Lax, Secure di production).
-- Dependency `butuh_pemilik` dipasang di semua endpoint dengan kolom Login "ya" di `docs/kontrak.md`.
-- Kasir, struk, daftar produk, dan supplier tiruan terbuka tanpa login.
+- `POST /api/auth/login`: cocokkan bcrypt di tabel `pengguna`, pasang cookie `sesi` (JWT berisi `email` dan `peran`, `SESSION_SECRET`, 7 hari, httpOnly, SameSite=Lax, Secure di production).
+- Dependency `butuh_login` dipasang di endpoint dengan Akses `kasir + pemilik`, dan `butuh_pemilik` di endpoint dengan Akses `pemilik` (`docs/kontrak.md` bagian 7). Tanpa sesi: 401. Peran salah: 403.
+- Router `GET /api/produk` mengosongkan `harga_beli_terakhir` kalau perannya kasir.
+- Hanya login, struk, dan `/api/sehat` yang terbuka tanpa login. Tool agen memanggil fungsi `harga_supplier` langsung, jadi tidak terpengaruh.
 
 ## Endpoint
 
@@ -108,7 +110,7 @@ Tanda tangan di `docs/kontrak.md` bagian 9. Sampai fungsi aslinya siap (27 Desem
 ## Data seed (Isam)
 
 - `scripts/data_seed.py → buat_data_seed(benih)`: deterministik dengan `random.Random(benih)`, 25 produk, 3 supplier fiktif, transaksi 28 hari, stok Telur Ayam di bawah minimum.
-- `scripts/seed.py`: kosongkan tabel, isi `buat_data_seed(42)`, buat akun pemilik demo.
+- `scripts/seed.py`: kosongkan tabel, isi `buat_data_seed(42)`, buat akun demo kasir dan pemilik.
 - `POST /api/demo/reset` memanggil logika yang sama.
 
 ## Tes
