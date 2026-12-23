@@ -21,6 +21,10 @@ resend==2.60.0
 pyjwt==2.15.1
 bcrypt==5.1.0
 
+# unggah harga dari Excel (lapis 3)
+openpyxl==3.1.5
+python-multipart==0.0.37
+
 # tes
 pytest==9.2.0
 httpx==0.29.0

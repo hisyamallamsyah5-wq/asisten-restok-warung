@@ -21,7 +21,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 Berlaku untuk semua file di `frontend/`. Baca juga `AGENTS.md` di root (aturan bersama).
 Blok `nextjs-agent-rules` di atas ditulis otomatis oleh Next.js: biarkan, jangan dihapus.
 
-Pemilik: Haykal. Peran: membangun semua layar (PWA, Kasir, struk digital, login, Dasbor, Produk, Asisten, Laporan, Riwayat). Halaman **Asisten** paling penting karena paling banyak muncul di video demo.
+Pemilik: Haykal. Peran: membangun semua layar (PWA, Kasir, struk digital, daftar, login, Dasbor, Produk, Agen, Asisten, Laporan, Riwayat, halaman milik Agen, halaman pengelola). Halaman **Asisten** paling penting karena paling banyak muncul di video demo.
+
+**Istilah:** di layar dan proposal, AI disebut **Asisten** dan pedagang besar disebut **Agen**. Di kode, AI memakai nama `agen` dan pedagang besar memakai nama `penyalur`. Lihat `docs/kontrak.md` bagian 0. URL halaman Agen tetap `/agen`.
 
 Dokumen: `docs/kontrak.md`, `docs/prd-frontend.md`, `docs/spec-frontend.md`.
 
@@ -48,10 +50,10 @@ npm run build
 
 ```
 src/app/            halaman (App Router)
-src/components/     komponen; kasir/ dan asisten/ untuk komponen khusus halaman
+src/components/     komponen; kasir/, asisten/, produk/, penyalur/, pengelola/ untuk komponen khusus halaman
 src/hooks/          hooks (usePollingRun)
 src/lib/            types.ts, format.ts, api.ts, keranjang.ts
-src/proxy.ts        proteksi /admin/*
+src/proxy.ts        proteksi /admin/* dan /kasir
 tests/              tes, mencerminkan src/
 ```
 
@@ -61,6 +63,7 @@ tests/              tes, mencerminkan src/
 - Panggil API hanya lewat helper `src/lib/api.ts`, dengan path relatif `/api/...`. Jangan menulis URL backend atau `localhost:8000` di kode. Rewrites di `next.config.ts` yang meneruskan ke backend.
 - Jangan membuat folder `src/app/api/`. Endpoint ada di backend Python.
 - Tipe data hanya dari `src/lib/types.ts` (salinan `backend/app/schemas.py`). Hindari `any`. Jangan mengubah tipe sendiri: kalau perlu, beri tahu pengguna untuk usulan kontrak.
+- Frontend **tidak pernah** mengirim `warung_id` atau `penyalur_id` milik pengguna sendiri. Backend mengambilnya dari cookie sesi. `Sesi.nama_warung` hanya untuk ditampilkan.
 - Field kosong dari API bernilai `null`, bukan `undefined`.
 - Uang selalu lewat `formatRupiah`, waktu lewat `formatTanggalWIB`. Jangan memformat manual.
 - Komponen fungsi + hooks. Tambahkan `"use client"` hanya di komponen yang butuh state, efek, atau event handler.
@@ -100,9 +103,9 @@ File: `src/app/layout.tsx`, `src/app/manifest.ts`, `public/ikon-192.png`, `publi
   ```
   Pakai `Intl.NumberFormat('id-ID')` dan `Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta' })`, lalu rapikan hasilnya (tanpa spasi setelah "Rp").
 - [ ] `types.ts`: salin persis dari `docs/kontrak.md` bagian 6.
-- [ ] `api.ts`: satu fungsi `api<T>(path, init?)` dengan `credentials: 'include'`. Respons tidak `ok` → baca `{ error }` → `throw new Error(error)`. Status 401 di halaman admin → ke `/login`. Kalau `NEXT_PUBLIC_PAKAI_MOCK=1`, ambil dari `src/mock/`.
+- [ ] `api.ts`: satu fungsi `api<T>(path, init?)` dengan `credentials: 'include'`. Respons tidak `ok` → baca `{ error }` → `throw new Error(error)`. Status 401 di halaman admin atau kasir → ke `/login`. Kalau `NEXT_PUBLIC_PAKAI_MOCK=1`, ambil dari `src/mock/`.
 - [ ] `manifest.ts` (FE-01): sudah ada, tinggal tambahkan dua ikon di `public/`.
-- [ ] `admin/layout.tsx` + `NavAdmin` (FE-02): Dasbor, Produk, Asisten, Laporan, Riwayat, Keluar.
+- [ ] `admin/layout.tsx` + `NavAdmin` (FE-02): Dasbor, Produk, Agen, Asisten, Laporan, Riwayat, Keluar (Akun kasir menyusul di lapis 3). Nama warung dari `GET /api/auth/saya` tampil di atas menu.
 - [ ] Selesai kalau: di Chrome Android muncul "Tambahkan ke layar utama" dan aplikasi terbuka layar penuh.
 - [ ] Commit `feat: kerangka aplikasi dan PWA`.
 
@@ -118,24 +121,28 @@ linkWhatsAppStruk(nomor: string, baseUrl: string): string
 - [ ] Tes wajib:
   - Tambah melebihi stok: jumlah tetap, `peringatan === 'Stok Gula Pasir tinggal 1'`.
   - `total` = Σ harga_jual × jumlah.
-  - `linkWhatsAppStruk('TRX-20261224-0001', 'https://contoh.vercel.app')` = `'https://wa.me/?text=' + encodeURIComponent('Struk belanja Anda: https://contoh.vercel.app/struk/TRX-20261224-0001')`.
+  - `linkWhatsAppStruk('TRX-20261224-0001-K7Q2MX', 'https://contoh.vercel.app')` = `'https://wa.me/?text=' + encodeURIComponent('Struk belanja Anda: https://contoh.vercel.app/struk/TRX-20261224-0001-K7Q2MX')`.
 - [ ] Layar kasir (FE-10 s.d. FE-16), memakai `GET /api/produk` dan `POST /api/transaksi`: grid barang (nama, harga, sisa stok), cari, keranjang di bawah (HP) atau samping (tablet), Bayar → Tunai / Non-tunai → uang diterima → kembalian. Error 409 ditampilkan, keranjang **tidak** dikosongkan. Sukses → `/struk/<nomor_struk>`.
-- [ ] Struk (FE-20 s.d. FE-23), memakai `GET /api/struk/{nomor}`, publik: nama warung, nomor, waktu WIB, barang, total, tunai, kembalian, tombol "Kirim via WhatsApp", tombol "Transaksi baru". 404 → "Struk tidak ditemukan".
+- [ ] Struk (FE-20 s.d. FE-23), memakai `GET /api/struk/{nomor}`, publik: nama warung (`nama_warung`), nomor, waktu WIB, barang, total, tunai, kembalian, tombol "Kirim via WhatsApp", tombol "Transaksi baru". 404 → "Struk tidak ditemukan".
 - [ ] Commit `feat: layar kasir dan struk digital`.
 
-### H3: Login, dasbor, produk (27–29 Des)
+### H3: Login, daftar warung, dasbor, produk (27–29 Des)
 
-File: `src/app/login/page.tsx`, `src/proxy.ts`, `src/app/admin/page.tsx`, `src/app/admin/produk/page.tsx`.
+File: `src/app/login/page.tsx`, `src/app/daftar/page.tsx`, `src/components/produk/FormProduk.tsx`, `src/proxy.ts`, `src/app/admin/page.tsx`, `src/app/admin/produk/page.tsx`. Tes: `tests/components/FormProduk.test.tsx`.
 
-- [ ] `/login` (FE-30): form email + password → `POST /api/auth/login` → ke `/admin`. Error 401 tampil "Email atau password salah".
-- [ ] `src/proxy.ts` (FE-31): sudah ada. `/admin/*` tanpa cookie `sesi` diarahkan ke `/login`. Ini hanya kenyamanan, keamanan sebenarnya dicek backend.
-- [ ] Tombol Keluar (FE-32): `POST /api/auth/logout` → ke `/login`.
+- [ ] `/login` (FE-30): form email + password → `POST /api/auth/login` → kasir ke `/kasir`, pemilik ke `/admin`, Agen ke `/agen`, pengelola ke `/pengelola` (FE-33). Error 401 tampil "Email atau password salah".
+- [ ] `/daftar` (FE-35, FE-36): form nama warung, wilayah (pilihan dari `GET /api/wilayah`), alamat, email, password → `POST /api/auth/daftar` → ke `/admin`. Tampilkan peringatan "Versi demo lomba. Jangan masukkan data asli." Error 409 tampil "Email sudah terdaftar". Tautan bolak-balik dengan `/login`.
+- [ ] `src/proxy.ts` (FE-31): sudah ada untuk `/admin/*`, tambahkan `/kasir`, `/agen/:path*`, dan `/pengelola/:path*` ke `matcher`. Tanpa cookie `sesi` diarahkan ke `/login`. Ini hanya kenyamanan, keamanan sebenarnya dicek backend.
+- [ ] Batas peran (FE-34): `admin/layout.tsx` membaca `GET /api/auth/saya`, peran selain pemilik diarahkan ke halamannya sendiri. Link ke admin di layar kasir hanya tampil untuk pemilik.
+- [ ] Tombol Keluar di admin dan layar kasir (FE-32): `POST /api/auth/logout` → ke `/login`.
 - [ ] `/admin` (FE-40 s.d. FE-42), memakai `GET /api/dasbor`: omzet hari ini, jumlah transaksi, stok menipis, kartu "Menunggu persetujuan" yang menautkan ke Asisten.
 - [ ] `/admin/produk` (FE-43, FE-44): tabel barang + tombol "Barang diterima" → input jumlah → `POST /api/produk/{id}/terima`. Jumlah ≤ 0 ditolak sebelum dikirim.
-- [ ] Tombol "Reset data demo" (FE-45) dengan konfirmasi → `POST /api/demo/reset`.
-- [ ] Commit `feat: login, dasbor, dan produk`.
+- [ ] `FormProduk` (FE-46, FE-47): tambah (pilih barang dari `GET /api/katalog` dengan pencarian, lalu isi harga dan stok awal, `POST /api/produk`), ubah (`PUT`, tanpa kolom stok), hapus dengan konfirmasi (`DELETE`). Tes wajib: barang belum dipilih atau harga negatif tidak dikirim, mode ubah tidak menampilkan kolom stok dan pilihan barang.
+- [ ] Warung baru (FE-48): dasbor dan produk yang masih kosong menampilkan langkah awal, yaitu pilih barang dari katalog → mulai jualan → minta Asisten menyiapkan belanja.
+- [ ] Tombol "Reset data demo" (FE-45), hanya tampil kalau `Sesi.demo` bernilai `true`, dengan konfirmasi → `POST /api/demo/reset`.
+- [ ] Commit `feat: login, daftar warung, dasbor, dan produk`.
 
-### H4: Halaman Asisten (29 Des – 1 Jan)
+### H4: Halaman Asisten (29–31 Des, lapis 1, paling penting)
 
 File: `src/app/admin/asisten/page.tsx`, `src/hooks/usePollingRun.ts`, `src/components/asisten/KotakPerintah.tsx`, `ChecklistRencana.tsx`, `RiwayatLangkah.tsx`, `KartuPersetujuan.tsx`. Tes: `tests/components/KartuPersetujuan.test.tsx`, handler msw di `tests/msw-handlers.ts`.
 
@@ -147,7 +154,7 @@ usePollingRun(runId: string | null): { status: StatusRun | null; langkah: Langka
 Alur: buat `run_id = crypto.randomUUID()` → `POST /api/agen/run` (balas 202 langsung) → mulai polling. Lanjut di run lama: `lanjutan: true`. Setelah Setujui atau Tolak, mulai polling lagi, karena agen melanjutkan run di background.
 
 - [ ] Tes wajib `KartuPersetujuan`:
-  - Menampilkan `Rp1.010.000` dan nama supplier (`Toko Grosir Maju`).
+  - Menampilkan nama Agen (`Agen Maju`), ongkir `Rp20.000`, dan total `Rp860.000`.
   - Setujui hanya bisa ditekan sekali: tombol jadi "Memproses..." dan disabled.
   - Error 400 `Validasi: jumlah harus lebih dari 0` dari server ditampilkan.
 - [ ] Susunan halaman (sesuai sketsa di desain):
@@ -155,12 +162,12 @@ Alur: buat `run_id = crypto.randomUUID()` → `POST /api/agen/run` (balas 202 la
   2. Checklist rencana dari langkah `jenis === 'rencana'`: ✓ selesai, ✱ berjalan (FE-51).
   3. Riwayat langkah: nama tool, ringkasan input/output, bisa dibuka-tutup (FE-52).
   4. Jawaban teks agen (FE-53).
-  5. Kartu persetujuan: apa, ke siapa, barang (jumlah, harga, alasan), total, budget. Tombol **Tolak** (wajib alasan), **Ubah jumlah** (input per barang), **Setujui** (FE-54 s.d. FE-57). Untuk `ubah_harga_jual`: harga lama, harga baru, alasan (FE-59).
+  5. Kartu persetujuan: apa, ke siapa, barang (jumlah, harga, alasan), subtotal, ongkir, total, budget. Tombol **Tolak** (wajib alasan), **Ubah jumlah** (input per barang), **Setujui** (FE-54 s.d. FE-57). Untuk `ubah_harga_jual`: harga lama, harga baru, alasan (FE-59).
   6. Status `gagal`: pesan error dari langkah terakhir + "Coba lagi" (FE-58).
 - [ ] Selesai kalau: perintah "Siapkan belanja stok minggu ini, budget 2 juta" menampilkan checklist → langkah demi langkah → kartu persetujuan, tanpa refresh halaman.
 - [ ] Commit `feat: halaman asisten`.
 
-### H5: Laporan, riwayat, poster (1–5 Jan)
+### H5: Laporan, riwayat, poster (1 Jan, poster s.d. 5 Jan, lapis 1)
 
 File: `src/app/admin/laporan/page.tsx`, `src/app/admin/riwayat/page.tsx`.
 
@@ -169,9 +176,28 @@ File: `src/app/admin/laporan/page.tsx`, `src/app/admin/riwayat/page.tsx`.
 - [ ] Rapikan tampilan untuk 3–6 screenshot proposal, bantu Isam mendesain poster 1080×1350.
 - [ ] Commit `feat: laporan dan riwayat`.
 
+### H6: Halaman Agen dan pengelola (1–2 Jan, lapis 2)
+
+File: `src/app/daftar/agen/page.tsx`, `src/app/agen/layout.tsx`, `src/app/agen/page.tsx`, `src/app/agen/harga/page.tsx`, `src/app/pengelola/page.tsx`, `src/app/admin/agen/page.tsx`, `src/components/penyalur/FormProfil.tsx`, `src/components/penyalur/TabelHarga.tsx`, `src/components/pengelola/TabVerifikasi.tsx`, `src/components/pengelola/TabKatalog.tsx`.
+
+- [ ] `/daftar/agen` (FE-80): nama usaha, telepon, NIB, alamat, email, password → `POST /api/auth/daftar-agen` → ke `/agen`. Peringatan data asli sama seperti `/daftar`.
+- [ ] `/agen` (FE-81): status verifikasi (Menunggu, Terverifikasi, Ditolak + alasan), profil, wilayah kirim dan ongkir. Sebelum mengubah nama atau NIB, beri tahu bahwa akun perlu diverifikasi ulang.
+- [ ] `/agen/harga` (FE-82): tabel harga, tambah dan ubah satu barang, hapus.
+- [ ] `/pengelola` (FE-83, FE-84): satu halaman dua tab. **Verifikasi Agen**: daftar yang menunggu, lihat harga, Setujui atau Tolak dengan alasan. **Katalog**: tambah dan ubah barang.
+- [ ] `/admin/agen` (FE-85): daftar Agen yang melayani wilayah warung dan perbandingan total untuk satu barang.
+- [ ] Commit `feat: halaman agen dan pengelola`.
+
+### H7: Unggah Excel dan akun kasir (2–3 Jan, lapis 3)
+
+File: `src/components/penyalur/UnggahHarga.tsx`, `src/app/admin/pengguna/page.tsx`. Tes: `tests/components/UnggahHarga.test.tsx`.
+
+- [ ] `UnggahHarga` (FE-86, FE-87): unduh template, pilih berkas, tabel pratinjau (nama asli, pilihan barang katalog, satuan, harga, status), lalu Simpan. Baris `salah` tidak bisa disimpan. Tes wajib: harga di pratinjau tidak bisa diedit, dan yang dikirim saat Simpan hanya `nomor` dan `katalog_id`.
+- [ ] `/admin/pengguna` (FE-88): daftar akun, form tambah kasir → `POST /api/pengguna`.
+- [ ] Commit `feat: unggah harga dan akun kasir`.
+
 ### X1: Uji alur lengkap (2–3 Jan, semua orang)
 
-Di link Vercel, dari HP dan laptop: jual 3 barang dan bagikan struk, dasbor berubah, restok sampai kartu persetujuan → Ubah jumlah → Setujui, Tolak dengan alasan, Setujui dua kali cepat, `/admin` tanpa login diarahkan ke `/login`, `npm test` lulus.
+Di link Vercel, dari HP dan laptop: jual 3 barang dan bagikan struk, dasbor berubah, restok sampai kartu persetujuan → Ubah jumlah → Setujui, Tolak dengan alasan, Setujui dua kali cepat, `/admin` dan `/kasir` tanpa login diarahkan ke `/login`, akun kasir tidak bisa membuka admin, daftar warung baru → pilih barang dari katalog → jual, Agen baru → diverifikasi → muncul di `/admin/agen`, data warung demo tidak terlihat dari warung baru, `npm test` lulus.
 
 ## Dilarang di frontend
 

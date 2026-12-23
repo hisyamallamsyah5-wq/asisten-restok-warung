@@ -1,4 +1,4 @@
-// Form login pemilik (FE-30).
+// Form login semua peran (FE-30, FE-33), dengan tautan ke /daftar.
 // Pemilik: Haykal. Lihat docs/prd-frontend.md dan docs/spec-frontend.md.
 export default function LoginPage() {
   return (

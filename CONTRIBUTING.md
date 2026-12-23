@@ -2,6 +2,8 @@
 
 Berlaku untuk semua anggota tim: Isam (leader), Syahla (backend), Naira (AI agent), Haykal (frontend).
 
+**Istilah:** di layar dan proposal, AI disebut **Asisten** dan pedagang besar disebut **Agen**. Di kode, AI memakai nama `agen` dan pedagang besar memakai nama `penyalur`. Lihat `docs/kontrak.md` bagian 0.
+
 Sumber kebenaran: [`docs/kontrak.md`](docs/kontrak.md), lalu PRD dan spec di folder `docs/`. Kalau kode dan dokumen berbeda, dokumen yang benar, lalu kodenya yang diperbaiki.
 
 ## 1. Sebelum mulai
@@ -21,6 +23,7 @@ Sumber kebenaran: [`docs/kontrak.md`](docs/kontrak.md), lalu PRD dan spec di fol
 | `backend/app/` (selain `agen/`, `db/agen.py`) | Syahla | Naira |
 | `backend/app/agen/`, `backend/app/db/agen.py` | Naira | Syahla |
 | `backend/scripts/`, `backend/migrations/` | Isam (bersama Syahla) | Syahla |
+| Tugas S6 di `backend/app/` (barang, katalog, Agen, pengelola, unggah Excel, akun kasir) | Isam | Syahla |
 | `docs/`, `README.md`, `CONTRIBUTING.md` | Isam | siapa saja |
 
 Mau mengubah file di folder orang lain? Kabari pemiliknya dulu di grup.
@@ -123,6 +126,7 @@ cd frontend && npm test              # frontend
 - [ ] Tes benar-benar mengetes perilaku yang diminta tugas, bukan sekadar lulus.
 - [ ] Kasus di bagian *Fokus review* rencana implementasi tidak rusak.
 - [ ] Aksi berisiko (`kirim_pesanan`, `ubah_harga_jual`) tetap hanya lewat gerbang persetujuan.
+- [ ] Setiap query data warung disaring dengan `warung_id` (atau `penyalur_id`) dari sesi, dan ada tesnya di `backend/tests/test_isolasi.py`.
 
 ## 7. Mengubah kontrak
 
@@ -137,7 +141,7 @@ Kontrak adalah hal yang dipakai lebih dari satu orang: tipe bersama, endpoint, t
 
 - Repo ini publik. Kunci API hanya di environment variable.
 - Kalau kunci tidak sengaja ter-commit: kabari grup, **langsung ganti kuncinya** di dasbor layanannya. Menghapus commit saja tidak cukup.
-- Semua data adalah data sintetis. Jangan memasukkan data pelanggan atau warung asli.
+- Semua data adalah data sintetis. Jangan memasukkan data pelanggan atau warung asli, termasuk saat mencoba halaman `/daftar`.
 
 ## 9. Tanggal penting
 
