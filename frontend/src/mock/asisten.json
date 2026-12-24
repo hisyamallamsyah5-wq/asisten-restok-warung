@@ -7,12 +7,14 @@
     { "tool": "kirim_pesanan", "judul": "Minta persetujuan pemilik" }
   ],
   "pesanan": {
-    "nama_supplier": "Toko Grosir Maju",
+    "penyalur_id": "30000000-0000-4000-8000-000000000001",
+    "nama_penyalur": "Toko Grosir Maju",
+    "ongkir": 0,
     "budget": 2000000,
     "items": [
-      { "produk_id": "00000000-0000-4000-8000-000000000003", "nama": "Beras Medium", "jumlah": 30, "harga_beli": 15000, "alasan": "Siapkan stok cadangan untuk penjualan pekan depan." },
-      { "produk_id": "00000000-0000-4000-8000-000000000002", "nama": "Minyak Goreng", "jumlah": 20, "harga_beli": 16500, "alasan": "Persediaan mendekati batas minimum." },
-      { "produk_id": "00000000-0000-4000-8000-000000000004", "nama": "Telur Ayam", "jumlah": 100, "harga_beli": 2300, "alasan": "Stok tersisa di bawah batas minimum." }
+      { "produk_id": "00000000-0000-4000-8000-000000000003", "nama": "Beras Medium", "satuan": "kg", "jumlah": 30, "harga_beli": 15000, "alasan": "Siapkan stok cadangan untuk penjualan pekan depan." },
+      { "produk_id": "00000000-0000-4000-8000-000000000002", "nama": "Minyak Goreng", "satuan": "liter", "jumlah": 20, "harga_beli": 16500, "alasan": "Persediaan mendekati batas minimum." },
+      { "produk_id": "00000000-0000-4000-8000-000000000004", "nama": "Telur Ayam", "satuan": "butir", "jumlah": 100, "harga_beli": 2300, "alasan": "Stok tersisa di bawah batas minimum." }
     ]
   },
   "harga": {

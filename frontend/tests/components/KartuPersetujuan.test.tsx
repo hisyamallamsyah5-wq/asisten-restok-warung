@@ -20,8 +20,9 @@ afterAll(() => server.close());
 const aksi: AksiTertunda = {
   id: "aksi-uji", run_id: "run-uji", tool: "kirim_pesanan", status: "menunggu", alasan_tolak: null,
   argumen: {
-    nama_supplier: "Toko Grosir Maju", budget: 2000000, total: 1010000,
-    items: [{ produk_id: "beras", nama: "Beras Medium", jumlah: 101, harga_beli: 10000, alasan: "Stok menipis" }],
+    pesanan_id: "pesanan-uji", penyalur_id: "penyalur-uji", nama_penyalur: "Toko Grosir Maju",
+    budget: 2000000, subtotal: 1010000, ongkir: 0, total: 1010000,
+    items: [{ produk_id: "beras", nama: "Beras Medium", satuan: "kg", jumlah: 101, harga_beli: 10000, alasan: "Stok menipis" }],
   },
 };
 
@@ -89,7 +90,7 @@ test("meminta alasan penolakan dan menampilkan 409 dari server", async () => {
 test("menampilkan harga lama, harga baru, dan alasan perubahan harga", () => {
   render(<KartuPersetujuan aksi={{
     ...aksi, tool: "ubah_harga_jual",
-    argumen: { nama: "Telur Ayam", harga_lama: 2500, harga_baru: 2800, alasan: "Harga beli naik" },
+    argumen: { produk_id: "telur", nama: "Telur Ayam", harga_lama: 2500, harga_baru: 2800, alasan: "Harga beli naik" },
   }} lanjutkan={vi.fn()} />);
   for (const teks of ["Rp2.500", "Rp2.800", "Harga beli naik"]) {
     expect(screen.getByText(teks)).toBeVisible();

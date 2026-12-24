@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
 
 const gula: Produk = {
   id: "gula",
+  katalog_id: "katalog-gula",
   nama: "Gula Pasir",
   kategori: "Sembako",
   satuan: "kg",
@@ -24,6 +25,7 @@ const gula: Produk = {
   stok_minimum: 1,
 };
 const struk: StrukLengkap = {
+  nama_warung: "Warung Restok",
   nomor_struk: "TRX-20261224-0001",
   dibuat_pada: "2026-12-24T10:00:00Z",
   metode: "tunai",

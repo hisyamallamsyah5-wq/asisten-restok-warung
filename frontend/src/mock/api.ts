@@ -1,7 +1,7 @@
 import akun from "./akun.json";
 import { jumlahPersetujuanDemo, resetRunDemo, responsAsistenMock } from "./asisten";
 import produkAwal from "./produk.json";
-import type { ItemKeranjang, Produk, StrukLengkap } from "@/lib/types";
+import type { ItemKeranjang, Produk, Sesi, StrukLengkap } from "@/lib/types";
 
 type DataKasir = { produk: Produk[]; struk: StrukLengkap[] };
 type Pembayaran = {
@@ -12,6 +12,15 @@ type Pembayaran = {
 
 const kunciDemo = "restok-warung-kasir-demo";
 const sesiDemo = "sesi=restok-warung-demo";
+const pemilikDemo = {
+  email: akun.email,
+  peran: "pemilik",
+  warung_id: "20000000-0000-4000-8000-000000000001",
+  nama_warung: "Warung Restok",
+  penyalur_id: null,
+  nama_penyalur: null,
+  demo: true,
+} satisfies Sesi;
 const tanggalStruk = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Jakarta",
   year: "numeric",
@@ -21,7 +30,16 @@ const tanggalStruk = new Intl.DateTimeFormat("sv-SE", {
 
 function bacaData(): DataKasir {
   const tersimpan = localStorage.getItem(kunciDemo);
-  return tersimpan ? JSON.parse(tersimpan) : { produk: produkAwal, struk: [] };
+  if (!tersimpan) return { produk: produkAwal, struk: [] };
+
+  const data: DataKasir = JSON.parse(tersimpan);
+  return {
+    produk: data.produk.flatMap((barang) => {
+      const katalogId = barang.katalog_id ?? produkAwal.find(({ id }) => id === barang.id)?.katalog_id;
+      return katalogId ? [{ ...barang, katalog_id: katalogId }] : [];
+    }),
+    struk: data.struk.map((nota) => ({ ...nota, nama_warung: nota.nama_warung ?? pemilikDemo.nama_warung })),
+  };
 }
 
 function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response {
@@ -56,6 +74,7 @@ function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response
   const nomor_struk = `${awalan}${String(urutan).padStart(4, "0")}`;
   const kembalian = metode === "tunai" ? uang_diterima - total : 0;
   const nota: StrukLengkap = {
+    nama_warung: pemilikDemo.nama_warung,
     nomor_struk,
     dibuat_pada: sekarang.toISOString(),
     metode,
@@ -135,12 +154,13 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
       // Cookie ini hanya penanda sesi dalam mode mock di browser.
       document.cookie = `${sesiDemo}; Path=/; SameSite=Lax`;
       return punyaSesiDemo()
-        ? Response.json({ email: akun.email })
+        ? Response.json(pemilikDemo)
         : Response.json({ error: "Sesi demo tidak bisa disimpan di browser ini" }, { status: 503 });
     }
 
     if (!punyaSesiDemo()) return Response.json({ error: "Silakan masuk dulu" }, { status: 401 });
 
+    if (metode === "GET" && path === "/api/auth/saya") return Response.json(pemilikDemo);
     if (metode === "POST" && path === "/api/auth/logout") {
       document.cookie = "sesi=; Path=/; SameSite=Lax; Max-Age=0";
       return Response.json({ ok: true });

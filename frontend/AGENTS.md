@@ -95,19 +95,19 @@ Setiap layar punya tiga keadaan: memuat, kosong, dan error.
 
 File: `src/app/layout.tsx`, `src/app/manifest.ts`, `public/ikon-192.png`, `public/ikon-512.png`, `src/app/admin/layout.tsx`, `src/components/NavAdmin.tsx`, `src/lib/format.ts`, `src/lib/types.ts`, `src/lib/api.ts`. Tes: `tests/lib/format.test.ts`.
 
-- [ ] Tes `format.ts`:
+- [x] Tes `format.ts`:
   ```ts
   expect(formatRupiah(1850000)).toBe('Rp1.850.000');
   expect(formatRupiah(0)).toBe('Rp0');
   expect(formatTanggalWIB('2026-12-31T17:30:00Z')).toBe('1 Jan 2027, 00.30');
   ```
   Pakai `Intl.NumberFormat('id-ID')` dan `Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta' })`, lalu rapikan hasilnya (tanpa spasi setelah "Rp").
-- [ ] `types.ts`: salin persis dari `docs/kontrak.md` bagian 6.
-- [ ] `api.ts`: satu fungsi `api<T>(path, init?)` dengan `credentials: 'include'`. Respons tidak `ok` → baca `{ error }` → `throw new Error(error)`. Status 401 di halaman admin atau kasir → ke `/login`. Kalau `NEXT_PUBLIC_PAKAI_MOCK=1`, ambil dari `src/mock/`.
-- [ ] `manifest.ts` (FE-01): sudah ada, tinggal tambahkan dua ikon di `public/`.
-- [ ] `admin/layout.tsx` + `NavAdmin` (FE-02): Dasbor, Produk, Agen, Asisten, Laporan, Riwayat, Keluar (Akun kasir menyusul di lapis 3). Nama warung dari `GET /api/auth/saya` tampil di atas menu.
+- [x] `types.ts`: salin persis dari `docs/kontrak.md` bagian 6.
+- [x] `api.ts`: satu fungsi `api<T>(path, init?)` dengan `credentials: 'include'`. Respons tidak `ok` → baca `{ error }` → `throw new Error(error)`. Status 401 di halaman admin atau kasir → ke `/login`. Kalau `NEXT_PUBLIC_PAKAI_MOCK=1`, ambil dari `src/mock/`.
+- [x] `manifest.ts` (FE-01): sudah ada, tinggal tambahkan dua ikon di `public/`.
+- [x] `admin/layout.tsx` + `NavAdmin` (FE-02): Dasbor, Produk, Agen, Asisten, Laporan, Riwayat, Keluar (Akun kasir menyusul di lapis 3). Nama warung dari `GET /api/auth/saya` tampil di atas menu.
 - [ ] Selesai kalau: di Chrome Android muncul "Tambahkan ke layar utama" dan aplikasi terbuka layar penuh.
-- [ ] Commit `feat: kerangka aplikasi dan PWA`.
+- [x] Commit `feat: kerangka aplikasi dan PWA`.
 
 ### H2: Kasir dan struk digital (24–27 Des)
 

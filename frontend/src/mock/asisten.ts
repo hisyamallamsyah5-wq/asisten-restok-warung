@@ -1,6 +1,6 @@
 import { objek, perintahBelanja, perintahHarga, perintahStok, type HasilRun } from "@/lib/asisten";
 import { formatRupiah } from "@/lib/format";
-import type { AksiTertunda, ItemPesanan, LangkahAgen, Produk, StatusRun } from "@/lib/types";
+import type { AksiTertunda, ArgumenKirimPesanan, ArgumenUbahHarga, ItemPesanan, LangkahAgen, Produk, StatusRun } from "@/lib/types";
 import contoh from "./asisten.json";
 
 type IsiLangkah = Pick<LangkahAgen, "jenis" | "tool" | "input" | "output" | "teks">;
@@ -60,17 +60,21 @@ function fase(run: RunDemo, isi: IsiLangkah[], akhir: StatusRun, aksi: AksiTertu
   };
 }
 
-function buatAksi(run: RunDemo, tool: AksiTertunda["tool"], argumen: AksiTertunda["argumen"]): AksiTertunda {
-  return { id: crypto.randomUUID(), run_id: run.id, tool, argumen, status: "menunggu", alasan_tolak: null };
+type RincianAksi = { tool: "kirim_pesanan"; argumen: ArgumenKirimPesanan }
+  | { tool: "ubah_harga_jual"; argumen: ArgumenUbahHarga };
+
+function buatAksi(run: RunDemo, rincian: RincianAksi): AksiTertunda {
+  return { ...rincian, id: crypto.randomUUID(), run_id: run.id, status: "menunggu", alasan_tolak: null };
 }
 
 function buatPesanan(run: RunDemo, items: ItemPesanan[], ringkas: IsiLangkah[]) {
-  const total = items.reduce((jumlah, barang) => jumlah + barang.jumlah * barang.harga_beli, 0);
-  const aksi = buatAksi(run, "kirim_pesanan", { ...contoh.pesanan, items, total });
+  const subtotal = items.reduce((jumlah, barang) => jumlah + barang.jumlah * barang.harga_beli, 0);
+  const total = subtotal + contoh.pesanan.ongkir;
+  const aksi = buatAksi(run, { tool: "kirim_pesanan", argumen: { ...contoh.pesanan, pesanan_id: crypto.randomUUID(), items, subtotal, total } });
   return fase(run, [
     ...ringkas,
     isiLangkah("tool", "Draf belanja disusun", "buat_draft_pesanan", { ringkasan: "Barang, jumlah, dan harga supplier" }, { ringkasan: `Total ${formatRupiah(total)}` }),
-    isiLangkah("persetujuan", "Menunggu keputusan pemilik", "kirim_pesanan", { ringkasan: contoh.pesanan.nama_supplier }),
+    isiLangkah("persetujuan", "Menunggu keputusan pemilik", "kirim_pesanan", { ringkasan: contoh.pesanan.nama_penyalur }),
   ], "menunggu_persetujuan", aksi);
 }
 
@@ -81,7 +85,7 @@ function jalankan(run: RunDemo, pesan: string, produk: Produk[]): RunDemo {
       isiLangkah("rencana", "Rencana belanja stok", "tulis_rencana", { langkah: contoh.rencana }),
       isiLangkah("tool", "Stok diperiksa", "cek_stok", { ringkasan: "Produk dalam daftar kasir" }, { ringkasan: "Telur ayam perlu ditinjau untuk stok pekan depan." }),
       isiLangkah("tool", "Penjualan ditinjau", "lihat_penjualan", { ringkasan: "Penjualan pekan ini" }, { ringkasan: "Beras, minyak, dan telur diprioritaskan dalam contoh ini." }),
-      isiLangkah("tool", "Supplier dipilih", "cari_harga_supplier", { ringkasan: "Beras, minyak, dan telur" }, { ringkasan: contoh.pesanan.nama_supplier }),
+      isiLangkah("tool", "Agen dipilih", "cari_harga_supplier", { ringkasan: "Beras, minyak, dan telur" }, { ringkasan: contoh.pesanan.nama_penyalur }),
     ]);
   }
   if (perintah === perintahStok.toLowerCase()) {
@@ -94,7 +98,7 @@ function jalankan(run: RunDemo, pesan: string, produk: Produk[]): RunDemo {
     ], "selesai");
   }
   if (perintah === perintahHarga.toLowerCase()) {
-    const aksi = buatAksi(run, "ubah_harga_jual", contoh.harga);
+    const aksi = buatAksi(run, { tool: "ubah_harga_jual", argumen: contoh.harga });
     return fase(run, [
       isiLangkah("tool", "Harga saat ini diperiksa", "cek_stok", { ringkasan: contoh.harga.nama }, { ringkasan: formatRupiah(contoh.harga.harga_lama) }),
       isiLangkah("persetujuan", "Menunggu persetujuan harga baru", "ubah_harga_jual"),
@@ -125,7 +129,7 @@ function putuskan(semua: RunDemo[], id: string, tolak: boolean, isi: unknown): R
   const keputusan = isiLangkah("persetujuan", tolak ? "Pemilik menolak usulan" : "Pemilik menyetujui usulan", aksi.tool, null, {
     ringkasan: alasan || "Disetujui untuk simulasi", disetujui: !tolak,
   });
-  const asli = aksi.tool === "kirim_pesanan" ? aksi.argumen.items as ItemPesanan[] : [];
+  const asli = aksi.tool === "kirim_pesanan" ? aksi.argumen.items : [];
   if (tolak && aksi.tool === "kirim_pesanan") {
     const items = asli.map((item) => ({ ...item, jumlah: Math.ceil(item.jumlah / 2) }));
     const rencana = contoh.rencana.slice(-2);

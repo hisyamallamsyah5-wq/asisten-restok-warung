@@ -19,6 +19,7 @@ vi.mock("next/navigation", () => ({
 
 const gula: Produk = {
   id: "gula",
+  katalog_id: "katalog-gula",
   nama: "Gula Pasir",
   kategori: "Sembako",
   satuan: "kg",

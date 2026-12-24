@@ -6,24 +6,24 @@ import type { AksiTertunda, ItemPesanan } from "@/lib/types";
 
 function barangPesanan(nilai: unknown): nilai is ItemPesanan {
   const item = objek(nilai);
-  return Boolean(item && typeof item.produk_id === "string" && typeof item.nama === "string" &&
+  return Boolean(item && typeof item.produk_id === "string" && typeof item.nama === "string" && typeof item.satuan === "string" &&
     typeof item.jumlah === "number" && typeof item.harga_beli === "number" && typeof item.alasan === "string");
 }
 
 const tombol = "min-h-11 cursor-pointer rounded-lg px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-65";
 
 export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertunda; lanjutkan: () => void }) {
-  const { argumen } = aksi;
+  const argumen = objek(aksi.argumen) ?? {};
   const pesanan = aksi.tool === "kirim_pesanan";
   const items = Array.isArray(argumen.items) ? argumen.items.filter(barangPesanan) : [];
-  const supplier = typeof argumen.nama_supplier === "string" ? argumen.nama_supplier : null;
+  const namaPenyalur = typeof argumen.nama_penyalur === "string" ? argumen.nama_penyalur : null;
   const budget = typeof argumen.budget === "number" ? argumen.budget : null;
   const hargaLama = typeof argumen.harga_lama === "number" ? argumen.harga_lama : null;
   const hargaBaru = typeof argumen.harga_baru === "number" ? argumen.harga_baru : null;
   const nama = typeof argumen.nama === "string" ? argumen.nama : null;
   const alasanHarga = typeof argumen.alasan === "string" ? argumen.alasan : null;
   const lengkap = pesanan
-    ? supplier !== null && budget !== null && items.length > 0 && items.length === (argumen.items as unknown[]).length
+    ? namaPenyalur !== null && budget !== null && items.length > 0 && items.length === (argumen.items as unknown[]).length
     : nama !== null && hargaLama !== null && hargaBaru !== null && alasanHarga !== null;
   const [mode, aturMode] = useState<"ubah" | "tolak" | null>(null);
   const [jumlah, aturJumlah] = useState<Record<string, string>>({});
@@ -88,8 +88,8 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
         {pesanan ? (
           <>
             <dl className="rounded-xl bg-blue-50 px-3 py-2">
-              <dt className="text-xs font-semibold text-slate-700">Supplier tujuan</dt>
-              <dd className="mt-0.5 font-bold text-blue-950">{supplier ?? "Belum tersedia"}</dd>
+              <dt className="text-xs font-semibold text-slate-700">Agen tujuan</dt>
+              <dd className="mt-0.5 font-bold text-blue-950">{namaPenyalur ?? "Belum tersedia"}</dd>
             </dl>
             <ul className="divide-y divide-stone-200">
               {items.map((item) => (

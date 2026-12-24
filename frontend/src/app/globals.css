@@ -43,3 +43,44 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.emblem-warung {
+  perspective: 260px;
+}
+
+.emblem-warung-objek {
+  transform: rotateX(var(--miring-x, 0deg)) rotateY(calc(var(--putaran, 0deg) + var(--miring-y, 0deg)));
+  transform-style: preserve-3d;
+  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.emblem-warung[data-terbalik="true"] {
+  --putaran: 180deg;
+}
+
+.emblem-warung-depan,
+.emblem-warung-belakang {
+  backface-visibility: hidden;
+}
+
+.emblem-warung-depan {
+  transform: translateZ(2px);
+}
+
+.emblem-warung-belakang {
+  transform: rotateY(180deg) translateZ(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem-warung-objek,
+  .emblem-warung-depan,
+  .emblem-warung-belakang {
+    transform: none;
+    transition: none;
+  }
+
+  .emblem-warung[data-terbalik="false"] .emblem-warung-belakang,
+  .emblem-warung[data-terbalik="true"] .emblem-warung-depan {
+    visibility: hidden;
+  }
+}

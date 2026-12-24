@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { api } from "@/lib/api";
 import { perintahBelanja, perintahStok, type HasilRun } from "@/lib/asisten";
-import type { ItemPesanan } from "@/lib/types";
 import akun from "@/mock/akun.json";
 
 afterEach(() => {
@@ -30,9 +29,10 @@ test("demo menyajikan langkah bertahap dan melanjutkan run setelah keputusan", a
     status: "menunggu_persetujuan",
     aksi: { tool: "kirim_pesanan", argumen: { total: 1010000 } },
   });
-  const aksi = draf.aksi!;
+  const aksi = draf.aksi;
+  if (aksi?.tool !== "kirim_pesanan") throw new Error("Draf pesanan tidak tersedia");
   const terimaAwal = `/api/aksi/${aksi.id}/setujui` as const;
-  const items = aksi.argumen.items as ItemPesanan[];
+  const items = aksi.argumen.items;
   await expect(api(terimaAwal, post({ argumen: { items: items.map((item) => ({ ...item, jumlah: 0 })) } })))
     .rejects.toMatchObject({ status: 400 });
 
@@ -42,7 +42,7 @@ test("demo menyajikan langkah bertahap dan melanjutkan run setelah keputusan", a
   vi.advanceTimersByTime(3000);
   const revisi = await api<HasilRun>(run);
   expect(revisi.aksi?.id).not.toBe(aksi.id);
-  expect(revisi.aksi?.argumen.total).toBe(505000);
+  expect(revisi.aksi).toMatchObject({ tool: "kirim_pesanan", argumen: { total: 505000 } });
 
   await api(`/api/aksi/${revisi.aksi!.id}/setujui`, post({}));
   vi.advanceTimersByTime(1000);
