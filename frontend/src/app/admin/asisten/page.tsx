@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
+import RakStok from "@/components/asisten/RakStok";
+import Muncul from "@/components/tampilan/Muncul";
 import ChecklistRencana from "@/components/asisten/ChecklistRencana";
 import KartuPersetujuan from "@/components/asisten/KartuPersetujuan";
 import KotakPerintah from "@/components/asisten/KotakPerintah";
@@ -79,7 +81,7 @@ export default function AsistenPage() {
   const labelStatus = pesanGagal || error
     ? "Terjadi kendala"
     : sedangBekerja
-      ? "Agen sedang bekerja..."
+      ? "Asisten sedang bekerja..."
       : status === "menunggu_persetujuan"
         ? "Menunggu keputusan pemilik"
         : "Selesai";
@@ -116,10 +118,26 @@ export default function AsistenPage() {
         )}
       </header>
 
+      <div className="relative z-10 rounded-2xl border border-aksen/35 bg-permukaan p-1">
+        <KotakPerintah
+          pesan={pesan}
+          aturPesan={aturPesan}
+          kirim={jalankan}
+          sibuk={sibuk}
+          bisaLanjut={status === "selesai" && !pesanGagal}
+        />
+      </div>
+
+      {status === "selesai" && langkah.some((item) => item.jenis === "persetujuan" && objek(item.output)?.disetujui === true) &&
+        <Muncul role="status" gaya="skala" className="flex items-center gap-3 rounded-2xl border border-sukses/40 bg-permukaan p-4 text-sm font-bold text-sukses">
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-sukses text-latar">✓</span>
+          Persetujuan tersimpan. Asisten selesai menjalankan perintah.
+        </Muncul>}
       <div className="grid flex-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18.5rem]">
         <div className="flex min-w-0 flex-col gap-4">
           {!run ? (
-            <section className="kartu flex flex-col items-start gap-4 p-6 sm:p-8">
+            <section className="kartu relative flex min-h-64 flex-col items-start gap-4 overflow-hidden p-6 sm:p-8 sm:pr-56">
+              <div className="absolute top-6 right-4 hidden sm:block"><RakStok /></div>
               <div className="grid size-11 place-items-center rounded-xl bg-aksen-muda text-aksen">
                 <IkonAsisten className="size-6" />
               </div>
@@ -167,7 +185,7 @@ export default function AsistenPage() {
                     key={`${run.id}-${run.putaran}`}
                     initial={{ opacity: 0, x: 16, y: 6 }}
                     animate={{ opacity: 1, x: 0, y: 0 }}
-                    transition={{ type: "spring", stiffness: 340, damping: 28 }}
+                    transition={{ duration: 0.25 }}
                     className="max-w-[85%] rounded-2xl rounded-br-sm bg-aksen px-4 py-3 text-sm leading-relaxed font-bold text-di-aksen sm:max-w-[75%]"
                   >
                     <p className="wrap-anywhere">{run.pesan}</p>
@@ -217,7 +235,7 @@ export default function AsistenPage() {
                         key={aksiAktif.id}
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 26 }}
+                        transition={{ duration: 0.3 }}
                       >
                         <KartuPersetujuan aksi={aksiAktif} lanjutkan={() => bacaUlang(aksiAktif.id)} />
                       </motion.div>
@@ -240,15 +258,7 @@ export default function AsistenPage() {
         </aside>
       </div>
 
-      <div className="sticky bottom-3 z-10 mt-auto pt-2">
-        <KotakPerintah
-          pesan={pesan}
-          aturPesan={aturPesan}
-          kirim={jalankan}
-          sibuk={sibuk}
-          bisaLanjut={status === "selesai" && !pesanGagal}
-        />
-      </div>
+
     </main>
   );
 }

@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
+import { motion } from "motion/react";
+import LembarKeranjang from "@/components/kasir/LembarKeranjang";
+import AngkaBergerak from "@/components/tampilan/AngkaBergerak";
+import KeadaanKosong from "@/components/tampilan/KeadaanKosong";
+import { useBisaAnimasi } from "@/hooks/useBisaAnimasi";
+import { formatRupiah } from "@/lib/format";
+import { gambarProduk } from "@/lib/gambar";
 import EmblemWarung from "@/components/EmblemWarung";
 import StatusData from "@/components/admin/StatusData";
 import DialogBayar from "@/components/kasir/DialogBayar";
@@ -19,6 +26,12 @@ type Katalog = { produk: Produk[]; error: null } | { produk: null; error: string
 
 export default function KasirPage() {
   const router = useRouter();
+  const gerak = useBisaAnimasi();
+  const [kategori, aturKategori] = useState("Semua");
+  const [bukaKeranjang, aturBukaKeranjang] = useState(false);
+  const barKeranjang = useRef<HTMLButtonElement>(null);
+  const panelKeranjang = useRef<HTMLDivElement>(null);
+  const [terbang, aturTerbang] = useState<{ id: number; src: string; x: number; y: number; dx: number; dy: number } | null>(null);
   const { data: sesi, error: errorSesi, muatUlang: muatSesi } = useDataAdmin<Sesi>("/api/auth/saya");
   const bolehKasir = sesi?.peran === "pemilik" || sesi?.peran === "kasir";
   const [keranjang, ubahKeranjang] = useReducer(keranjangReducer, keranjangAwal);
@@ -61,8 +74,22 @@ export default function KasirPage() {
     }
   }
 
-  const daftarProduk = katalog?.produk?.filter(({ nama }) =>
-    nama.toLocaleLowerCase("id-ID").includes(cari.trim().toLocaleLowerCase("id-ID")),
+  const kategoriBarang = ["Semua", ...new Set(katalog?.produk?.map((item) => item.kategori) ?? [])];
+  const jumlahBarang = keranjang.items.reduce((n, item) => n + item.jumlah, 0);
+  function tambahProduk(produk: Produk, asal?: DOMRect) {
+    const jumlah = keranjang.items.find((item) => item.produk.id === produk.id)?.jumlah ?? 0;
+    ubahKeranjang({ jenis: "tambah", produk });
+    if (!gerak || !asal || jumlah >= produk.stok) return;
+    const panel = panelKeranjang.current?.getBoundingClientRect();
+    const tujuan = panel?.width ? panel : barKeranjang.current?.getBoundingClientRect();
+    if (tujuan) aturTerbang({ id: performance.now(), src: gambarProduk(produk.nama, produk.kategori),
+      x: asal.x + asal.width / 2 - 28, y: asal.y + asal.height / 2 - 28,
+      dx: tujuan.x + tujuan.width / 2 - asal.x - asal.width / 2,
+      dy: tujuan.y + 24 - asal.y - asal.height / 2 });
+  }
+  function bayar() { aturBukaKeranjang(false); aturBukaBayar(true); }
+  const daftarProduk = katalog?.produk?.filter(({ nama, kategori: jenis }) =>
+    (kategori === "Semua" || jenis === kategori) && nama.toLocaleLowerCase("id-ID").includes(cari.trim().toLocaleLowerCase("id-ID")),
   );
 
   if (!bolehKasir) {
@@ -109,21 +136,19 @@ export default function KasirPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
+      <main className="mx-auto max-w-7xl px-4 pt-5 pb-28 sm:px-6 sm:pt-7 md:pb-8">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-garis pb-4">
           <div>
             <h1 className="font-judul text-3xl font-extrabold tracking-tight text-tinta sm:text-4xl">Kasir</h1>
             <p className="mt-1 text-sm text-redup">Ketuk barang untuk memasukkan ke keranjang, lalu selesaikan pembayaran.</p>
           </div>
-          <a className="tombol-kedua md:hidden" href="#keranjang">
-            <IkonKeranjang className="size-4 text-aksen" />
-            Lihat keranjang
-          </a>
+
         </div>
 
         <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(18rem,35%)] lg:gap-6">
           <section aria-labelledby="judul-daftar-produk" className="min-w-0 space-y-4">
             <h2 id="judul-daftar-produk" className="font-judul text-lg font-extrabold text-tinta">Daftar barang</h2>
+            <div className="kasir-pencarian sticky top-28 z-10 bg-latar py-2 md:top-20">
             <div className="relative">
               <label htmlFor="cari-barang" className="sr-only">Cari barang</label>
               <IkonCari className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-redup" />
@@ -135,6 +160,14 @@ export default function KasirPage() {
                 placeholder="Cari barang"
                 className="kolom pl-10"
               />
+            </div>
+              <div aria-label="Kategori barang" className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                {kategoriBarang.map((jenis) => <button key={jenis} type="button" aria-pressed={kategori === jenis}
+                  onClick={() => aturKategori(jenis)}
+                  className={`min-h-11 shrink-0 rounded-full border px-4 text-xs font-bold ${kategori === jenis ? "border-aksen bg-aksen text-di-aksen" : "border-garis bg-permukaan text-redup"}`}>
+                  {jenis}
+                </button>)}
+              </div>
             </div>
             {katalog === null && (
               <div role="status" className="kartu flex items-center gap-2.5 p-4 text-sm font-medium text-redup">
@@ -152,17 +185,33 @@ export default function KasirPage() {
             )}
             {daftarProduk && (
               daftarProduk.length > 0
-                ? <GridProduk produk={daftarProduk} items={keranjang.items} tambah={(produk) => ubahKeranjang({ jenis: "tambah", produk })} />
-                : <p role="status" className="kartu p-5 text-sm font-medium text-redup">{katalog?.produk?.length ? "Barang tidak ditemukan" : "Belum ada barang"}</p>
+                ? <GridProduk produk={daftarProduk} items={keranjang.items} tambah={tambahProduk} />
+                : <KeadaanKosong judul={katalog?.produk?.length ? "Barang tidak ditemukan" : "Belum ada barang"}>Coba kata pencarian atau kategori lain.</KeadaanKosong>
             )}
           </section>
 
-          <Muncul gaya="kanan" tunda={0.04} className="md:sticky md:top-20">
-            <Keranjang keranjang={keranjang} ubah={ubahKeranjang} bayar={() => aturBukaBayar(true)} />
-          </Muncul>
+          {!bukaKeranjang && <div ref={panelKeranjang} className="hidden md:sticky md:top-20 md:block">
+            <Muncul gaya="kanan" tunda={0.04}><Keranjang keranjang={keranjang} ubah={ubahKeranjang} bayar={bayar} /></Muncul>
+          </div>}
         </div>
       </main>
 
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-permukaan p-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden">
+        <button ref={barKeranjang} type="button" onClick={() => aturBukaKeranjang(true)}
+          aria-label={`Lihat keranjang, ${jumlahBarang} barang, total ${formatRupiah(keranjang.total)}`}
+          className="tombol-utama min-h-14 w-full justify-between px-5">
+          <span className="flex items-center gap-3"><IkonKeranjang className="size-5" /><span key={jumlahBarang} className="letup">{jumlahBarang} barang</span></span>
+          <span className="font-judul text-lg"><AngkaBergerak nilai={keranjang.total} format={formatRupiah} /></span>
+        </button>
+      </div>
+      {bukaKeranjang && <LembarKeranjang tutup={() => { aturBukaKeranjang(false); barKeranjang.current?.focus(); }}>
+        <Keranjang keranjang={keranjang} ubah={ubahKeranjang} bayar={bayar} />
+      </LembarKeranjang>}
+      {terbang && gerak && <motion.img key={terbang.id} src={terbang.src} alt="" width={56} height={56}
+        className="pointer-events-none fixed z-50 rounded-xl" style={{ left: terbang.x, top: terbang.y }}
+        initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+        animate={{ x: terbang.dx, y: terbang.dy, scale: 0.3, opacity: 0 }} transition={{ duration: 0.35 }}
+        onAnimationComplete={() => aturTerbang((lama) => lama?.id === terbang.id ? null : lama)} />}
       {bukaBayar && (
         <DialogBayar
           keranjang={keranjang}

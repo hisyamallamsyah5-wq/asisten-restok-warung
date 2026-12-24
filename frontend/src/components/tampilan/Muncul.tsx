@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, type CSSProperties, type ReactNode } from "react";
+import { createElement, type CSSProperties, type PointerEventHandler, type ReactNode } from "react";
 import { motion, type Variants } from "motion/react";
 import { useBisaAnimasi } from "@/hooks/useBisaAnimasi";
 
@@ -43,12 +43,15 @@ const varianDaftar: Variants = {
 
 type Properti = {
   as?: Tag;
+  layout?: boolean | "position";
   gaya?: GayaMuncul;
   tunda?: number;
   daftar?: boolean;
   anak?: boolean;
   className?: string;
   style?: CSSProperties;
+  onPointerMove?: PointerEventHandler<HTMLElement>;
+  onPointerLeave?: PointerEventHandler<HTMLElement>;
   id?: string;
   role?: string;
   tabIndex?: number;
@@ -57,14 +60,15 @@ type Properti = {
   children?: ReactNode;
 };
 
-export default function Muncul({ as = "div", gaya = "naik", tunda = 0, daftar = false, anak = false, children, ...lain }: Properti) {
+export default function Muncul({ layout, as = "div", gaya = "naik", tunda = 0, daftar = false, anak = false, children, ...lain }: Properti) {
   const aktif = useBisaAnimasi();
   if (!aktif) return createElement(as, lain, children);
 
   const Komponen = peta[as];
-  if (anak) return <Komponen variants={varian(gaya, 0)} {...lain}>{children}</Komponen>;
+  if (anak) return <Komponen initial="sembunyi" animate="tampil" layout={layout} variants={varian(gaya, tunda)} {...lain}>{children}</Komponen>;
   return (
     <Komponen
+      layout={layout}
       initial="sembunyi"
       whileInView="tampil"
       viewport={{ once: true, amount: 0.08 }}

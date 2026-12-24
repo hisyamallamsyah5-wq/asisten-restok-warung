@@ -350,3 +350,22 @@ html:not([data-gerak="true"]) *::after {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   button:hover, button:active, a:hover, a:active, li:hover { transform: none !important; }
 }
+
+.lembar-keranjang {
+  position: fixed; inset: auto 0 0; margin: auto auto 0;
+  width: min(100%, 36rem); max-height: 90dvh; overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.rak-panggung { display: grid; width: 190px; height: 180px; place-items: center; perspective: 700px; }
+.rak-objek { position: relative; width: 155px; height: 115px; transform-style: preserve-3d; transform: rotateX(-12deg) rotateY(-22deg); }
+.rak-depan { position: absolute; inset: 0; border: 2px solid #4b321b; border-radius: 6px; background: #a46d36; padding: 12px 4px; text-align: center; }
+.rak-atas { position: absolute; left: 0; top: -42px; width: 155px; height: 42px; transform-origin: bottom; transform: rotateX(90deg); background: #c58d4f; border: 2px solid #4b321b; }
+.rak-kanan { position: absolute; right: -42px; top: 0; width: 42px; height: 115px; transform-origin: left; transform: rotateY(90deg); background: #805127; border: 2px solid #4b321b; }
+.timeline-asisten { border-left: 1px solid #33332b; margin-left: 6px; }
+.timeline-asisten > li::before { content: ""; position: absolute; left: -5px; top: 20px; width: 9px; height: 9px; border-radius: 50%; background: #facc15; }
+.level-stok { height: 8px; appearance: none; border: 0; border-radius: 10px; background: #33332b; }
+.level-stok::-webkit-meter-bar { border: 0; border-radius: 10px; background: #33332b; }
+.level-stok::-webkit-meter-optimum-value { background: #facc15; border-radius: 10px; }
+.level-stok::-moz-meter-bar { background: #facc15; border-radius: 10px; }

@@ -1,3 +1,4 @@
+import Muncul from "@/components/tampilan/Muncul";
 import { IkonCentang } from "@/components/tampilan/Ikon";
 import { objek } from "@/lib/asisten";
 import type { LangkahAgen, StatusRun } from "@/lib/types";
@@ -23,18 +24,18 @@ export default function ChecklistRencana({ langkah, status }: { langkah: Langkah
     <section aria-labelledby="judul-rencana" className="kartu min-w-0 p-4 sm:p-5">
       <h2 id="judul-rencana" className="font-judul text-base font-bold text-tinta">Checklist rencana</h2>
       {daftar.length > 0 ? (
-        <ol className="mt-3 space-y-2">
+        <Muncul as="ol" daftar className="mt-4 space-y-3">
           {daftar.map(({ judul, tool }, urutan) => {
             const tuntas = tool !== null && selesai.has(tool);
             const aktif = urutan === berikutnya && (status === "berjalan" || status === "menunggu_persetujuan");
             return (
-              <li
+              <Muncul as="li" anak tunda={Math.min(urutan * 0.03, 0.12)} layout="position"
                 key={urutan}
                 className={`flex items-start gap-2.5 rounded-xl border p-2.5 transition-colors ${aktif ? "border-aksen/45 bg-aksen-muda" : tuntas ? "border-garis bg-halus" : "border-garis bg-latar"}`}
               >
                 <span
                   aria-hidden="true"
-                  className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-extrabold ${tuntas ? "bg-aksen text-di-aksen" : aktif ? "bg-tinta text-latar" : "bg-permukaan text-redup ring-1 ring-garis"}`}
+                  className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-extrabold ${tuntas ? "bg-sukses text-latar" : aktif ? "bg-tinta text-latar" : "bg-permukaan text-redup ring-1 ring-garis"}`}
                 >
                   {tuntas ? <IkonCentang className="size-3.5" /> : aktif ? "✱" : urutan + 1}
                 </span>
@@ -44,10 +45,10 @@ export default function ChecklistRencana({ langkah, status }: { langkah: Langkah
                     {tuntas ? "Selesai" : aktif && status === "berjalan" ? "Berjalan" : aktif ? "Menunggu persetujuan" : "Belum dimulai"}
                   </p>
                 </div>
-              </li>
+              </Muncul>
             );
           })}
-        </ol>
+        </Muncul>
       ) : (
         <p className="mt-2.5 rounded-xl border border-dashed border-garis bg-latar p-3.5 text-xs leading-relaxed text-redup">
           {rencana?.teks ?? "Checklist muncul saat Asisten menyusun rencana."}

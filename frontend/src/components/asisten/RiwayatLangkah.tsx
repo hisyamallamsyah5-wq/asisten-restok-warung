@@ -1,3 +1,4 @@
+import Muncul from "@/components/tampilan/Muncul";
 import { objek } from "@/lib/asisten";
 import { formatTanggalWIB } from "@/lib/format";
 import type { LangkahAgen } from "@/lib/types";
@@ -28,9 +29,9 @@ export default function RiwayatLangkah({ langkah }: { langkah: LangkahAgen[] }) 
       {riwayat.length === 0 ? (
         <p className="mt-2 text-xs text-redup">Belum ada langkah yang dijalankan.</p>
       ) : (
-        <ol className="mt-2 space-y-2">
+        <Muncul as="ol" daftar className="timeline-asisten mt-4 space-y-3">
           {riwayat.map(({ urutan, tool, jenis, input, output, teks, dibuat_pada }) => (
-            <li key={urutan}>
+            <Muncul as="li" anak key={urutan} className="relative pl-5">
               <details className="rounded-xl border border-garis bg-latar transition-colors open:bg-halus/50">
                 <summary className="min-h-11 cursor-pointer rounded-xl px-3.5 py-2.5 text-sm text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                   <strong className="ml-1 inline-block rounded-md bg-halus px-2 py-0.5 font-mono text-xs font-semibold text-aksen wrap-anywhere">
@@ -44,9 +45,9 @@ export default function RiwayatLangkah({ langkah }: { langkah: LangkahAgen[] }) 
                   <div><dt className="font-bold text-redup">Waktu</dt><dd className="mt-0.5 tabular-nums"><time dateTime={dibuat_pada}>{formatTanggalWIB(dibuat_pada)}</time></dd></div>
                 </dl>
               </details>
-            </li>
+            </Muncul>
           ))}
-        </ol>
+        </Muncul>
       )}
     </section>
   );

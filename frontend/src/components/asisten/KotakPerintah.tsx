@@ -60,8 +60,8 @@ export default function KotakPerintah({ pesan, aturPesan, kirim, sibuk, bisaLanj
           value={pesan}
           onChange={(event) => aturPesan(event.target.value)}
           placeholder={perintahBelanja}
-          rows={2}
-          className="kolom min-h-14 flex-1 resize-y py-2.5"
+          rows={3}
+          className="kolom min-h-24 flex-1 resize-y py-3 text-base"
         />
         <div className="flex flex-wrap justify-end gap-2 sm:shrink-0">
           {bisaLanjut && (

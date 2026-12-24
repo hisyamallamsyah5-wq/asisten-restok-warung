@@ -1,4 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
+import GambarProduk from "@/components/tampilan/GambarProduk";
+import AngkaBergerak from "@/components/tampilan/AngkaBergerak";
 import { api, ErrorApi } from "@/lib/api";
 import { objek } from "@/lib/asisten";
 import { formatRupiah } from "@/lib/format";
@@ -84,7 +86,7 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
       aria-labelledby="judul-persetujuan"
       className="kartu min-w-0 scroll-mt-6 overflow-hidden border-aksen/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-garis bg-halus px-5 py-4 text-tinta">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-garis bg-aksen-muda px-5 py-5 text-tinta">
         <h2 id="judul-persetujuan" className="font-judul text-lg font-bold sm:text-xl">
           {pesanan ? "Kirim pesanan stok" : "Ubah harga jual"}
         </h2>
@@ -109,7 +111,8 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
             <ul className="divide-y divide-garis">
               {items.map((item) => (
                 <li key={item.produk_id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <GambarProduk nama={item.nama} kategori="" ukuran={48} className="float-left mr-3 mb-2 rounded-xl" />
                     <p className="font-bold text-tinta wrap-anywhere">{item.nama}</p>
                     <p className="mt-0.5 text-redup wrap-anywhere">{item.alasan}</p>
                     <p className="mt-1 font-semibold text-tinta tabular-nums">
@@ -137,9 +140,14 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
             <dl className="grid grid-cols-2 gap-3 rounded-xl bg-halus p-4 text-tinta tabular-nums">
               <div><dt className="text-xs font-semibold text-redup">Subtotal</dt><dd className="mt-0.5 font-bold wrap-anywhere">{formatRupiah(subtotal)}</dd></div>
               <div><dt className="text-xs font-semibold text-redup">Ongkir</dt><dd className="mt-0.5 font-bold wrap-anywhere">{ongkir === null ? "—" : formatRupiah(ongkir)}</dd></div>
-              <div><dt className="text-xs font-semibold text-redup">Total pesanan</dt><dd className="mt-0.5 font-judul text-lg font-extrabold text-aksen wrap-anywhere">{total === null ? "—" : formatRupiah(total)}</dd></div>
+              <div className="col-span-2 border-t border-garis pt-4"><dt className="text-xs font-semibold text-redup">Total pesanan</dt><dd className="mt-1 font-judul text-3xl font-extrabold text-aksen wrap-anywhere sm:text-4xl">{total === null ? "—" : <AngkaBergerak nilai={total} format={formatRupiah} />}</dd></div>
               <div><dt className="text-xs font-semibold text-redup">Anggaran</dt><dd className="mt-0.5 font-bold wrap-anywhere">{budget === null ? "Tanpa batas anggaran" : formatRupiah(budget)}</dd></div>
+              {budget !== null && total !== null && Number.isFinite(total) && <div>
+                <dt className="text-xs font-semibold text-redup">Sisa budget</dt>
+                <dd className={`mt-0.5 font-bold wrap-anywhere ${budget >= total ? "text-sukses" : "text-bahaya"}`}>{formatRupiah(budget - total)}</dd>
+              </div>}
             </dl>
+            {mode === "ubah" && <p className="text-xs text-redup">Pratinjau jumlah. Total final dihitung ulang server saat Anda menyetujui.</p>}
           </>
         ) : (
           <>
@@ -171,7 +179,7 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
         {pesan && <p role="alert" className="rounded-xl border border-rose-900/70 bg-bahaya-latar p-3 text-sm font-semibold text-bahaya">{pesan}</p>}
         {diputuskan && <button type="button" onClick={lanjutkan} className="tombol-kedua">Muat ulang status</button>}
 
-        <div className="flex flex-wrap justify-end gap-2 pt-1">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-garis pt-4 [&>button]:min-h-12">
           {mode === null && <button type="button" disabled={nonaktif} onClick={() => ubahMode("tolak")} className="tombol-bahaya">Tolak</button>}
           {mode === null && pesanan && lengkap && <button type="button" disabled={nonaktif} onClick={() => ubahMode("ubah")} className="tombol-kedua">Ubah jumlah</button>}
           {mode !== null && <button type="button" disabled={nonaktif} onClick={() => ubahMode(null)} className="tombol-kedua">Batal</button>}

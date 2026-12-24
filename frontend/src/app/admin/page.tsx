@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import GambarProduk from "@/components/tampilan/GambarProduk";
 import StatusData from "@/components/admin/StatusData";
 import LangkahAwalWarung from "@/components/admin/LangkahAwalWarung";
 import AngkaBergerak from "@/components/tampilan/AngkaBergerak";
@@ -48,14 +49,14 @@ export default function DasborPage() {
         <StatusData error={error} cobaLagi={muatUlang} memuat="Memuat dasbor…" />
       ) : (
         <>
-          <Muncul as="dl" daftar className="grid gap-4 sm:grid-cols-2">
-            <Muncul as="div" anak gaya="naik" className="kartu border-aksen/30 bg-aksen-muda/45 p-6">
-              <dt className="text-sm font-semibold text-redup">Omzet hari ini</dt>
-              <dd className="mt-2 font-judul text-3xl font-extrabold break-words text-aksen tabular-nums sm:text-4xl">
+          <Muncul as="dl" daftar className="grid gap-4 sm:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+            <Muncul as="div" anak gaya="naik" className="relative overflow-hidden rounded-3xl bg-aksen p-6 text-latar sm:min-h-52 sm:p-8">
+              <dt className="text-sm font-bold text-latar/80">Omzet hari ini</dt>
+              <dd className="mt-4 font-judul text-4xl font-extrabold break-words text-latar tabular-nums sm:text-5xl xl:text-6xl">
                 <AngkaBergerak nilai={data.omzet_hari_ini} format={formatRupiah} />
               </dd>
             </Muncul>
-            <Muncul as="div" anak gaya="naik" className="kartu p-6 text-tinta">
+            <Muncul as="div" anak gaya="naik" className="kartu flex flex-col justify-center p-6 text-tinta sm:p-8">
               <dt className="text-sm font-semibold text-redup">Transaksi hari ini</dt>
               <dd className="mt-2 font-judul text-3xl font-extrabold text-tinta tabular-nums sm:text-4xl">
                 <AngkaBergerak nilai={data.jumlah_transaksi_hari_ini} />
@@ -64,7 +65,7 @@ export default function DasborPage() {
           </Muncul>
 
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,34%)]">
-            <Muncul as="section" gaya="kiri" aria-labelledby="judul-stok" className="kartu p-5 sm:p-6">
+            <Muncul as="section" gaya="kiri" aria-labelledby="judul-stok" className="kartu order-2 p-5 sm:p-6 lg:order-1">
               <div className="flex flex-wrap items-center justify-between gap-x-3">
                 <div className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-halus text-aksen">
@@ -82,11 +83,14 @@ export default function DasborPage() {
                 </p>
               ) : (
                 <ul className="mt-3 divide-y divide-garis">
-                  {data.stok_menipis.map(({ id, nama, stok, stok_minimum, satuan }) => (
+                  {data.stok_menipis.map(({ id, nama, kategori, stok, stok_minimum, satuan }) => (
                     <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
-                      <div>
+                      <GambarProduk nama={nama} kategori={kategori} ukuran={48} className="rounded-xl" />
+                      <div className="min-w-0 flex-1">
                         <p className="font-bold text-tinta">{nama}</p>
                         <p className="text-xs text-redup">Minimum {stok_minimum} {satuan}</p>
+                        <meter aria-label={`Stok ${nama} terhadap minimum`} min={0} max={Math.max(1, stok_minimum)}
+                          value={stok} className="level-stok mt-2 block w-full" />
                       </div>
                       <span className={`rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums ${stok === 0 ? "bg-bahaya-latar text-bahaya" : "bg-aksen-muda text-aksen"}`}>
                         {stok === 0 ? "Stok habis" : `Tersisa ${stok} ${satuan}`}
@@ -97,10 +101,10 @@ export default function DasborPage() {
               )}
             </Muncul>
 
-            <Muncul gaya="kanan" tunda={0.05}>
+            <Muncul gaya="kanan" tunda={0.05} className="order-1 lg:order-2">
               <Link
                 href="/admin/asisten"
-                className="group block rounded-2xl border border-aksen/35 bg-aksen-muda/55 p-5 text-tinta transition-transform hover:-translate-y-0.5 hover:border-aksen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen sm:p-6"
+                className="group block rounded-2xl border border-aksen/60 bg-aksen-muda p-5 text-tinta transition-transform hover:-translate-y-0.5 hover:border-aksen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen sm:p-6"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="grid size-10 place-items-center rounded-xl bg-aksen text-di-aksen">

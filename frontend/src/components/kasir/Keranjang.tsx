@@ -1,3 +1,5 @@
+import AngkaBergerak from "@/components/tampilan/AngkaBergerak";
+import GambarProduk from "@/components/tampilan/GambarProduk";
 import { IkonKeranjang } from "@/components/tampilan/Ikon";
 import { formatRupiah } from "@/lib/format";
 import type { AksiKeranjang, Keranjang as IsiKeranjang } from "@/lib/keranjang";
@@ -36,7 +38,7 @@ export default function Keranjang({ keranjang, ubah, bayar }: PropertiKeranjang)
               {keranjang.items.map(({ produk, jumlah: kuantitas }) => (
                 <li key={produk.id} className="space-y-2 p-1 pb-3 not-first:pt-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                    <p className="font-bold text-tinta">{produk.nama}</p>
+                    <p className="flex items-center gap-2 font-bold text-tinta"><GambarProduk nama={produk.nama} kategori={produk.kategori} ukuran={36} className="rounded-lg" />{produk.nama}</p>
                     <p className="text-sm font-bold text-tinta tabular-nums">{formatRupiah(produk.harga_jual * kuantitas)}</p>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -75,7 +77,7 @@ export default function Keranjang({ keranjang, ubah, bayar }: PropertiKeranjang)
 
         <div className="flex items-baseline justify-between gap-2 border-t border-garis pt-4">
           <span className="text-sm font-semibold text-redup">Total</span>
-          <strong className="font-judul text-2xl font-extrabold text-aksen tabular-nums">{formatRupiah(keranjang.total)}</strong>
+          <strong className="font-judul text-2xl font-extrabold text-aksen tabular-nums"><AngkaBergerak nilai={keranjang.total} format={formatRupiah} /></strong>
         </div>
         <button
           type="button"
