@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Produk } from "@/lib/types";
 
-export type TindakanProduk = { jenis: "terima"; produk: Produk } | { jenis: "reset" };
+export type TindakanProduk = { jenis: "terima" | "hapus"; produk: Produk } | { jenis: "reset" };
 
 type PropertiDialog = {
   tindakan: TindakanProduk;
   tutup: () => void;
   terima: (produk: Produk, jumlah: number) => Promise<void>;
   reset: () => Promise<void>;
+  hapus: (produk: Produk) => Promise<void>;
 };
 
-export default function DialogProduk({ tindakan, tutup, terima, reset }: PropertiDialog) {
+export default function DialogProduk({ tindakan, tutup, terima, reset, hapus }: PropertiDialog) {
   const dialog = useRef<HTMLDialogElement>(null);
   const kolomJumlah = useRef<HTMLInputElement>(null);
   const sedangMengirim = useRef(false);
@@ -18,7 +19,7 @@ export default function DialogProduk({ tindakan, tutup, terima, reset }: Propert
   const [error, aturError] = useState("");
   const [jumlahTidakValid, aturJumlahTidakValid] = useState(false);
   const [memproses, aturMemproses] = useState(false);
-  const judul = tindakan.jenis === "terima" ? "Barang diterima" : "Reset data demo";
+  const judul = { terima: "Barang diterima", hapus: "Hapus produk", reset: "Reset data demo" }[tindakan.jenis];
 
   useEffect(() => { dialog.current?.showModal(); }, []);
 
@@ -39,6 +40,7 @@ export default function DialogProduk({ tindakan, tutup, terima, reset }: Propert
     aturError("");
     try {
       if (tindakan.jenis === "terima") await terima(tindakan.produk, angka);
+      else if (tindakan.jenis === "hapus") await hapus(tindakan.produk);
       else await reset();
       dialog.current?.close();
     } catch (gagal) {
@@ -86,7 +88,9 @@ export default function DialogProduk({ tindakan, tutup, terima, reset }: Propert
           </>
         ) : (
           <p id="rincian-dialog-produk" className="rounded-xl bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">
-            Stok kembali ke data awal. Transaksi dan struk demo yang sudah dibuat akan dihapus.
+            {tindakan.jenis === "hapus"
+              ? `${tindakan.produk.nama} akan dihapus dari daftar jual. Struk transaksi sebelumnya tetap tersedia.`
+              : "Stok kembali ke data awal. Transaksi dan struk demo yang sudah dibuat akan dihapus."}
           </p>
         )}
         {error && <p id="error-produk" role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-900">{error}</p>}
@@ -102,9 +106,9 @@ export default function DialogProduk({ tindakan, tutup, terima, reset }: Propert
           <button
             type="submit"
             disabled={memproses}
-            className={`min-h-11 cursor-pointer rounded-xl px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-70 ${tindakan.jenis === "reset" ? "bg-red-800 hover:bg-red-900 focus-visible:outline-red-700" : "bg-blue-900 hover:bg-blue-950 focus-visible:outline-blue-700"}`}
+            className={`min-h-11 cursor-pointer rounded-xl px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-70 ${tindakan.jenis !== "terima" ? "bg-red-800 hover:bg-red-900 focus-visible:outline-red-700" : "bg-blue-900 hover:bg-blue-950 focus-visible:outline-blue-700"}`}
           >
-            {memproses ? "Memproses…" : tindakan.jenis === "terima" ? "Simpan stok" : "Ya, reset data demo"}
+            {memproses ? "Memproses…" : { terima: "Simpan stok", hapus: "Ya, hapus produk", reset: "Ya, reset data demo" }[tindakan.jenis]}
           </button>
         </div>
       </form>

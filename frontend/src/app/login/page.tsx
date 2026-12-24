@@ -1,10 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { api, ErrorApi } from "@/lib/api";
+import { tujuanPeran } from "@/lib/sesi";
+import EmblemWarung from "@/components/EmblemWarung";
 import akunDemo from "@/mock/akun.json";
 import akunKasir from "@/mock/akun-kasir.json";
 import type { Sesi } from "@/lib/types";
@@ -45,7 +46,7 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      router.replace(sesi.peran === "kasir" ? "/kasir" : "/admin");
+      router.replace(tujuanPeran[sesi.peran]);
     } catch (error) {
       aturPesan(error instanceof ErrorApi && error.status === 401
         ? { teks: "Email atau password salah", kolom: "keduanya" }
@@ -63,11 +64,11 @@ export default function LoginPage() {
       <div className="grid w-full max-w-3xl overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm md:grid-cols-[2fr_3fr]">
         <div className="flex flex-col justify-between gap-4 bg-blue-950 p-5 text-white sm:p-8">
           <div className="flex items-center gap-3 md:flex-col md:items-start">
-            <Image src="/ikon-192.png" width={48} height={48} alt="" unoptimized className="rounded-xl" />
+            <EmblemWarung />
             <span className="font-judul text-xl font-bold md:text-3xl md:leading-tight">Asisten Restok Warung</span>
           </div>
-          <Link href="/kasir" className="inline-flex min-h-11 w-fit items-center rounded-lg px-2 text-sm font-semibold text-blue-100 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            Kembali ke kasir
+          <Link href="/daftar" className="inline-flex min-h-11 w-fit items-center rounded-lg px-2 text-sm font-semibold text-blue-100 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            Daftar warung
           </Link>
         </div>
         <section aria-labelledby="judul-login" className="p-5 sm:p-8">

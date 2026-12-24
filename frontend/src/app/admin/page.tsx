@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import StatusData from "@/components/admin/StatusData";
+import LangkahAwalWarung from "@/components/admin/LangkahAwalWarung";
 import { useDataAdmin } from "@/hooks/useDataAdmin";
 import { formatRupiah } from "@/lib/format";
 import type { Produk } from "@/lib/types";
@@ -15,10 +16,12 @@ type Ringkasan = {
 
 export default function DasborPage() {
   const { data, error, muatUlang } = useDataAdmin<Ringkasan>("/api/dasbor");
+  const { data: produk } = useDataAdmin<Produk[]>("/api/produk");
 
   return (
     <main className="space-y-5">
       <h1 className="font-judul text-3xl font-bold tracking-tight text-blue-950 sm:text-4xl">Dasbor</h1>
+      {produk?.length === 0 && <LangkahAwalWarung />}
       {data === null ? <StatusData error={error} cobaLagi={muatUlang} memuat="Memuat dasbor…" /> : (
         <>
           <dl className="grid gap-3 sm:grid-cols-2">
@@ -41,7 +44,7 @@ export default function DasborPage() {
                 </Link>
               </div>
               {data.stok_menipis.length === 0 ? (
-                <p className="mt-3 rounded-xl bg-blue-50 p-4 text-sm text-slate-700">Semua stok memenuhi batas minimum.</p>
+                <p className="mt-3 rounded-xl bg-blue-50 p-4 text-sm text-slate-700">{produk?.length === 0 ? "Belum ada produk untuk dipantau." : "Semua stok memenuhi batas minimum."}</p>
               ) : (
                 <ul className="mt-2 divide-y divide-stone-200">
                   {data.stok_menipis.map(({ id, nama, stok, stok_minimum, satuan }) => (

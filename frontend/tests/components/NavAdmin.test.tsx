@@ -1,11 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import LayoutAdmin from "@/app/admin/layout";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/admin/agen" }));
+const router = vi.hoisted(() => ({ replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin/agen", useRouter: () => router }));
 
 const server = setupServer(http.get("*/api/auth/saya", () => HttpResponse.json({
   email: "pemilik@warung.example", peran: "pemilik", warung_id: "warung-uji",
@@ -15,6 +16,8 @@ const server = setupServer(http.get("*/api/auth/saya", () => HttpResponse.json({
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
   cleanup();
+  server.resetHandlers();
+  router.replace.mockClear();
   vi.unstubAllEnvs();
 });
 afterAll(() => server.close());
@@ -32,10 +35,21 @@ test("emblem dapat diputar dan dikembalikan dari keyboard", async () => {
   vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", "");
   const pengguna = userEvent.setup();
   render(<LayoutAdmin><p>Isi admin</p></LayoutAdmin>);
-  const tombol = screen.getByRole("button", { name: "Putar emblem warung" });
+  const tombol = await screen.findByRole("button", { name: "Putar emblem warung" });
   tombol.focus();
   await pengguna.keyboard("{Enter}");
   expect(tombol).toHaveAttribute("aria-pressed", "true");
   await pengguna.keyboard(" ");
   expect(tombol).toHaveAttribute("aria-pressed", "false");
 });
+
+test.each([["kasir", "/kasir"], ["penyalur", "/agen"], ["pengelola", "/pengelola"]])(
+  "peran %s dialihkan sebelum dasbor pemilik ditampilkan",
+  async (peran, tujuan) => {
+    vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", "");
+    server.use(http.get("*/api/auth/saya", () => HttpResponse.json({ peran })));
+    render(<LayoutAdmin><p>Isi admin</p></LayoutAdmin>);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(tujuan));
+    expect(screen.queryByText("Isi admin")).not.toBeInTheDocument();
+  },
+);

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { api } from "@/lib/api";
-import { useDataAdmin } from "@/hooks/useDataAdmin";
-import type { Sesi } from "@/lib/types";
 import EmblemWarung from "@/components/EmblemWarung";
+import { KonteksSesi } from "@/components/PembatasPeran";
 
 const menu = [
   { label: "Dasbor", href: "/admin" },
@@ -19,7 +18,7 @@ const menu = [
 
 export default function NavAdmin() {
   const halaman = usePathname();
-  const { data: sesi, error: errorSesi, muatUlang } = useDataAdmin<Sesi>("/api/auth/saya");
+  const sesi = useContext(KonteksSesi);
   const [sedangKeluar, aturSedangKeluar] = useState(false);
   const [pesanError, aturPesanError] = useState("");
 
@@ -45,15 +44,8 @@ export default function NavAdmin() {
               {sesi?.nama_warung ?? "Asisten Restok Warung"}
             </p>
             {sesi?.demo && <p className="mt-1 text-xs font-semibold text-blue-100">Mode demo</p>}
-            {!sesi && !errorSesi && <p role="status" className="mt-1 text-xs text-blue-100">Memuat nama warung…</p>}
           </div>
         </div>
-        {errorSesi && (
-          <div className="rounded-lg bg-blue-900 p-2 text-sm">
-            <p role="alert">{errorSesi}</p>
-            <button type="button" onClick={muatUlang} className="min-h-11 cursor-pointer rounded-lg px-2 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-white">Coba lagi</button>
-          </div>
-        )}
         <ul className="grid grid-cols-3 gap-1 sm:grid-cols-6 lg:grid-cols-1 lg:gap-2">
           {menu.map(({ label, href }) => (
             <li key={href}>

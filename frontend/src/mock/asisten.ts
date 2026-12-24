@@ -16,13 +16,13 @@ type RunDemo = {
 
 const kunciRun = "restok-warung-asisten-demo";
 
-function bacaRun(): RunDemo[] {
-  const data = localStorage.getItem(kunciRun);
+function bacaRun(kunci: string): RunDemo[] {
+  const data = localStorage.getItem(kunci);
   return data === null ? [] : JSON.parse(data);
 }
 
-function simpanRun(semua: RunDemo[], run: RunDemo) {
-  localStorage.setItem(kunciRun, JSON.stringify([run, ...semua.filter(({ id }) => id !== run.id)]));
+function simpanRun(kunci: string, semua: RunDemo[], run: RunDemo) {
+  localStorage.setItem(kunci, JSON.stringify([run, ...semua.filter(({ id }) => id !== run.id)]));
 }
 
 export function resetRunDemo() {
@@ -39,8 +39,8 @@ function keadaan(run: RunDemo): HasilRun {
   };
 }
 
-export function jumlahPersetujuanDemo(): number {
-  return bacaRun().filter((run) => keadaan(run).status === "menunggu_persetujuan").length;
+export function jumlahPersetujuanDemo(warungId?: string): number {
+  return bacaRun(warungId ? `${kunciRun}:${warungId}` : kunciRun).filter((run) => keadaan(run).status === "menunggu_persetujuan").length;
 }
 
 function isiLangkah(jenis: IsiLangkah["jenis"], teks: string, tool: string | null = null, input: unknown = null, output: unknown = null): IsiLangkah {
@@ -114,7 +114,7 @@ function errorApi(error: string, status: number): Response {
   return Response.json({ error }, { status });
 }
 
-function putuskan(semua: RunDemo[], id: string, tolak: boolean, isi: unknown): Response {
+function putuskan(kunci: string, semua: RunDemo[], id: string, tolak: boolean, isi: unknown): Response {
   const run = semua.find((item) => item.aksi?.id === id || item.diputuskan.includes(id));
   if (!run) return errorApi("Aksi tidak ditemukan", 404);
   if (run.diputuskan.includes(id)) return errorApi("Sudah diputuskan", 409);
@@ -133,7 +133,7 @@ function putuskan(semua: RunDemo[], id: string, tolak: boolean, isi: unknown): R
   if (tolak && aksi.tool === "kirim_pesanan") {
     const items = asli.map((item) => ({ ...item, jumlah: Math.ceil(item.jumlah / 2) }));
     const rencana = contoh.rencana.slice(-2);
-    simpanRun(semua, buatPesanan(sesudah, items, [
+    simpanRun(kunci, semua, buatPesanan(sesudah, items, [
       keputusan, isiLangkah("rencana", "Revisi draf belanja", "tulis_rencana", { langkah: rencana }),
     ]));
   } else {
@@ -150,13 +150,14 @@ function putuskan(semua: RunDemo[], id: string, tolak: boolean, isi: unknown): R
     const jawaban = tolak ? "Usulan perubahan harga demo ditolak."
       : aksi.tool === "kirim_pesanan" ? `Persetujuan pesanan senilai ${formatRupiah(total)} tercatat di demo. Tidak ada email yang dikirim.`
         : "Persetujuan harga tercatat di demo. Harga jual di kasir belum berubah.";
-    simpanRun(semua, fase(sesudah, [keputusan, isiLangkah("jawaban", jawaban)], "selesai"));
+    simpanRun(kunci, semua, fase(sesudah, [keputusan, isiLangkah("jawaban", jawaban)], "selesai"));
   }
   return Response.json({ status });
 }
 
-export function responsAsistenMock(path: string, metode: string, body: BodyInit | null | undefined, produk: Produk[]): Response {
-  const semua = bacaRun();
+export function responsAsistenMock(path: string, metode: string, body: BodyInit | null | undefined, produk: Produk[], warungId?: string): Response {
+  const kunci = warungId ? `${kunciRun}:${warungId}` : kunciRun;
+  const semua = bacaRun(kunci);
   if (metode === "POST" && path === "/api/agen/run" && typeof body === "string") {
     const { pesan, run_id, lanjutan } = JSON.parse(body);
     if (typeof pesan !== "string" || !pesan.trim()) return errorApi("Perintah tidak boleh kosong", 400);
@@ -164,7 +165,7 @@ export function responsAsistenMock(path: string, metode: string, body: BodyInit 
     if (lanjutan && !lama) return errorApi("Run tidak ditemukan", 404);
     if (lama && (!lanjutan || keadaan(lama).status !== "selesai")) return errorApi("Run sudah ada atau masih berjalan", 409);
     const run: RunDemo = lama ?? { id: run_id, mulai: 0, riwayat: [], langkahBaru: [], akhir: "selesai", aksi: null, diputuskan: [] };
-    simpanRun(semua, jalankan(run, pesan, produk));
+    simpanRun(kunci, semua, jalankan(run, pesan, produk));
     return Response.json({ status: "berjalan" }, { status: 202 });
   }
   if (metode === "GET" && path.startsWith("/api/agen/run/")) {
@@ -174,7 +175,7 @@ export function responsAsistenMock(path: string, metode: string, body: BodyInit 
   }
   const aksi = /^\/api\/aksi\/([^/]+)\/(setujui|tolak)$/.exec(path);
   if (metode === "POST" && aksi) {
-    return putuskan(semua, decodeURIComponent(aksi[1]), aksi[2] === "tolak", typeof body === "string" ? JSON.parse(body) : null);
+    return putuskan(kunci, semua, decodeURIComponent(aksi[1]), aksi[2] === "tolak", typeof body === "string" ? JSON.parse(body) : null);
   }
   return errorApi("Data contoh untuk permintaan ini belum tersedia", 404);
 }

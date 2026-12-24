@@ -21,7 +21,7 @@ export async function api<T>(path: `/api/${string}`, init?: RequestInit): Promis
 
   if (respons.status === 401 && typeof window !== "undefined") {
     const lokasi = window.location.pathname;
-    if (lokasi === "/admin" || lokasi.startsWith("/admin/") || lokasi === "/kasir" || lokasi === "/kasir/") {
+    if (/^\/(admin|kasir|agen|pengelola)(\/|$)/.test(lokasi)) {
       window.location.replace("/login");
     }
   }

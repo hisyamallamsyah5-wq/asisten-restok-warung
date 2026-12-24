@@ -2,9 +2,13 @@ import akun from "./akun.json";
 import akunKasir from "./akun-kasir.json";
 import { jumlahPersetujuanDemo, resetRunDemo, responsAsistenMock } from "./asisten";
 import produkAwal from "./produk.json";
-import type { ItemKeranjang, Produk, Sesi, StrukLengkap } from "@/lib/types";
+import wilayah from "./wilayah.json";
+import type { ItemKeranjang, KatalogBarang, Produk, ProdukUbah, Sesi, StrukLengkap } from "@/lib/types";
 
-type DataKasir = { produk: Produk[]; struk: StrukLengkap[] };
+type DataKasir = { produk: Produk[]; struk: StrukLengkap[]; nonaktif?: string[] };
+type PemilikBaru = {
+  id: string; nama_warung: string; wilayah_id: string; alamat: string; email: string; sidikPassword: string;
+};
 type Pembayaran = {
   items: ItemKeranjang[];
   metode: StrukLengkap["metode"];
@@ -12,6 +16,9 @@ type Pembayaran = {
 };
 
 const kunciDemo = "restok-warung-kasir-demo";
+const kunciPendaftaran = "restok-warung-pendaftaran-mock";
+const katalog: KatalogBarang[] = produkAwal.map(({ katalog_id, nama, kategori, satuan }) =>
+  ({ id: katalog_id, nama, kategori, satuan, aktif: true }));
 const pemilikDemo = {
   email: akun.email,
   peran: "pemilik",
@@ -33,12 +40,20 @@ const tanggalStruk = new Intl.DateTimeFormat("sv-SE", {
   day: "2-digit",
 });
 
-function bacaData(): DataKasir {
-  const tersimpan = localStorage.getItem(kunciDemo);
-  if (!tersimpan) return { produk: produkAwal, struk: [] };
+function daftarPemilik(): PemilikBaru[] {
+  return JSON.parse(localStorage.getItem(kunciPendaftaran) ?? "[]");
+}
 
+function kunciWarung(id: string) {
+  return id === pemilikDemo.warung_id ? kunciDemo : `${kunciDemo}:${id}`;
+}
+
+function bacaData(warungId: string): DataKasir {
+  const tersimpan = localStorage.getItem(kunciWarung(warungId));
+  if (!tersimpan) return { produk: warungId === pemilikDemo.warung_id ? produkAwal : [], struk: [] };
   const data: DataKasir = JSON.parse(tersimpan);
   return {
+    ...data,
     produk: data.produk.flatMap((barang) => {
       const katalogId = barang.katalog_id ?? produkAwal.find(({ id }) => id === barang.id)?.katalog_id;
       return katalogId ? [{ ...barang, katalog_id: katalogId }] : [];
@@ -47,12 +62,18 @@ function bacaData(): DataKasir {
   };
 }
 
-function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response {
+function produkAktif(data: DataKasir) {
+  return data.produk.filter((item) => !data.nonaktif?.includes(item.id));
+}
+
+function simpanTransaksi(warungId: string, namaWarung: string, { items, metode, uang_diterima }: Pembayaran): Response {
   if (items.length === 0 || items.some(({ jumlah }) => !Number.isSafeInteger(jumlah) || jumlah < 1)) {
     return Response.json({ error: "Jumlah barang harus lebih dari 0" }, { status: 400 });
   }
 
-  const { produk, struk } = bacaData();
+  const data = bacaData(warungId);
+  const { produk, struk } = data;
+  const aktif = produkAktif(data);
   const jumlahPerProduk = new Map<string, number>();
   for (const { produk_id, jumlah } of items) {
     jumlahPerProduk.set(produk_id, (jumlahPerProduk.get(produk_id) ?? 0) + jumlah);
@@ -60,7 +81,7 @@ function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response
 
   const rincian: StrukLengkap["items"] = [];
   for (const [id, jumlah] of jumlahPerProduk) {
-    const barang = produk.find((baris) => baris.id === id);
+    const barang = aktif.find((baris) => baris.id === id);
     if (!barang || jumlah > barang.stok) {
       return Response.json({ error: `Stok tidak cukup: ${barang?.nama ?? "Barang"}` }, { status: 409 });
     }
@@ -82,7 +103,7 @@ function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response
   const nomor_struk = `${awalan}${String(urutan).padStart(4, "0")}-${akhiran}`;
   const kembalian = metode === "tunai" ? uang_diterima - total : 0;
   const nota: StrukLengkap = {
-    nama_warung: pemilikDemo.nama_warung,
+    nama_warung: namaWarung,
     nomor_struk,
     dibuat_pada: sekarang.toISOString(),
     metode,
@@ -92,73 +113,159 @@ function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response
     items: rincian,
   };
   const sesudah: DataKasir = {
+    ...data,
     produk: produk.map((barang) => ({
       ...barang,
       stok: barang.stok - (jumlahPerProduk.get(barang.id) ?? 0),
     })),
     struk: [...struk, nota],
   };
-  localStorage.setItem(kunciDemo, JSON.stringify(sesudah));
+  localStorage.setItem(kunciWarung(warungId), JSON.stringify(sesudah));
   return Response.json({ nomor_struk, total, kembalian });
 }
 
 function bacaSesiDemo(): Sesi | null {
   const cookie = document.cookie.split("; ");
-  return akunDemo.find((demo) => cookie.includes(demo.cookie))?.sesi ?? null;
+  const sesiTetap = akunDemo.find((demo) => cookie.includes(demo.cookie))?.sesi;
+  if (sesiTetap) return sesiTetap;
+  const pemilik = daftarPemilik().find(({ id }) => cookie.includes(`sesi=restok-mock-${id}`));
+  return pemilik ? sesiPendaftaran(pemilik) : null;
 }
 
-function ringkasDasbor(): Response {
-  const { produk, struk } = bacaData();
+function sesiPendaftaran(pemilik: PemilikBaru): Sesi {
+  return { ...pemilikDemo, email: pemilik.email, warung_id: pemilik.id, nama_warung: pemilik.nama_warung, demo: false };
+}
+
+function pasangSesi(cookie: string, sesi: Sesi, status = 200): Response {
+  document.cookie = `${cookie}; Path=/; SameSite=Lax`;
+  return bacaSesiDemo()?.email === sesi.email
+    ? Response.json(sesi, { status })
+    : Response.json({ error: "Sesi demo tidak bisa disimpan di browser ini" }, { status: 503 });
+}
+
+async function sidikPassword(id: string, password: string): Promise<string> {
+  const byte = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${id}:${password}`));
+  return Array.from(new Uint8Array(byte), (nilai) => nilai.toString(16).padStart(2, "0")).join("");
+}
+
+async function daftarWarung(form: Record<string, unknown>): Promise<Response> {
+  const teks = (nama: string) => typeof form[nama] === "string" ? form[nama].trim() : "";
+  const nama_warung = teks("nama_warung");
+  const wilayah_id = teks("wilayah_id");
+  const alamat = teks("alamat");
+  const email = teks("email").toLowerCase();
+  const password = typeof form.password === "string" ? form.password : "";
+  if (!nama_warung || !alamat || !wilayah.some((item) => item.id === wilayah_id) || !/^[^\s@]+@[^\s@]+$/.test(email) || password.length < 8) {
+    return Response.json({ error: "Periksa data warung, wilayah, email, dan password minimal 8 karakter" }, { status: 400 });
+  }
+  const pemilik = daftarPemilik();
+  if (akunDemo.some((data) => data.sesi.email === email) || pemilik.some((data) => data.email === email)) {
+    return Response.json({ error: "Email sudah terdaftar" }, { status: 409 });
+  }
+  const id = crypto.randomUUID();
+  const baru = { id, nama_warung, wilayah_id, alamat, email, sidikPassword: await sidikPassword(id, password) };
+  localStorage.setItem(kunciPendaftaran, JSON.stringify([...pemilik, baru]));
+  return pasangSesi(`sesi=restok-mock-${id}`, sesiPendaftaran(baru), 201);
+}
+
+function ringkasDasbor(warungId: string): Response {
+  const data = bacaData(warungId);
+  const { struk } = data;
   const hariIni = tanggalStruk.format(new Date());
   const transaksiHariIni = struk.filter((nota) => tanggalStruk.format(new Date(nota.dibuat_pada)) === hariIni);
   return Response.json({
     omzet_hari_ini: transaksiHariIni.reduce((omzet, nota) => omzet + nota.total, 0),
     jumlah_transaksi_hari_ini: transaksiHariIni.length,
-    stok_menipis: produk.filter((barang) => barang.stok < barang.stok_minimum),
-    aksi_menunggu: jumlahPersetujuanDemo(),
+    stok_menipis: produkAktif(data).filter((barang) => barang.stok < barang.stok_minimum),
+    aksi_menunggu: jumlahPersetujuanDemo(warungId === pemilikDemo.warung_id ? undefined : warungId),
   });
 }
 
-function terimaBarang(id: string, jumlah: number): Response {
+function terimaBarang(warungId: string, id: string, jumlah: number): Response {
   if (!Number.isSafeInteger(jumlah) || jumlah <= 0) {
     return Response.json({ error: "Validasi: jumlah harus lebih dari 0" }, { status: 400 });
   }
-  const data = bacaData();
-  const barang = data.produk.find((item) => item.id === id);
+  const data = bacaData(warungId);
+  const barang = produkAktif(data).find((item) => item.id === id);
   if (!barang) return Response.json({ error: "Produk tidak ditemukan" }, { status: 404 });
   const hasil: Produk = { ...barang, stok: barang.stok + jumlah };
   data.produk = data.produk.map((item) => item.id === id ? hasil : item);
-  localStorage.setItem(kunciDemo, JSON.stringify(data));
+  localStorage.setItem(kunciWarung(warungId), JSON.stringify(data));
   return Response.json(hasil);
 }
 
-async function ubahDataDemo(kerjakan: () => Response): Promise<Response> {
+async function ubahDataDemo(kerjakan: () => Response | Promise<Response>): Promise<Response> {
   // Satukan penulisan demo dari beberapa tab pada browser yang sama.
   return navigator.locks ? navigator.locks.request(kunciDemo, kerjakan) : kerjakan();
+}
+
+function ubahProduk(warungId: string, metode: "POST" | "PUT" | "DELETE", id: string, isi: Record<string, unknown>): Response {
+  const data = bacaData(warungId);
+  const lama = produkAktif(data).find((item) => item.id === id);
+  if (metode !== "POST" && !lama) return Response.json({ error: "Produk tidak ditemukan" }, { status: 404 });
+  if (metode === "DELETE") {
+    data.nonaktif = [...(data.nonaktif ?? []), id];
+    localStorage.setItem(kunciWarung(warungId), JSON.stringify(data));
+    return Response.json({ ok: true });
+  }
+
+  const { harga_jual, harga_beli_terakhir, stok_minimum, stok } = isi;
+  const angka = [harga_jual, harga_beli_terakhir, stok_minimum, ...(metode === "POST" ? [stok] : [])];
+  if (angka.some((nilai) => typeof nilai !== "number" || !Number.isSafeInteger(nilai) || nilai < 0)) {
+    return Response.json({ error: "Harga dan stok harus berupa bilangan bulat minimal 0" }, { status: 400 });
+  }
+  const perubahan = { harga_jual, harga_beli_terakhir, stok_minimum } as ProdukUbah;
+  if (lama) {
+    const hasil = { ...lama, ...perubahan };
+    data.produk = data.produk.map((item) => item.id === id ? hasil : item);
+    localStorage.setItem(kunciWarung(warungId), JSON.stringify(data));
+    return Response.json(hasil);
+  }
+  const pilihan = katalog.find((item) => item.id === isi.katalog_id && item.aktif);
+  if (!pilihan) return Response.json({ error: "Barang katalog tidak ditemukan" }, { status: 400 });
+  if (data.produk.some((item) => item.katalog_id === pilihan.id)) {
+    return Response.json({ error: "Barang sudah ada di warung" }, { status: 409 });
+  }
+  const { nama, kategori, satuan } = pilihan;
+  const hasil: Produk = {
+    id: crypto.randomUUID(), katalog_id: pilihan.id, nama, kategori, satuan, ...perubahan, stok: stok as number,
+  };
+  data.produk.push(hasil);
+  localStorage.setItem(kunciWarung(warungId), JSON.stringify(data));
+  return Response.json(hasil, { status: 201 });
 }
 
 export async function responsMock(path: string, init?: RequestInit): Promise<Response> {
   const metode = init?.method?.toUpperCase() ?? "GET";
   try {
+    if (metode === "GET" && path === "/api/wilayah") return Response.json(wilayah);
+    if (metode === "POST" && path === "/api/auth/daftar" && typeof init?.body === "string") {
+      const form = JSON.parse(init.body);
+      return await ubahDataDemo(() => daftarWarung(form));
+    }
     if (metode === "GET" && path.startsWith("/api/struk/")) {
       const nomor = decodeURIComponent(path.slice("/api/struk/".length));
-      const nota = bacaData().struk.find((item) => item.nomor_struk === nomor);
+      const warung = [pemilikDemo.warung_id, ...daftarPemilik().map(({ id }) => id)];
+      let nota: StrukLengkap | undefined;
+      for (const id of warung) {
+        nota = bacaData(id).struk.find((item) => item.nomor_struk === nomor);
+        if (nota) break;
+      }
       return nota
         ? Response.json(nota)
         : Response.json({ error: "Struk tidak ditemukan" }, { status: 404 });
     }
 
     if (metode === "POST" && path === "/api/auth/login" && typeof init?.body === "string") {
-      const { email, password } = JSON.parse(init.body);
+      const data = JSON.parse(init.body);
+      const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+      const password = typeof data.password === "string" ? data.password : "";
       const demo = akunDemo.find((data) => data.akun.email === email && data.akun.password === password);
-      if (!demo) {
-        return Response.json({ error: "Email atau password salah" }, { status: 401 });
-      }
-      // Cookie ini hanya penanda sesi dalam mode mock di browser.
-      document.cookie = `${demo.cookie}; Path=/; SameSite=Lax`;
-      return bacaSesiDemo()?.peran === demo.sesi.peran
-        ? Response.json(demo.sesi)
-        : Response.json({ error: "Sesi demo tidak bisa disimpan di browser ini" }, { status: 503 });
+      if (demo) return pasangSesi(demo.cookie, demo.sesi);
+      const pemilik = daftarPemilik().find((item) => item.email === email);
+      return pemilik && pemilik.sidikPassword === await sidikPassword(pemilik.id, password)
+        ? pasangSesi(`sesi=restok-mock-${pemilik.id}`, sesiPendaftaran(pemilik))
+        : Response.json({ error: "Email atau password salah" }, { status: 401 });
     }
 
     const sesi = bacaSesiDemo();
@@ -169,20 +276,33 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
       document.cookie = "sesi=; Path=/; SameSite=Lax; Max-Age=0";
       return Response.json({ ok: true });
     }
+    const { warung_id: warungId, nama_warung: namaWarung } = sesi;
+    if (!warungId || !namaWarung) return Response.json({ error: "Khusus warung" }, { status: 403 });
     if (metode === "GET" && path === "/api/produk") {
-      const { produk } = bacaData();
+      const produk = produkAktif(bacaData(warungId));
       return Response.json(sesi.peran === "kasir"
         ? produk.map((barang) => ({ ...barang, harga_beli_terakhir: null }))
         : produk);
     }
     if (metode === "POST" && path === "/api/transaksi" && typeof init?.body === "string") {
       const pembayaran: Pembayaran = JSON.parse(init.body);
-      return await ubahDataDemo(() => simpanTransaksi(pembayaran));
+      return await ubahDataDemo(() => simpanTransaksi(warungId, namaWarung, pembayaran));
     }
     if (sesi.peran !== "pemilik") return Response.json({ error: "Khusus pemilik" }, { status: 403 });
-    if (metode === "GET" && path === "/api/dasbor") return ringkasDasbor();
+    if (metode === "GET" && path === "/api/dasbor") return ringkasDasbor(warungId);
+    if (metode === "GET" && path === "/api/katalog") return Response.json(katalog);
+    if (metode === "POST" && path === "/api/produk" && typeof init?.body === "string") {
+      const isi = JSON.parse(init.body);
+      return await ubahDataDemo(() => ubahProduk(warungId, "POST", "", isi));
+    }
+    const itemProduk = /^\/api\/produk\/([^/]+)$/.exec(path);
+    if (itemProduk && (metode === "PUT" || metode === "DELETE")) {
+      const isi = metode === "PUT" && typeof init?.body === "string" ? JSON.parse(init.body) : {};
+      return await ubahDataDemo(() => ubahProduk(warungId, metode, decodeURIComponent(itemProduk[1]), isi));
+    }
     if (path.startsWith("/api/agen/run") || path.startsWith("/api/aksi/")) {
-      const baca = () => responsAsistenMock(path, metode, init?.body, bacaData().produk);
+      const baca = () => responsAsistenMock(path, metode, init?.body, produkAktif(bacaData(warungId)),
+        warungId === pemilikDemo.warung_id ? undefined : warungId);
       return metode === "POST" ? await ubahDataDemo(baca) : baca();
     }
 
@@ -190,9 +310,10 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
     if (metode === "POST" && cocokProduk && typeof init?.body === "string") {
       const { jumlah } = JSON.parse(init.body);
       const id = decodeURIComponent(cocokProduk[1]);
-      return await ubahDataDemo(() => terimaBarang(id, jumlah));
+      return await ubahDataDemo(() => terimaBarang(warungId, id, jumlah));
     }
     if (metode === "POST" && path === "/api/demo/reset") {
+      if (!sesi.demo) return Response.json({ error: "Khusus warung demo" }, { status: 403 });
       return await ubahDataDemo(() => {
         localStorage.removeItem(kunciDemo);
         resetRunDemo();

@@ -130,17 +130,17 @@ linkWhatsAppStruk(nomor: string, baseUrl: string): string
 
 File: `src/app/login/page.tsx`, `src/app/daftar/page.tsx`, `src/components/produk/FormProduk.tsx`, `src/proxy.ts`, `src/app/admin/page.tsx`, `src/app/admin/produk/page.tsx`. Tes: `tests/components/FormProduk.test.tsx`.
 
-- [ ] `/login` (FE-30): form email + password → `POST /api/auth/login` → kasir ke `/kasir`, pemilik ke `/admin`, Agen ke `/agen`, pengelola ke `/pengelola` (FE-33). Error 401 tampil "Email atau password salah".
-- [ ] `/daftar` (FE-35, FE-36): form nama warung, wilayah (pilihan dari `GET /api/wilayah`), alamat, email, password → `POST /api/auth/daftar` → ke `/admin`. Tampilkan peringatan "Versi demo lomba. Jangan masukkan data asli." Error 409 tampil "Email sudah terdaftar". Tautan bolak-balik dengan `/login`.
-- [ ] `src/proxy.ts` (FE-31): sudah ada untuk `/admin/*`, tambahkan `/kasir`, `/agen/:path*`, dan `/pengelola/:path*` ke `matcher`. Tanpa cookie `sesi` diarahkan ke `/login`. Ini hanya kenyamanan, keamanan sebenarnya dicek backend.
-- [ ] Batas peran (FE-34): `admin/layout.tsx` membaca `GET /api/auth/saya`, peran selain pemilik diarahkan ke halamannya sendiri. Link ke admin di layar kasir hanya tampil untuk pemilik.
-- [ ] Tombol Keluar di admin dan layar kasir (FE-32): `POST /api/auth/logout` → ke `/login`.
-- [ ] `/admin` (FE-40 s.d. FE-42), memakai `GET /api/dasbor`: omzet hari ini, jumlah transaksi, stok menipis, kartu "Menunggu persetujuan" yang menautkan ke Asisten.
-- [ ] `/admin/produk` (FE-43, FE-44): tabel barang + tombol "Barang diterima" → input jumlah → `POST /api/produk/{id}/terima`. Jumlah ≤ 0 ditolak sebelum dikirim.
-- [ ] `FormProduk` (FE-46, FE-47): tambah (pilih barang dari `GET /api/katalog` dengan pencarian, lalu isi harga dan stok awal, `POST /api/produk`), ubah (`PUT`, tanpa kolom stok), hapus dengan konfirmasi (`DELETE`). Tes wajib: barang belum dipilih atau harga negatif tidak dikirim, mode ubah tidak menampilkan kolom stok dan pilihan barang.
-- [ ] Warung baru (FE-48): dasbor dan produk yang masih kosong menampilkan langkah awal, yaitu pilih barang dari katalog → mulai jualan → minta Asisten menyiapkan belanja.
-- [ ] Tombol "Reset data demo" (FE-45), hanya tampil kalau `Sesi.demo` bernilai `true`, dengan konfirmasi → `POST /api/demo/reset`.
-- [ ] Commit `feat: login, daftar warung, dasbor, dan produk`.
+- [x] `/login` (FE-30): form email + password → `POST /api/auth/login` → kasir ke `/kasir`, pemilik ke `/admin`, Agen ke `/agen`, pengelola ke `/pengelola` (FE-33). Error 401 tampil "Email atau password salah".
+- [x] `/daftar` (FE-35, FE-36): form nama warung, wilayah (pilihan dari `GET /api/wilayah`), alamat, email, password → `POST /api/auth/daftar` → ke `/admin`. Tampilkan peringatan "Versi demo lomba. Jangan masukkan data asli." Error 409 tampil "Email sudah terdaftar". Tautan bolak-balik dengan `/login`.
+- [x] `src/proxy.ts` (FE-31): sudah ada untuk `/admin/*`, tambahkan `/kasir`, `/agen/:path*`, dan `/pengelola/:path*` ke `matcher`. Tanpa cookie `sesi` diarahkan ke `/login`. Ini hanya kenyamanan, keamanan sebenarnya dicek backend.
+- [x] Batas peran (FE-34): `admin/layout.tsx` membaca `GET /api/auth/saya`, peran selain pemilik diarahkan ke halamannya sendiri. Link ke admin di layar kasir hanya tampil untuk pemilik.
+- [x] Tombol Keluar di admin dan layar kasir (FE-32): `POST /api/auth/logout` → ke `/login`.
+- [x] `/admin` (FE-40 s.d. FE-42), memakai `GET /api/dasbor`: omzet hari ini, jumlah transaksi, stok menipis, kartu "Menunggu persetujuan" yang menautkan ke Asisten.
+- [x] `/admin/produk` (FE-43, FE-44): tabel barang + tombol "Barang diterima" → input jumlah → `POST /api/produk/{id}/terima`. Jumlah ≤ 0 ditolak sebelum dikirim.
+- [x] `FormProduk` (FE-46, FE-47): tambah (pilih barang dari `GET /api/katalog` dengan pencarian, lalu isi harga dan stok awal, `POST /api/produk`), ubah (`PUT`, tanpa kolom stok), hapus dengan konfirmasi (`DELETE`). Tes wajib: barang belum dipilih atau harga negatif tidak dikirim, mode ubah tidak menampilkan kolom stok dan pilihan barang.
+- [x] Warung baru (FE-48): dasbor dan produk yang masih kosong menampilkan langkah awal, yaitu pilih barang dari katalog → mulai jualan → minta Asisten menyiapkan belanja.
+- [x] Tombol "Reset data demo" (FE-45), hanya tampil kalau `Sesi.demo` bernilai `true`, dengan konfirmasi → `POST /api/demo/reset`.
+- [x] Commit `feat: login, daftar warung, dasbor, dan produk`.
 
 ### H4: Halaman Asisten (29–31 Des, lapis 1, paling penting)
 

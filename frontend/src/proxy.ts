@@ -1,4 +1,4 @@
-// Admin dan kasir tanpa cookie sesi diarahkan ke /login (FE-31). Pemilik: Haykal.
+// Halaman peran tanpa cookie sesi diarahkan ke /login (FE-31). Pemilik: Haykal.
 // Next.js 16 memakai nama proxy.ts (dulu middleware.ts).
 // Pemeriksaan sungguhan dilakukan backend (401).
 import { NextResponse, type NextRequest } from "next/server";
@@ -10,4 +10,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/admin/:path*", "/kasir"] };
+export const config = { matcher: ["/admin/:path*", "/kasir", "/agen/:path*", "/pengelola/:path*"] };

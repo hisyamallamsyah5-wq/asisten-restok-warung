@@ -19,6 +19,8 @@ Pemilik: Haykal. Folder: `frontend/`. Tugas terkait: H1–H5.
 - `/struk/[nomor]` menampilkan rincian, total, waktu WIB, tautan WhatsApp, dan tombol Transaksi baru. Nama yang ditampilkan adalah Warung Restok.
 - Tampilan memakai kartu terang, judul Bricolage Grotesque, teks Plus Jakarta Sans, dan palet biru-krem. Keranjang di bawah katalog pada HP dan di samping pada tablet.
 - Alur tiga barang sampai struk, perubahan stok, dan pemuatan ulang struk diperiksa di browser lokal dengan data sintetis. Tes H2, lint, dan build produksi lulus. Struk mock tersimpan di browser yang membuat transaksi.
+- Penyesuaian H2 ke kontrak baru disetujui. Pemilik dan kasir masuk sebelum bertransaksi. Nama warung dibaca dari sesi, dan tautan dasbor hanya tampil untuk pemilik. Struk publik mengambil `nama_warung` dari API dan memakai nomor dengan akhiran enam karakter.
+- Kasir dan struk memakai emblem CSS 3D interaktif. Alur akun kasir, pembayaran, dan akses struk setelah logout teruji di browser lokal. Enam karakter pada nomor mock ikut diteruskan ke tautan WhatsApp.
 
 ### H3 — disetujui
 
