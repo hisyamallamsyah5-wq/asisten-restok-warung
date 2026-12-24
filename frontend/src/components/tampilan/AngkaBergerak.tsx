@@ -19,7 +19,7 @@ function AngkaBerjalan({ nilai, format = String, className }: Properti) {
   useEffect(() => {
     if (!terlihat) return;
     const kontrol = animate(awal.current, nilai, {
-      duration: 1.1,
+      duration: 0.3,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (angka) => aturTampil(Math.round(angka)),
     });

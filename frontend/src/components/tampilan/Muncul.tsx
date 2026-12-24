@@ -21,7 +21,7 @@ const peta = {
 
 type Tag = keyof typeof peta;
 
-const pegas = { type: "spring" as const, stiffness: 320, damping: 30, mass: 0.8 };
+const pegas = { duration: 0.3, ease: "easeOut" as const };
 
 function varian(gaya: GayaMuncul, tunda: number): Variants {
   const sembunyi: Record<GayaMuncul, { opacity: number; x?: number; y?: number; scale?: number }> = {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { api } from "@/lib/api";
 import EmblemWarung from "@/components/EmblemWarung";
@@ -33,6 +33,8 @@ export default function NavAdmin() {
   const halaman = usePathname();
   const sesi = useContext(KonteksSesi);
   const animasi = useBisaAnimasi();
+  const [menuTerbuka, aturMenuTerbuka] = useState(false);
+  const tombolMenu = useRef<HTMLButtonElement>(null);
   const [sedangKeluar, aturSedangKeluar] = useState(false);
   const [pesanError, aturPesanError] = useState("");
 
@@ -83,21 +85,21 @@ export default function NavAdmin() {
           </div>
         </div>
 
-        <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 lg:grid-cols-1 lg:gap-1">
+        <ul className="nav-bawah grid grid-cols-4 gap-1 lg:static lg:grid-cols-1 lg:gap-1">
           {menu.map(({ label, href, Ikon }) => {
             const aktif = halaman === href;
             return (
-              <li key={href} className="relative">
+              <li key={href} className={`relative ${["/admin", "/admin/produk", "/admin/asisten"].includes(href) ? "" : "hidden lg:block"}`}>
                 <Link
                   href={href}
                   aria-current={aktif ? "page" : undefined}
-                  className={`relative z-10 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen sm:text-sm lg:justify-start lg:px-3 ${aktif ? "font-extrabold text-di-aksen" : "text-redup hover:bg-halus hover:text-tinta"}`}
+                  className={`relative z-10 flex min-h-14 w-full flex-col items-center justify-center gap-1 lg:min-h-11 lg:flex-row lg:gap-2 rounded-xl px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen sm:text-sm lg:justify-start lg:px-3 ${aktif ? "font-extrabold text-di-aksen" : "text-redup hover:bg-halus hover:text-tinta"}`}
                 >
                   {aktif && (
                     animasi ? (
                       <motion.span
                         layoutId="penanda-nav-admin"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        transition={{ duration: 0.25 }}
                         aria-hidden="true"
                         className="absolute inset-0 -z-10 rounded-xl bg-aksen"
                       />
@@ -111,7 +113,16 @@ export default function NavAdmin() {
               </li>
             );
           })}
+          <li className="lg:hidden">
+            <button ref={tombolMenu} type="button" aria-haspopup="dialog" aria-expanded={menuTerbuka}
+              onClick={() => aturMenuTerbuka(true)}
+              className={`flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold ${!["/admin", "/admin/produk", "/admin/asisten"].includes(halaman) ? "bg-aksen-muda text-aksen" : "text-redup"}`}>
+              <span aria-hidden="true" className="text-lg leading-4">•••</span>Lainnya
+            </button>
+          </li>
         </ul>
+        {menuTerbuka && <MenuLainnya halaman={halaman} keluar={keluar} sedangKeluar={sedangKeluar}
+          tutup={() => { aturMenuTerbuka(false); tombolMenu.current?.focus(); }} /> }
 
         <div className="hidden gap-1.5 border-t border-garis pt-4 lg:mt-auto lg:flex lg:flex-col">
           <Link
@@ -136,4 +147,29 @@ export default function NavAdmin() {
       </div>
     </nav>
   );
+}
+
+function MenuLainnya({ halaman, tutup, keluar, sedangKeluar }: {
+  halaman: string; tutup: () => void; keluar: () => void; sedangKeluar: boolean;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  return <dialog ref={dialog} aria-labelledby="judul-menu-lainnya" onClose={tutup}
+    className="menu-lainnya border border-garis bg-permukaan p-5 text-tinta shadow-2xl backdrop:bg-black/75">
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h2 id="judul-menu-lainnya" className="font-judul text-xl font-extrabold">Menu lainnya</h2>
+      <button type="button" onClick={() => dialog.current?.close()} className="tombol-kedua" aria-label="Tutup menu">Tutup</button>
+    </div>
+    <ul className="grid grid-cols-2 gap-2">
+      {menu.filter(({ href }) => !["/admin", "/admin/produk", "/admin/asisten"].includes(href)).map(({ label, href, Ikon }) =>
+        <li key={href}><Link href={href} aria-current={halaman === href ? "page" : undefined}
+          onClick={() => dialog.current?.close()}
+          className="flex min-h-16 items-center gap-3 rounded-xl border border-garis bg-halus p-3 text-sm font-bold">
+          <Ikon className="size-5 shrink-0 text-aksen" />{label}
+        </Link></li>)}
+    </ul>
+    <button type="button" disabled={sedangKeluar} onClick={keluar} className="tombol-kedua mt-4 w-full">
+      <IkonKeluar className="size-4" />{sedangKeluar ? "Sedang keluar…" : "Keluar"}
+    </button>
+  </dialog>;
 }

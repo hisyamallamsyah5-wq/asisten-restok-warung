@@ -1,4 +1,5 @@
 // Layout utama (H1). Pemilik: Haykal.
+import GerakAplikasi from "@/components/tampilan/GerakAplikasi";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
@@ -14,7 +15,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
-      <body className="bg-latar text-tinta antialiased">{children}</body>
+      <body className="bg-latar text-tinta antialiased"><GerakAplikasi />{children}</body>
     </html>
   );
 }
