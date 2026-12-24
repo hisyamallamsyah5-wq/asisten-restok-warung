@@ -85,13 +85,14 @@ Agen hanya punya 9 tool (daftar lengkap di `docs/spec-agen.md`):
 | AG-25 | Memilih Agen dengan barang paling lengkap lalu total termurah (termasuk ongkir). Satu run mengajukan pesanan ke satu Agen, barang yang tidak tersedia disebut di jawaban | P0 |
 | AG-26 | Harga, ongkir, dan total di draft diisi server, bukan AI | P0 |
 
-### 6.4 Cocokkan nama barang dari Excel (N4, lapis 3)
+### 6.4 Kenali kolom dan cocokkan nama dari Excel (N4, lapis 3)
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
 | AG-50 | Nama barang di Excel Agen dicocokkan ke katalog dalam satu panggilan Gemini | P2 |
 | AG-51 | Harga tidak dikirim ke AI dan tidak diterima dari AI | P2 |
 | AG-52 | ID di luar katalog dibuang. Gemini error → semua baris dipilih manual oleh Agen, unggahan tidak gagal | P2 |
+| AG-54 | Mengenali kolom nama, harga, satuan, dan minimal order dari Excel berformat bebas. Hanya mengembalikan nomor kolom. Ragu atau error → Agen memilih sendiri | P2 |
 | AG-53 | Hasil AI selalu dikonfirmasi Agen sebelum tersimpan | P2 |
 
 ### 6.5 Batas keamanan
@@ -155,7 +156,7 @@ Agen hanya punya 9 tool (daftar lengkap di `docs/spec-agen.md`):
 | 22–23 Des | Belajar function calling Gemini, N1 mulai dengan fungsi data palsu |
 | 24–27 Des | N1: 9 tool dan eksekutor |
 | 27–30 Des | N2: putaran agen dengan jeda persetujuan |
-| 1–2 Jan | N4: cocokkan nama barang (lapis 3) |
+| 1–2 Jan | N4: kenali kolom dan cocokkan nama barang (lapis 3) |
 | 30 Des – 2 Jan | N3: instruksi sistem, route API, uji skenario |
 | 3 Jan | Fitur dibekukan |
 | 4–6 Jan | Perbaikan bug, uji skenario ulang sebelum rekam video |

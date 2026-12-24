@@ -65,8 +65,9 @@ cookie sesi → butuh_pemilik (atau butuh_warung) → Sesi.warung_id → fungsi 
 
 ## Unggah Excel (lapis 3)
 
-- `openpyxl` dengan `read_only=True, data_only=True`. Batas 1 MB dicek sebelum berkas dibuka, batas 200 baris saat dibaca.
-- Urutan di router: `baca_harga` → cocokkan nama yang persis sama (tanpa membedakan huruf besar dan spasi) → sisanya ke `cocokkan_nama` → `simpan_pratinjau`.
+- `openpyxl` dengan `read_only=True, data_only=True`. Batas 1 MB dicek sebelum berkas dibuka, batas 200 baris dan 20 kolom saat dibaca.
+- `PUT .../kolom` memanggil `susun_baris` lagi dari `isi_mentah`. Berkas aslinya tidak disimpan.
+- Urutan di router: `baca_sel` → `kenali_template`, kalau `None` → `contoh_untuk_ai` → `kenali_kolom` → `susun_baris` → cocokkan nama yang persis sama (tanpa membedakan huruf besar dan spasi) → sisanya ke `cocokkan_nama` → `simpan_pratinjau`.
 - `terapkan_unggahan` mengunci unggahan (`UPDATE ... WHERE status = 'pratinjau'`), mengambil harga dari kolom `baris`, dan mengecek ulang satuan terhadap katalog.
 
 ## Error

@@ -9,6 +9,7 @@ Salinannya ada di project tim. Kalau salah satu berubah, perbarui keduanya.
 - 22 Des 2026: frontend Next.js, backend Python (FastAPI), database Supabase Postgres.
 - 23 Des 2026: peran kasir dan pemilik, lalu *multi-tenant* (banyak warung, dipisah `warung_id`).
 - 23 Des 2026 (malam): empat peran. Ditambah **Agen (penyalur)** yang mengisi harga, dan **pengelola** (tim kita). Tabel `supplier` dan `harga_supplier` diganti direktori Agen dan katalog barang bersama.
+- 24 Des 2026: usul Haykal, Agen boleh mengunggah Excel miliknya sendiri tanpa template (lapis 3). AI mengenali kolomnya, Agen memastikan. Template jadi pilihan.
 
 ---
 
@@ -51,7 +52,7 @@ Lapis berikutnya baru dimulai setelah lapis sebelumnya lulus tes. Kalau waktu ha
 |---|---|---|
 | **1. Wajib** | Login, daftar warung, isolasi data, katalog (dari seed), kasir + struk, Agen demo (dari seed), Asisten membandingkan Agen, gerbang persetujuan, laporan | Tidak boleh tidak selesai |
 | **2. Berikutnya** | Agen mendaftar, mengisi profil, wilayah, dan harga lewat form. Pengelola memverifikasi Agen dan mengelola katalog | Sembunyikan tautan `/daftar/agen`. Agen demo dari seed tetap dipakai |
-| **3. Kalau sempat** | Upload Excel dengan pencocokan nama oleh AI, akun kasir baru, menonaktifkan akun, peringatan harga janggal | Tulis di proposal sebagai rencana pengembangan |
+| **3. Kalau sempat** | Upload Excel milik Agen sendiri (AI mengenali kolom dan mencocokkan nama barang), akun kasir baru, menonaktifkan akun, peringatan harga janggal | Tulis di proposal sebagai rencana pengembangan |
 
 **Titik cek:** 28 Des (backend lapis 1), 31 Des (halaman Asisten dan backend lapis 2), 2 Jan siang (halaman lapis 2 dan semua lapis 3). Yang belum lulus di titik cek terakhir dipotong, bukan dikebut.
 
@@ -69,7 +70,7 @@ Sembilan hal yang paling mungkin merusak demo. Setiap baris punya tes di tugas p
 | 6 | Pemilik warung B membuka atau mengubah data warung A lewat ID | 404, data warung A tidak berubah | S5a, S6 (`tests/test_isolasi.py`) |
 | 7 | Reset data demo ditekan | Hanya data demo yang kembali ke awal, warung dan Agen lain utuh | S5b |
 | 8 | Agen belum diverifikasi, ditolak, atau dinonaktifkan | Tidak pernah muncul di perbandingan maupun pesanan | S3, S6c |
-| 9 | AI salah mencocokkan nama atau mengarang ID katalog saat upload Excel | ID di luar katalog dibuang, harga tidak berubah, tidak ada yang tersimpan sebelum Agen menekan Simpan | S6d, N4 |
+| 9 | AI salah mengenali kolom, salah mencocokkan nama, atau mengarang ID katalog saat upload Excel | Agen bisa mengganti kolom, ID di luar katalog dibuang, angka selalu dari sel, tidak ada yang tersimpan sebelum Agen menekan Simpan | S6d, N4 |
 
 ## 3. Siapa memegang folder apa
 
@@ -88,7 +89,7 @@ Browser (HP / tablet / laptop)
 Next.js di Vercel ── rewrites /api/* ──► FastAPI (backend Python)
    /kasir /admin   (warung)                ├─ Login + daftar (sesi berisi peran dan pemilik data)
    /agen           (Agen)                  ├─ API kasir dan warung
-   /pengelola      (tim kita)              ├─ API Agen: profil, harga, unggah Excel ──► Gemini (cocokkan nama)
+   /pengelola      (tim kita)              ├─ API Agen: profil, harga, unggah Excel ──► Gemini (kenali kolom, cocokkan nama)
                                            ├─ API pengelola: verifikasi, katalog
                                            ├─ Asisten (runner) ──► Gemini API
                                            ├─ Gerbang persetujuan ──► Resend (email pesanan)
@@ -106,7 +107,7 @@ Next.js di Vercel ── rewrites /api/* ──► FastAPI (backend Python)
 - Row Level Security (RLS) dinyalakan di semua tabel tanpa policy, jadi tabel tidak bisa dibaca lewat API publik Supabase. Backend tetap bisa membaca karena masuk sebagai user `postgres`, pemilik tabel. Artinya RLS **tidak** memisahkan data antarwarung: pemisahan dilakukan kode backend (lihat *Isolasi data*).
 - Uang disimpan sebagai `integer` Rupiah bulat, bukan desimal.
 - ID memakai `uuid` dengan default `gen_random_uuid()`.
-- Kolom JSON memakai `jsonb`: `pesanan_penyalur.items`, `unggahan_harga.baris`, `aksi_tertunda.argumen`, `langkah_agen.input`, `langkah_agen.output`, `run_agen.riwayat`. Kolom `riwayat` menyimpan percakapan Gemini, dan inilah yang membuat run bisa dilanjutkan setelah persetujuan.
+- Kolom JSON memakai `jsonb`: `pesanan_penyalur.items`, `unggahan_harga.isi_mentah`, `unggahan_harga.pemetaan`, `unggahan_harga.baris`, `aksi_tertunda.argumen`, `langkah_agen.input`, `langkah_agen.output`, `run_agen.riwayat`. Kolom `riwayat` menyimpan percakapan Gemini, dan inilah yang membuat run bisa dilanjutkan setelah persetujuan.
 - Waktu disimpan sebagai `timestamptz`. API mengirim ISO 8601 berakhiran `Z`. Frontend menampilkannya dalam WIB.
 - Semua fungsi backend sinkron (`def`, bukan `async def`).
 - Struk memakai `nomor_struk text` (unik di seluruh aplikasi), format `TRX-YYYYMMDD-0001-K7Q2MX`. Bagian `0001` adalah urutan per warung per hari (WIB). Enam karakter terakhir diacak dengan modul `secrets` (huruf besar dan angka), supaya nomor antarwarung tidak bentrok dan struk warung lain tidak bisa ditebak dengan menaikkan angka. Urutannya dari tabel `penomoran_struk`:
@@ -134,7 +135,7 @@ Next.js di Vercel ── rewrites /api/* ──► FastAPI (backend Python)
 | `penyalur` | id, nama, telepon, email, nib, alamat, status (`menunggu` / `terverifikasi` / `ditolak`), alasan_tolak, aktif (default true), demo (default false), dibuat_pada |
 | `wilayah_penyalur` | penyalur_id, wilayah_id, ongkir (primary key: penyalur_id + wilayah_id) |
 | `harga_penyalur` | penyalur_id, katalog_id, harga, minimal_order, diperbarui_pada (primary key: penyalur_id + katalog_id) |
-| `unggahan_harga` | id, penyalur_id, nama_berkas, status (`pratinjau` / `disimpan`), baris (jsonb), dibuat_pada |
+| `unggahan_harga` | id, penyalur_id, nama_berkas, status (`pratinjau` / `disimpan`), isi_mentah (jsonb, isi sel), pemetaan (jsonb, boleh kosong), baris (jsonb), dibuat_pada |
 
 **Milik warung**
 
@@ -215,16 +216,44 @@ Kalau baris yang berubah 0: lempar `SudahDiputuskan`. Sebelumnya `ambil_aksi(war
 ### Unggah harga dari Excel (lapis 3)
 
 ```
-Agen upload .xlsx → kode membaca baris → nama yang persis sama dicocokkan kode
-   → sisanya dicocokkan AI → pratinjau → Agen memperbaiki dan menekan Simpan → harga_penyalur
+Agen upload .xlsx miliknya sendiri → kode membaca isi sel → AI menebak kolom
+   → Agen bisa mengganti kolom → kode mengambil angka dari kolom itu
+   → nama yang persis sama dicocokkan kode, sisanya dicocokkan AI
+   → pratinjau → Agen memperbaiki dan menekan Simpan → harga_penyalur
 ```
 
-- Template: kolom `nama_barang`, `satuan`, `harga`, `minimal_order` di sheet pertama. Sheet kedua `Katalog` berisi daftar barang dan satuannya sebagai contekan. Hanya `.xlsx`, maksimal 1 MB dan 200 baris.
-- Angka dibaca kode (`openpyxl`) dari sel dan harus bilangan bulat positif. AI hanya menerima daftar nama dan katalog, lalu mengembalikan `katalog_id` atau `null`. AI tidak menerima dan tidak mengembalikan harga.
-- `katalog_id` dari AI yang tidak ada di katalog dibuang. Isi sel adalah data, bukan perintah untuk AI.
-- Hasil dari AI selalu berstatus `perlu_dicek`, bukan `cocok`, sampai Agen menyimpannya. Satuan yang beda dari katalog berstatus `salah`.
-- Kalau Gemini error, unggahan tetap jadi dengan `katalog_id: null`, dan Agen memilih barangnya sendiri.
-- Saat Simpan, browser hanya mengirim pilihan `katalog_id` per baris. Harga diambil dari `unggahan_harga.baris` yang tersimpan di server.
+**Berkas yang diterima**
+
+- `.xlsx`, sheet pertama, satu tabel. Maksimal 1 MB, 200 baris data, dan 20 kolom. Judul kolom harus ada di 10 baris pertama, dan boleh didahului baris nama toko atau tanggal.
+- Kolom wajib: nama barang dan harga. Kolom satuan dan minimal order boleh tidak ada.
+- Template tetap disediakan sebagai pilihan (`nama_barang`, `satuan`, `harga`, `minimal_order`, ditambah sheet `Katalog` sebagai contekan). Kalau judul kolomnya persis template, kode langsung mengenalinya tanpa AI.
+- Belum didukung: PDF, foto, beberapa tabel dalam satu sheet, dan harga bertingkat (beda harga menurut jumlah).
+
+**Mengenali kolom**
+
+- AI (`kenali_kolom`) menerima 10 baris pertama dan hanya mengembalikan **nomor** baris judul dan **nomor** kolom. Isi sel yang berupa angka diganti `<angka>` sebelum dikirim, jadi AI tidak pernah melihat atau menyalin harga.
+- Nomor di luar jangkauan, atau kolom yang sama untuk nama dan harga, dianggap gagal.
+- Kalau AI ragu, gagal, atau Gemini error: `pemetaan` bernilai `null`, `baris` kosong, dan Agen memilih kolomnya sendiri. Unggahan tidak gagal.
+- Layar selalu menampilkan kolom yang dipilih, terutama harga, supaya kesalahan seperti "Harga Beli" terbaca sebagai "Harga Jual" terlihat.
+- Mengganti kolom menghitung ulang `baris` dari `isi_mentah`. Pencocokan nama oleh AI hanya diulang kalau kolom nama berubah.
+
+**Membaca angka (kode, bukan AI)**
+
+- Harga yang diterima: sel angka bulat positif, atau teks berpola Rupiah seperti `28000`, `28.000`, `Rp28.000`, dan `Rp 28.000`. Selain itu (`28,5`, `28rb`, `±28000`, kosong) baris berstatus `salah`. Kode tidak menebak.
+- Minimal order kosong atau kolomnya tidak ada → 1.
+- Satuan beda dari katalog (misalnya dus, padahal katalog pcs) → `salah`. Isi per dus tidak ditebak. Beda huruf besar dan spasi diabaikan.
+- Kolom satuan tidak ada → `perlu_dicek` dengan pesan "Pastikan harga ini per kg" (memakai satuan katalog).
+
+**Mencocokkan nama barang**
+
+- AI (`cocokkan_nama`) hanya menerima daftar nama dan katalog, lalu mengembalikan `katalog_id` atau `null`. ID yang tidak ada di katalog dibuang.
+- Hasil dari AI selalu berstatus `perlu_dicek`, bukan `cocok`, sampai Agen menyimpannya.
+- Isi sel adalah data, bukan perintah untuk AI.
+- Kalau Gemini error, baris tetap muncul dengan `katalog_id: null`, dan Agen memilih barangnya sendiri.
+
+**Menyimpan**
+
+- Browser hanya mengirim pilihan `katalog_id` per baris. Harga diambil dari `unggahan_harga.baris` yang tersimpan di server. Baris `salah` tidak bisa disimpan.
 - Simpan menambah atau menimpa harga barang yang ada di file. Barang lain tidak dihapus.
 
 ## 6. Tipe bersama
@@ -336,10 +365,17 @@ class HargaPenyalur(HargaIsi):
     satuan: str
     diperbarui_pada: str
 
+class PemetaanKolom(BaseModel):       # semua nomor dimulai dari 0
+    baris_judul: int
+    nama_barang: int
+    harga: int
+    satuan: int | None = None
+    minimal_order: int | None = None
+
 class BarisUnggahan(BaseModel):
     nomor: int                        # nomor baris di Excel
     nama_asli: str
-    satuan_asli: str
+    satuan_asli: str | None           # null kalau kolom satuan tidak ada
     harga: int | None
     minimal_order: int | None
     katalog_id: str | None
@@ -350,7 +386,9 @@ class Unggahan(BaseModel):
     id: str
     nama_berkas: str
     status: Literal['pratinjau', 'disimpan']
-    baris: list[BarisUnggahan]
+    contoh: list[list[str]]           # 10 baris pertama, untuk pilihan kolom di layar
+    pemetaan: PemetaanKolom | None    # null = Agen perlu memilih kolom
+    baris: list[BarisUnggahan]        # kosong selama pemetaan null
 
 class PilihanBaris(BaseModel):
     nomor: int
@@ -460,9 +498,12 @@ export type PenyalurRingkas = { id: string; nama: string; telepon: string; email
 export type WilayahLayanan = { wilayah_id: string; ongkir: number };
 export type HargaIsi = { harga: number; minimal_order: number };
 export type HargaPenyalur = HargaIsi & { katalog_id: string; nama: string; satuan: string; diperbarui_pada: string };
-export type BarisUnggahan = { nomor: number; nama_asli: string; satuan_asli: string; harga: number | null;
+export type PemetaanKolom = { baris_judul: number; nama_barang: number; harga: number;
+  satuan: number | null; minimal_order: number | null };
+export type BarisUnggahan = { nomor: number; nama_asli: string; satuan_asli: string | null; harga: number | null;
   minimal_order: number | null; katalog_id: string | null; status: StatusBaris; pesan: string | null };
-export type Unggahan = { id: string; nama_berkas: string; status: 'pratinjau' | 'disimpan'; baris: BarisUnggahan[] };
+export type Unggahan = { id: string; nama_berkas: string; status: 'pratinjau' | 'disimpan';
+  contoh: string[][]; pemetaan: PemetaanKolom | null; baris: BarisUnggahan[] };
 export type PilihanBaris = { nomor: number; katalog_id: string | null };
 
 export type KebutuhanBarang = { katalog_id: string; jumlah: number };
@@ -549,8 +590,9 @@ Kolom Akses berisi peran yang boleh. `publik` berarti tanpa login. Tanpa sesi: 4
 | `PUT /api/penyalur/saya/harga/{katalog_id}` | `HargaIsi` | `HargaPenyalur` (tambah atau timpa) | 400, 404 barang katalog tidak ada | penyalur | 2 | Isam |
 | `DELETE /api/penyalur/saya/harga/{katalog_id}` | — | `{ ok: true }` | 404 | penyalur | 2 | Isam |
 | `GET /api/penyalur/saya/template` | — | berkas `.xlsx` | — | penyalur | 3 | Isam |
-| `POST /api/penyalur/saya/unggahan` | multipart, field `berkas` | 201 `Unggahan` (belum tersimpan ke harga) | 400 bukan `.xlsx`, > 1 MB, > 200 baris, atau kolom kurang | penyalur | 3 | Isam |
-| `POST /api/penyalur/saya/unggahan/{id}/simpan` | `{ baris: PilihanBaris[] }` | `{ tersimpan: number }` | 400 satuan beda atau barang ganda, 404, 409 sudah disimpan | penyalur | 3 | Isam |
+| `POST /api/penyalur/saya/unggahan` | multipart, field `berkas` | 201 `Unggahan` (belum tersimpan ke harga) | 400 bukan `.xlsx`, > 1 MB, > 200 baris, > 20 kolom, atau kosong | penyalur | 3 | Isam |
+| `PUT /api/penyalur/saya/unggahan/{id}/kolom` | `PemetaanKolom` | `Unggahan` dengan `baris` yang dihitung ulang | 400 nomor kolom tidak ada atau kolom nama = harga, 404, 409 sudah disimpan | penyalur | 3 | Isam |
+| `POST /api/penyalur/saya/unggahan/{id}/simpan` | `{ baris: PilihanBaris[] }` | `{ tersimpan: number }` | 400 kolom belum dipilih, baris `salah`, atau barang ganda, 404, 409 sudah disimpan | penyalur | 3 | Isam |
 
 ### Pengelola
 
@@ -710,11 +752,17 @@ simpan_harga(penyalur_id: str, katalog_id: str, data: HargaIsi) -> HargaPenyalur
 hapus_harga(penyalur_id: str, katalog_id: str) -> None
 
 # backend/app/db/unggahan.py  (Isam, lapis 3)
-simpan_pratinjau(penyalur_id: str, nama_berkas: str, baris: list[BarisUnggahan]) -> Unggahan
+simpan_pratinjau(penyalur_id: str, nama_berkas: str, isi_mentah: list[list], pemetaan: PemetaanKolom | None, baris: list[BarisUnggahan]) -> Unggahan
+ambil_isi_mentah(penyalur_id: str, unggahan_id: str) -> list[list]
+ubah_pemetaan(penyalur_id: str, unggahan_id: str, pemetaan: PemetaanKolom, baris: list[BarisUnggahan]) -> Unggahan
 terapkan_unggahan(penyalur_id: str, unggahan_id: str, pilihan: list[PilihanBaris]) -> int   # jumlah harga tersimpan
 
 # backend/app/excel.py  (Isam, lapis 3)
-baca_harga(isi: bytes) -> list[BarisUnggahan]   # kode biasa, tanpa AI. ValidasiGagal kalau format salah
+# semuanya kode biasa, tanpa AI
+baca_sel(isi: bytes) -> list[list]              # isi sel sheet pertama. ValidasiGagal kalau berkas tidak sesuai batas
+contoh_untuk_ai(sel: list[list]) -> list[list[str]]   # 10 baris pertama, angka diganti '<angka>'
+kenali_template(sel: list[list]) -> PemetaanKolom | None   # judul persis template
+susun_baris(sel: list[list], pemetaan: PemetaanKolom) -> list[BarisUnggahan]   # angka dibaca di sini
 buat_template(katalog: list[KatalogBarang]) -> bytes
 
 # backend/app/db/pengelola.py  (Isam, lapis 2–3)
@@ -740,6 +788,8 @@ lanjutkan_run(warung_id: str, run_id: str, hasil: dict, model: ModelAgen | None 
     # hasil = { tool, disetujui: bool, hasil?, alasan? }
 
 # backend/app/agen/pencocokan.py  (Naira, lapis 3, dipakai router unggahan)
+kenali_kolom(contoh: list[list[str]], model=None) -> PemetaanKolom | None
+    # hanya nomor baris dan kolom. Tidak yakin, tidak masuk akal, atau Gemini error → None, tidak melempar error
 cocokkan_nama(nama: list[str], katalog: list[KatalogBarang], model=None) -> list[str | None]
     # panjang hasil = panjang nama. ID di luar katalog jadi None. Gemini error → semua None, tidak melempar error
 ```
