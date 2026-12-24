@@ -62,30 +62,30 @@ export default function DialogBayar({ keranjang, tutup, selesai }: PropertiDialo
       aria-labelledby="judul-pembayaran"
       onClose={tutup}
       onCancel={(event) => { if (sedangMengirim.current) event.preventDefault(); }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-stone-200 bg-white p-0 text-slate-950 shadow-xl backdrop:bg-blue-950/55"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-garis bg-permukaan p-0 text-tinta shadow-2xl backdrop:bg-black/75"
     >
-      <div className="bg-blue-950 px-5 py-4 text-white sm:px-6">
-        <h2 id="judul-pembayaran" className="font-judul text-xl font-bold">Pembayaran</h2>
-        <div className="mt-2 flex items-baseline justify-between gap-2 text-blue-100">
-          <span>Total belanja</span>
-          <strong className="text-xl text-white tabular-nums">{formatRupiah(keranjang.total)}</strong>
+      <div className="border-b border-garis bg-halus px-6 py-4 text-tinta">
+        <h2 id="judul-pembayaran" className="font-judul text-xl font-extrabold">Pembayaran</h2>
+        <div className="mt-1.5 flex items-baseline justify-between gap-2 text-redup">
+          <span className="text-sm font-medium">Total belanja</span>
+          <strong className="font-judul text-2xl font-extrabold text-aksen tabular-nums">{formatRupiah(keranjang.total)}</strong>
         </div>
       </div>
 
-      <form className="space-y-4 p-5 sm:p-6" onSubmit={simpan} noValidate>
+      <form className="space-y-4 p-6" onSubmit={simpan} noValidate>
         <fieldset disabled={memproses} className="space-y-4 disabled:opacity-75">
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold">Metode pembayaran</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <legend className="mb-2 text-sm font-bold text-tinta">Metode pembayaran</legend>
+            <div className="grid grid-cols-2 gap-2.5">
               {(["tunai", "non_tunai"] as const).map((pilihan) => (
-                <label key={pilihan} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-stone-300 px-3 text-sm font-semibold has-checked:border-blue-700 has-checked:bg-blue-50">
+                <label key={pilihan} className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border border-garis bg-latar px-3.5 text-sm font-semibold transition-colors has-checked:border-aksen has-checked:bg-aksen-muda">
                   <input
                     type="radio"
                     name="metode"
                     value={pilihan}
                     checked={metode === pilihan}
                     onChange={() => { aturMetode(pilihan); aturPesan(""); }}
-                    className="accent-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                    className="accent-aksen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
                   />
                   {pilihan === "tunai" ? "Tunai" : "Non-tunai"}
                 </label>
@@ -94,8 +94,8 @@ export default function DialogBayar({ keranjang, tutup, selesai }: PropertiDialo
           </fieldset>
 
           {metode === "tunai" && (
-            <div className="space-y-2">
-              <label htmlFor="uang-diterima" className="block text-sm font-semibold">Uang diterima</label>
+            <div className="space-y-2.5">
+              <label htmlFor="uang-diterima" className="block text-sm font-bold text-tinta">Uang diterima</label>
               <input
                 id="uang-diterima"
                 inputMode="numeric"
@@ -105,7 +105,7 @@ export default function DialogBayar({ keranjang, tutup, selesai }: PropertiDialo
                   aturTunai(event.target.value.replace(/\D/g, ""));
                   aturPesan("");
                 }}
-                className="min-h-12 w-full rounded-xl border border-stone-300 px-3 text-base tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                className="kolom tabular-nums"
               />
               <div className="flex flex-wrap gap-2" role="group" aria-label="Nominal cepat">
                 {[
@@ -117,7 +117,7 @@ export default function DialogBayar({ keranjang, tutup, selesai }: PropertiDialo
                     key={label}
                     type="button"
                     onClick={() => { aturTunai(String(nominal)); aturPesan(""); }}
-                    className="min-h-11 cursor-pointer rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-sm font-semibold text-blue-900 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                    className="tombol-kedua text-xs sm:text-sm"
                   >
                     {label}
                   </button>
@@ -128,27 +128,18 @@ export default function DialogBayar({ keranjang, tutup, selesai }: PropertiDialo
         </fieldset>
 
         {metode === "tunai" && (
-          <div aria-live="polite" className="flex justify-between gap-2 rounded-xl bg-blue-50 p-3 text-sm font-semibold text-blue-950">
+          <div aria-live="polite" className="flex items-baseline justify-between gap-2 rounded-xl bg-halus px-4 py-3 text-sm font-bold text-tinta">
             <span>Kembalian</span>
-            <span className="tabular-nums">{formatRupiah(validTunai ? uangDiterima - keranjang.total : 0)}</span>
+            <span className="font-judul text-lg font-extrabold text-aksen tabular-nums">{formatRupiah(validTunai ? uangDiterima - keranjang.total : 0)}</span>
           </div>
         )}
-        {pesan && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-900">{pesan}</p>}
+        {pesan && <p role="alert" className="rounded-xl border border-rose-900/70 bg-bahaya-latar p-3 text-sm font-semibold text-bahaya">{pesan}</p>}
 
-        <div className="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            disabled={memproses}
-            onClick={() => dialog.current?.close()}
-            className="min-h-11 cursor-pointer rounded-xl border border-stone-300 px-4 text-sm font-semibold hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-60"
-          >
+        <div className="flex flex-wrap justify-end gap-2 pt-1">
+          <button type="button" disabled={memproses} onClick={() => dialog.current?.close()} className="tombol-kedua">
             Kembali
           </button>
-          <button
-            type="submit"
-            disabled={memproses}
-            className="min-h-11 cursor-pointer rounded-xl bg-blue-900 px-4 text-sm font-bold text-white hover:bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-70"
-          >
+          <button type="submit" disabled={memproses} className="tombol-utama">
             {memproses ? "Menyimpan…" : "Simpan transaksi"}
           </button>
         </div>

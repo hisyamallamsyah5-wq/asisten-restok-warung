@@ -118,6 +118,7 @@ Layar kasir dirancang untuk HP tegak dulu, lalu tablet (keranjang di samping).
 - Uang selalu lewat `formatRupiah(n)` → `Rp1.850.000`. Jangan memformat manual.
 - Waktu selalu lewat `formatTanggalWIB(iso)` → `1 Jan 2027, 00.30`.
 - Error dari API ditampilkan apa adanya (pesannya sudah Bahasa Indonesia dari backend).
+- selalu ada frame motion dan 3d supaya web terlihat interaktif dan wwahh sampai juri bilang ini web desaainnya gila banget pake skill $ui-ux-pro-max dan 3d nya pake $3dviz-pro-max
 
 ### Kasir
 
@@ -139,7 +140,7 @@ Layar kasir dirancang untuk HP tegak dulu, lalu tablet (keranjang di samping).
   - Setelah Setujui ditekan, tombol berubah jadi "Memproses..." dan disabled.
   - Error 400 (validasi) dan 409 (sudah diputuskan) ditampilkan di kartu.
 - Status `gagal`: tampilkan pesan error dari langkah terakhir dan tombol "Coba lagi".
-- Halaman memakai kotak stok 3D yang mengikuti penunjuk dan bisa diputar lewat klik, sentuh, atau keyboard. Motion menganimasikan pembuka halaman dan kemunculan kartu persetujuan.
+- Halaman memakai kotak stok 3D yang mengikuti penunjuk dan bisa diputar lewat klik, sentuh, atau keyboard. Motion menganimasikan pembuka halaman dan kemunculan kartu persetujuan. skillnya
 
 ### Login
 
@@ -151,6 +152,18 @@ Layar kasir dirancang untuk HP tegak dulu, lalu tablet (keranjang di samping).
 Pakai data palsu dari `src/mock/*.json` dengan bentuk persis seperti `docs/kontrak.md`. `src/lib/api.ts` membaca mock kalau `NEXT_PUBLIC_PAKAI_MOCK=1` di `.env.local`. Saat backend siap, cukup hapus variabel itu. Komponen tidak boleh diubah. Di tes, API dipalsukan dengan msw.
 
 ## Tes
+
+### Revisi H7: Excel milik Agen (kontrak main 24 Des 2026)
+
+- Agen dapat mengunggah Excel sendiri; template menjadi pilihan.
+- Mock mengenali alias judul dalam 10 baris pertama. Batas: sheet pertama, satu tabel, 1 MB, 200 baris data, 20 kolom.
+- Tampilan memuat contoh sel, pilihan baris judul, serta kolom nama, harga, satuan dan minimal order. Kegagalan deteksi tetap membuka pemetaan manual.
+- Tombol Terapkan kolom memanggil PUT /api/penyalur/saya/unggahan/{id}/kolom dan menyusun ulang pratinjau. Simpan dikunci selama pemetaan belum diterapkan.
+- Harga dibaca kode dari sel, termasuk format Rupiah yang diizinkan kontrak. Satuan opsional perlu diperiksa; minimal order kosong bernilai 1.
+- Pengenalan kolom dan pencocokan nama disimulasikan dengan alias/kata nama. Integrasi Gemini menjadi tanggung jawab backend; frontend tetap menggunakan bentuk HTTP kontrak baru.
+- Simpan hanya mengirim nomor baris dan katalog_id. Harga lain tetap tersimpan.
+- Desain mengikuti panel gelap kuning yang ada, tanpa dependensi baru atau 3D.
+- Pengujian: workbook sungguhan untuk template, Excel bebas dan pemetaan ulang; komponen untuk harga read-only dan payload Simpan.
 
 - Lokasi: `frontend/tests/`, mencerminkan `src/`.
 - Wajib ada (dari rencana): `tests/lib/format.test.ts`, `tests/lib/keranjang.test.ts`, `tests/components/KartuPersetujuan.test.tsx`.

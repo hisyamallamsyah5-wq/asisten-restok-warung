@@ -57,18 +57,18 @@ export default function DialogProduk({ tindakan, tutup, terima, reset, hapus }: 
       aria-describedby="rincian-dialog-produk"
       onClose={tutup}
       onCancel={(event) => { if (sedangMengirim.current) event.preventDefault(); }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-stone-200 bg-white p-0 text-slate-950 shadow-xl backdrop:bg-blue-950/55"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-garis bg-permukaan p-0 text-tinta shadow-2xl backdrop:bg-black/75"
     >
-      <h2 id="judul-dialog-produk" className="bg-blue-950 px-5 py-4 font-judul text-xl font-bold text-white">{judul}</h2>
-      <form onSubmit={simpan} noValidate aria-busy={memproses} className="space-y-4 p-5">
+      <h2 id="judul-dialog-produk" className="border-b border-garis bg-halus px-6 py-4 font-judul text-xl font-extrabold text-tinta">{judul}</h2>
+      <form onSubmit={simpan} noValidate aria-busy={memproses} className="space-y-4 p-6">
         {tindakan.jenis === "terima" ? (
           <>
-            <p id="rincian-dialog-produk" className="text-sm text-slate-700">
-              <strong className="text-blue-950">{tindakan.produk.nama}</strong>
+            <p id="rincian-dialog-produk" className="rounded-xl bg-halus p-3.5 text-sm text-redup">
+              <strong className="font-bold text-tinta">{tindakan.produk.nama}</strong>
               <span className="mt-1 block">Stok sekarang {tindakan.produk.stok} {tindakan.produk.satuan}</span>
             </p>
             <div>
-              <label htmlFor="jumlah-stok" className="text-sm font-semibold">Jumlah</label>
+              <label htmlFor="jumlah-stok" className="text-sm font-bold text-tinta">Jumlah</label>
               <input
                 id="jumlah-stok"
                 ref={kolomJumlah}
@@ -82,31 +82,28 @@ export default function DialogProduk({ tindakan, tutup, terima, reset, hapus }: 
                 onChange={(event) => { aturJumlah(event.target.value); aturError(""); aturJumlahTidakValid(false); }}
                 aria-invalid={jumlahTidakValid}
                 aria-describedby={jumlahTidakValid ? "error-produk" : undefined}
-                className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-3 text-base tabular-nums aria-invalid:border-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                className="kolom mt-1.5 tabular-nums"
               />
             </div>
           </>
         ) : (
-          <p id="rincian-dialog-produk" className="rounded-xl bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">
+          <p id="rincian-dialog-produk" className="rounded-xl border border-aksen/35 bg-aksen-muda p-4 text-sm leading-relaxed font-medium text-aksen">
             {tindakan.jenis === "hapus"
               ? `${tindakan.produk.nama} akan dihapus dari daftar jual. Struk transaksi sebelumnya tetap tersedia.`
               : "Stok kembali ke data awal. Transaksi dan struk demo yang sudah dibuat akan dihapus."}
           </p>
         )}
-        {error && <p id="error-produk" role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-900">{error}</p>}
-        <div className="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            disabled={memproses}
-            onClick={() => dialog.current?.close()}
-            className="min-h-11 cursor-pointer rounded-xl border border-stone-300 px-4 text-sm font-semibold hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-60"
-          >
+        {error && <p id="error-produk" role="alert" className="rounded-xl border border-rose-900/70 bg-bahaya-latar p-3 text-sm font-semibold text-bahaya">{error}</p>}
+        <div className="flex flex-wrap justify-end gap-2 pt-1">
+          <button type="button" disabled={memproses} onClick={() => dialog.current?.close()} className="tombol-kedua">
             Batal
           </button>
           <button
             type="submit"
             disabled={memproses}
-            className={`min-h-11 cursor-pointer rounded-xl px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-70 ${tindakan.jenis !== "terima" ? "bg-red-800 hover:bg-red-900 focus-visible:outline-red-700" : "bg-blue-900 hover:bg-blue-950 focus-visible:outline-blue-700"}`}
+            className={tindakan.jenis !== "terima"
+              ? "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-rose-700 px-4 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 hover:bg-rose-600 active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bahaya disabled:opacity-45"
+              : "tombol-utama"}
           >
             {memproses ? "Memproses…" : { terima: "Simpan stok", hapus: "Ya, hapus produk", reset: "Ya, reset data demo" }[tindakan.jenis]}
           </button>

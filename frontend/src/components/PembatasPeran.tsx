@@ -19,7 +19,7 @@ export default function PembatasPeran({ peran, children }: { peran: Peran; child
 
   if (sesi?.peran !== peran) {
     return (
-      <main className="min-h-dvh bg-krem p-5 font-warung">
+      <main className="min-h-dvh bg-latar p-5 font-warung text-tinta">
         <div className="mx-auto max-w-xl">
           <StatusData error={error} cobaLagi={muatUlang} memuat={sesi ? "Mengalihkan ke halaman akun…" : "Memeriksa sesi…"} />
         </div>

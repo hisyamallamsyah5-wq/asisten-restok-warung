@@ -42,9 +42,10 @@ export type PenyalurRingkas = { id: string; nama: string; telepon: string; email
 export type WilayahLayanan = { wilayah_id: string; ongkir: number };
 export type HargaIsi = { harga: number; minimal_order: number };
 export type HargaPenyalur = HargaIsi & { katalog_id: string; nama: string; satuan: string; diperbarui_pada: string };
-export type BarisUnggahan = { nomor: number; nama_asli: string; satuan_asli: string; harga: number | null;
+export type PemetaanKolom = { baris_judul: number; nama_barang: number; harga: number; satuan: number | null; minimal_order: number | null };
+export type BarisUnggahan = { nomor: number; nama_asli: string; satuan_asli: string | null; harga: number | null;
   minimal_order: number | null; katalog_id: string | null; status: StatusBaris; pesan: string | null };
-export type Unggahan = { id: string; nama_berkas: string; status: 'pratinjau' | 'disimpan'; baris: BarisUnggahan[] };
+export type Unggahan = { id: string; nama_berkas: string; status: 'pratinjau' | 'disimpan'; contoh: string[][]; pemetaan: PemetaanKolom | null; baris: BarisUnggahan[] };
 export type PilihanBaris = { nomor: number; katalog_id: string | null };
 
 export type KebutuhanBarang = { katalog_id: string; jumlah: number };

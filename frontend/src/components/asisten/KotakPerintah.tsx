@@ -9,8 +9,6 @@ type Properti = {
   bisaLanjut: boolean;
 };
 
-const tombol = "min-h-11 cursor-pointer rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-60";
-
 export default function KotakPerintah({ pesan, aturPesan, kirim, sibuk, bisaLanjut }: Properti) {
   function jalankan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,35 +16,65 @@ export default function KotakPerintah({ pesan, aturPesan, kirim, sibuk, bisaLanj
   }
 
   return (
-    <form onSubmit={jalankan} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 text-blue-950 shadow-sm sm:p-5">
-      <label htmlFor="perintah-asisten" className="block font-judul text-lg font-bold">Perintah untuk Asisten</label>
-      <textarea
-        id="perintah-asisten"
-        value={pesan}
-        onChange={(event) => aturPesan(event.target.value)}
-        placeholder={perintahBelanja}
-        rows={2}
-        className="block min-h-20 w-full resize-y rounded-xl border border-stone-200 bg-krem px-4 py-3 text-base text-slate-950 placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-      />
+    <form
+      onSubmit={jalankan}
+      className="kartu space-y-3 p-3.5 shadow-[0_12px_36px_-16px_rgb(0_0_0/0.8)] sm:p-4"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={sibuk} onClick={() => kirim(perintahStok, false)} className={`${tombol} border border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100`}>
+        <label htmlFor="perintah-asisten" className="text-xs font-bold tracking-wide text-redup uppercase">
+          Perintah untuk Asisten
+        </label>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            disabled={sibuk}
+            onClick={() => kirim(perintahStok, false)}
+            className="min-h-11 cursor-pointer rounded-xl border border-aksen/35 bg-aksen-muda px-3 text-xs font-bold text-aksen transition-colors hover:bg-aksen/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen disabled:cursor-default disabled:opacity-45"
+          >
             {perintahStok}
           </button>
           {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
             <>
-              <button type="button" onClick={() => aturPesan(perintahBelanja)} className={`${tombol} text-blue-900 underline underline-offset-4 hover:bg-blue-50`}>Contoh belanja stok</button>
-              <button type="button" onClick={() => aturPesan(perintahHarga)} className={`${tombol} text-blue-900 underline underline-offset-4 hover:bg-blue-50`}>Contoh ubah harga</button>
+              <button
+                type="button"
+                onClick={() => aturPesan(perintahBelanja)}
+                className="min-h-11 cursor-pointer rounded-xl border border-garis bg-halus px-3 text-xs font-semibold text-tinta transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
+              >
+                Contoh belanja stok
+              </button>
+              <button
+                type="button"
+                onClick={() => aturPesan(perintahHarga)}
+                className="min-h-11 cursor-pointer rounded-xl border border-garis bg-halus px-3 text-xs font-semibold text-tinta transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
+              >
+                Contoh ubah harga
+              </button>
             </>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+      </div>
+
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+        <textarea
+          id="perintah-asisten"
+          value={pesan}
+          onChange={(event) => aturPesan(event.target.value)}
+          placeholder={perintahBelanja}
+          rows={2}
+          className="kolom min-h-14 flex-1 resize-y py-2.5"
+        />
+        <div className="flex flex-wrap justify-end gap-2 sm:shrink-0">
           {bisaLanjut && (
-            <button type="button" onClick={() => kirim(pesan, true)} disabled={sibuk || !pesan.trim()} className={`${tombol} border border-blue-200 text-blue-900 hover:bg-blue-50`}>
+            <button
+              type="button"
+              onClick={() => kirim(pesan, true)}
+              disabled={sibuk || !pesan.trim()}
+              className="tombol-kedua"
+            >
               Lanjut bertanya
             </button>
           )}
-          <button type="submit" disabled={sibuk || !pesan.trim()} className={`${tombol} bg-blue-900 px-4 font-bold text-white hover:bg-blue-950`}>
+          <button type="submit" disabled={sibuk || !pesan.trim()} className="tombol-utama min-w-28">
             Jalankan
           </button>
         </div>

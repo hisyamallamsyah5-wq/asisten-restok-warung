@@ -1,12 +1,12 @@
 import { objek } from "@/lib/asisten";
-import type { HargaPenyalur, KatalogBarang, Penawaran, PenyalurIsi, PenyalurSaya, Sesi, Unggahan, WilayahLayanan } from "@/lib/types";
+import type { HargaPenyalur, KatalogBarang, Penawaran, PenyalurIsi, PenyalurSaya, Sesi, WilayahLayanan } from "@/lib/types";
 import akunAgen from "./akun-agen.json";
 import produkAwal from "./produk.json";
 import wilayah from "./wilayah.json";
-import { pratinjau, templateHarga, terapkanUnggahan } from "./unggahan";
+import { pratinjau, templateHarga, terapkanUnggahan, petakan, type UnggahanMock } from "./unggahan";
 
 export type DataPenyalur = {
-  unggahan?: Unggahan[];
+  unggahan?: UnggahanMock[];
   profil: PenyalurSaya;
   akun?: { email: string; sidikPassword: string };
   wilayah: WilayahLayanan[];
@@ -194,8 +194,15 @@ export function responsPenyalurMock(
     if (metode === "POST" && path === "/api/penyalur/saya/unggahan") {
       return pratinjau(data instanceof FormData ? data.get("berkas") : null, aktif).then((hasil) => {
         if (hasil instanceof Response) return hasil;
-        return simpan({ ...agen, unggahan: [...(agen.unggahan ?? []), hasil] }, hasil, 201);
+        const publik = { id: hasil.id, nama_berkas: hasil.nama_berkas, status: hasil.status, contoh: hasil.contoh, pemetaan: hasil.pemetaan, baris: hasil.baris };
+        return simpan({ ...agen, unggahan: [...(agen.unggahan ?? []), hasil] }, publik, 201);
       });
+    }
+    if (metode === "PUT" && sub === "unggahan" && bagian.length === 7 && bagian[6] === "kolom") {
+      const unggahan = agen.unggahan?.find((item) => item.id === bagian[5]);
+      if (!unggahan) return tidakAda();
+      const hasil = petakan(unggahan, isi, aktif);
+      return hasil instanceof Response ? hasil : simpan(agen, { id: hasil.id, nama_berkas: hasil.nama_berkas, status: hasil.status, contoh: hasil.contoh, pemetaan: hasil.pemetaan, baris: hasil.baris });
     }
     if (metode === "POST" && sub === "unggahan" && bagian.length === 7 && bagian[6] === "simpan") {
       const hasil = terapkanUnggahan(agen, bagian[5], isi?.baris, aktif);

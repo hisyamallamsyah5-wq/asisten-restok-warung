@@ -14,21 +14,34 @@ function ringkasan(nilai: unknown): string {
 export default function RiwayatLangkah({ langkah }: { langkah: LangkahAgen[] }) {
   const riwayat = langkah.filter((item) => item.jenis === "tool" || item.jenis === "persetujuan");
   return (
-    <section aria-labelledby="judul-riwayat-asisten" className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-      <h2 id="judul-riwayat-asisten" className="font-judul text-xl font-bold text-blue-950">Riwayat langkah</h2>
-      {riwayat.length === 0 ? <p className="mt-2 text-sm text-slate-700">Belum ada langkah yang dijalankan.</p> : (
-        <ol className="mt-3 space-y-2">
+    <section aria-labelledby="judul-riwayat-asisten" className="min-w-0">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="judul-riwayat-asisten" className="text-xs font-bold tracking-wide text-redup uppercase">
+          Riwayat langkah
+        </h2>
+        {riwayat.length > 0 && (
+          <span className="rounded-full bg-halus px-2 py-0.5 text-xs font-semibold text-redup tabular-nums">
+            {riwayat.length} langkah
+          </span>
+        )}
+      </div>
+      {riwayat.length === 0 ? (
+        <p className="mt-2 text-xs text-redup">Belum ada langkah yang dijalankan.</p>
+      ) : (
+        <ol className="mt-2 space-y-2">
           {riwayat.map(({ urutan, tool, jenis, input, output, teks, dibuat_pada }) => (
             <li key={urutan}>
-              <details className="rounded-xl border border-blue-100 bg-blue-50/70">
-                <summary className="min-h-11 cursor-pointer rounded-xl px-3 py-2.5 text-sm text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                  <strong className="ml-1 wrap-anywhere">{tool ?? (jenis === "persetujuan" ? "Persetujuan" : "Langkah agen")}</strong>
-                  {teks && <span className="ml-2 text-slate-700 wrap-anywhere">{teks}</span>}
+              <details className="rounded-xl border border-garis bg-latar transition-colors open:bg-halus/50">
+                <summary className="min-h-11 cursor-pointer rounded-xl px-3.5 py-2.5 text-sm text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
+                  <strong className="ml-1 inline-block rounded-md bg-halus px-2 py-0.5 font-mono text-xs font-semibold text-aksen wrap-anywhere">
+                    {tool ?? (jenis === "persetujuan" ? "Persetujuan" : "Langkah agen")}
+                  </strong>
+                  {teks && <span className="ml-2 text-redup wrap-anywhere">{teks}</span>}
                 </summary>
-                <dl className="space-y-2 border-t border-blue-100 px-3 py-3 text-sm text-slate-800">
-                  <div><dt className="font-bold">Input</dt><dd className="whitespace-pre-wrap wrap-anywhere">{ringkasan(input)}</dd></div>
-                  <div><dt className="font-bold">Hasil</dt><dd className="whitespace-pre-wrap wrap-anywhere">{ringkasan(output)}</dd></div>
-                  <div><dt className="font-bold">Waktu</dt><dd><time dateTime={dibuat_pada}>{formatTanggalWIB(dibuat_pada)}</time></dd></div>
+                <dl className="space-y-2 border-t border-garis px-3.5 py-3 text-xs text-tinta">
+                  <div><dt className="font-bold text-redup">Input</dt><dd className="mt-0.5 whitespace-pre-wrap wrap-anywhere">{ringkasan(input)}</dd></div>
+                  <div><dt className="font-bold text-redup">Hasil</dt><dd className="mt-0.5 whitespace-pre-wrap wrap-anywhere">{ringkasan(output)}</dd></div>
+                  <div><dt className="font-bold text-redup">Waktu</dt><dd className="mt-0.5 tabular-nums"><time dateTime={dibuat_pada}>{formatTanggalWIB(dibuat_pada)}</time></dd></div>
                 </dl>
               </details>
             </li>

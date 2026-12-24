@@ -1,15 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import ChecklistRencana from "@/components/asisten/ChecklistRencana";
 import KartuPersetujuan from "@/components/asisten/KartuPersetujuan";
 import KotakPerintah from "@/components/asisten/KotakPerintah";
-import PanggungAdmin from "@/components/admin/PanggungAdmin";
 import RiwayatLangkah from "@/components/asisten/RiwayatLangkah";
+import { IkonAsisten } from "@/components/tampilan/Ikon";
+import { useBisaAnimasi } from "@/hooks/useBisaAnimasi";
 import { usePollingRun } from "@/hooks/usePollingRun";
 import { api } from "@/lib/api";
-import { objek } from "@/lib/asisten";
+import { objek, perintahBelanja, perintahHarga, perintahStok } from "@/lib/asisten";
 
 type SesiRun = {
   id: string;
@@ -20,7 +21,7 @@ type SesiRun = {
 };
 
 export default function AsistenPage() {
-  const kurangiGerak = useReducedMotion();
+  const animasi = useBisaAnimasi();
   const [pesan, aturPesan] = useState("");
   const [run, aturRun] = useState<SesiRun | null>(null);
   const [errorMulai, aturErrorMulai] = useState("");
@@ -75,56 +76,178 @@ export default function AsistenPage() {
     } : null);
   }
 
+  const labelStatus = pesanGagal || error
+    ? "Terjadi kendala"
+    : sedangBekerja
+      ? "Agen sedang bekerja..."
+      : status === "menunggu_persetujuan"
+        ? "Menunggu keputusan pemilik"
+        : "Selesai";
+
   return (
-    <main className="min-w-0 space-y-4 sm:space-y-5">
-      <PanggungAdmin
-        judul="Asisten"
-        deskripsi="Cek stok warung, bandingkan harga Agen, dan tinjau draf belanja sebelum menyetujui pesanan."
-      />
-      <KotakPerintah pesan={pesan} aturPesan={aturPesan} kirim={jalankan} sibuk={sibuk} bisaLanjut={status === "selesai" && !pesanGagal} />
-
-      {run && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-white px-3 py-2.5 text-sm text-blue-950">
-          <p className="min-w-0 font-semibold wrap-anywhere">{run.pesan}</p>
+    <main className="flex min-h-[calc(100dvh-7.5rem)] min-w-0 flex-col gap-4 lg:min-h-[calc(100dvh-4.5rem)]">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-garis pb-4">
+        <div>
           <div className="flex flex-wrap items-center gap-2">
-            <p role="status" className="rounded-lg bg-blue-50 px-2.5 py-1 font-semibold">
-              {pesanGagal || error ? "Terjadi kendala" : sedangBekerja ? "Agen sedang bekerja..." : status === "menunggu_persetujuan" ? "Menunggu keputusan pemilik" : "Selesai"}
-            </p>
-            {aksiAktif && <a href="#persetujuan-asisten" className="inline-flex min-h-11 items-center rounded-lg px-2 font-bold text-blue-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Tinjau draf</a>}
+            <h1 className="font-judul text-3xl font-extrabold tracking-tight text-tinta sm:text-4xl">Asisten</h1>
+            {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
+              <span className="rounded-full bg-aksen-muda px-2.5 py-0.5 text-xs font-bold text-aksen">Mode demo</span>
+            )}
           </div>
+          <p className="mt-1 text-sm text-redup">
+            Ngobrol dengan Asisten untuk cek stok, bandingkan harga Agen, dan tinjau draf belanja.
+          </p>
         </div>
-      )}
-      {(pesanGagal || error) && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-950">
-          <p role="alert">{pesanGagal || error}</p>
-          <button type="button" onClick={() => pesanGagal && run ? jalankan(run.pesan, false) : bacaUlang(null)}
-            className="mt-1 min-h-11 cursor-pointer rounded-lg px-2 font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">
-            {pesanGagal ? "Coba lagi" : "Muat ulang status"}
-          </button>
-        </div>
-      )}
-
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(14rem,30%)_minmax(0,1fr)]">
-        <ChecklistRencana langkah={langkah} status={sedangBekerja ? "berjalan" : status} />
-        <div className="min-w-0 space-y-4">
-          <RiwayatLangkah langkah={langkah} />
-          {hasilTeks.length > 0 && (
-            <section aria-labelledby="judul-jawaban" className="min-w-0 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-950 sm:p-5">
-              <h2 id="judul-jawaban" className="font-judul text-xl font-bold">Jawaban Asisten</h2>
-              {hasilTeks.map((item) => <p key={item.urutan} className="mt-2 text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{item.teks}</p>)}
-            </section>
-          )}
-          {aksiAktif && (
-            <motion.div
-              key={aksiAktif.id}
-              initial={kurangiGerak ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
+        {run && (
+          <div className="flex flex-wrap items-center gap-2">
+            <p
+              role="status"
+              className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${pesanGagal || error ? "bg-bahaya-latar text-bahaya" : sedangBekerja ? "bg-aksen-muda text-aksen" : status === "menunggu_persetujuan" ? "bg-aksen text-di-aksen" : "bg-halus text-tinta"}`}
             >
-              <KartuPersetujuan aksi={aksiAktif} lanjutkan={() => bacaUlang(aksiAktif.id)} />
-            </motion.div>
+              {sedangBekerja && <span className="titik-ketik flex items-center gap-1"><span /><span /><span /></span>}
+              {labelStatus}
+            </p>
+            {aksiAktif && (
+              <a href="#persetujuan-asisten" className="tautan-garis text-sm text-aksen">
+                Tinjau draf
+              </a>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div className="grid flex-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18.5rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {!run ? (
+            <section className="kartu flex flex-col items-start gap-4 p-6 sm:p-8">
+              <div className="grid size-11 place-items-center rounded-xl bg-aksen-muda text-aksen">
+                <IkonAsisten className="size-6" />
+              </div>
+              <div className="max-w-lg">
+                <h2 className="font-judul text-xl font-bold text-tinta">Mau dibantu apa hari ini?</h2>
+                <p className="mt-1 text-sm leading-relaxed text-redup">
+                  Tulis perintah di bawah atau pilih topik cepat. Setiap pesanan ke Agen dan perubahan harga tetap menunggu persetujuan Anda.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={sibuk}
+                  onClick={() => jalankan(perintahStok, false)}
+                  className="tombol-kedua text-xs sm:text-sm"
+                >
+                  {perintahStok}
+                </button>
+                <button
+                  type="button"
+                  disabled={sibuk}
+                  onClick={() => aturPesan(perintahBelanja)}
+                  className="tombol-kedua text-xs sm:text-sm"
+                >
+                  Siapkan belanja stok minggu ini
+                </button>
+                {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
+                  <button
+                    type="button"
+                    disabled={sibuk}
+                    onClick={() => aturPesan(perintahHarga)}
+                    className="tombol-kedua text-xs sm:text-sm"
+                  >
+                    Tinjau harga jual
+                  </button>
+                )}
+              </div>
+            </section>
+          ) : (
+            <div className="space-y-4">
+              {/* Gelembung pesan pengguna (kanan) */}
+              <div className="flex justify-end">
+                {animasi ? (
+                  <motion.div
+                    key={`${run.id}-${run.putaran}`}
+                    initial={{ opacity: 0, x: 16, y: 6 }}
+                    animate={{ opacity: 1, x: 0, y: 0 }}
+                    transition={{ type: "spring", stiffness: 340, damping: 28 }}
+                    className="max-w-[85%] rounded-2xl rounded-br-sm bg-aksen px-4 py-3 text-sm leading-relaxed font-bold text-di-aksen sm:max-w-[75%]"
+                  >
+                    <p className="wrap-anywhere">{run.pesan}</p>
+                  </motion.div>
+                ) : (
+                  <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-aksen px-4 py-3 text-sm leading-relaxed font-bold text-di-aksen sm:max-w-[75%]">
+                    <p className="wrap-anywhere">{run.pesan}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Giliran balasan Asisten (kiri) */}
+              <div className="flex items-start gap-3">
+                <span aria-hidden="true" className="mt-1 grid size-9 shrink-0 place-items-center rounded-xl border border-garis bg-halus text-aksen">
+                  <IkonAsisten className="size-4.5" />
+                </span>
+                <div className="min-w-0 flex-1 space-y-3.5">
+                  {(pesanGagal || error) && (
+                    <div className="kartu border-rose-900/70 bg-bahaya-latar p-4 text-sm text-bahaya">
+                      <p role="alert" className="font-semibold">{pesanGagal || error}</p>
+                      <button
+                        type="button"
+                        onClick={() => pesanGagal && run ? jalankan(run.pesan, false) : bacaUlang(null)}
+                        className="tautan-garis mt-1 text-bahaya"
+                      >
+                        {pesanGagal ? "Coba lagi" : "Muat ulang status"}
+                      </button>
+                    </div>
+                  )}
+
+                  {hasilTeks.length > 0 && (
+                    <section aria-labelledby="judul-jawaban" className="kartu min-w-0 rounded-tl-sm p-4 text-tinta sm:p-5">
+                      <h2 id="judul-jawaban" className="text-xs font-bold tracking-wide text-aksen uppercase">
+                        Jawaban Asisten
+                      </h2>
+                      {hasilTeks.map((item) => (
+                        <p key={item.urutan} className="mt-2 text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere text-tinta">
+                          {item.teks}
+                        </p>
+                      ))}
+                    </section>
+                  )}
+
+                  {aksiAktif && (
+                    animasi ? (
+                      <motion.div
+                        key={aksiAktif.id}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 26 }}
+                      >
+                        <KartuPersetujuan aksi={aksiAktif} lanjutkan={() => bacaUlang(aksiAktif.id)} />
+                      </motion.div>
+                    ) : (
+                      <KartuPersetujuan key={aksiAktif.id} aksi={aksiAktif} lanjutkan={() => bacaUlang(aksiAktif.id)} />
+                    )
+                  )}
+
+                  <div className="kartu p-4">
+                    <RiwayatLangkah langkah={langkah} />
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
         </div>
+
+        <aside className="min-w-0 xl:sticky xl:top-6">
+          <ChecklistRencana langkah={langkah} status={sedangBekerja ? "berjalan" : status} />
+        </aside>
+      </div>
+
+      <div className="sticky bottom-3 z-10 mt-auto pt-2">
+        <KotakPerintah
+          pesan={pesan}
+          aturPesan={aturPesan}
+          kirim={jalankan}
+          sibuk={sibuk}
+          bisaLanjut={status === "selesai" && !pesanGagal}
+        />
       </div>
     </main>
   );

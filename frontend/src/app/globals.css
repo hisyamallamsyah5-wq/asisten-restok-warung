@@ -17,9 +17,10 @@
 }
 
 :root {
+  color-scheme: dark;
+  --background: #0b0b0c;
+  --foreground: #f4f4f5;
   --halus: cubic-bezier(0.22, 1, 0.36, 1);
-  --background: #f7f5f0;
-  --foreground: #171717;
 }
 
 @theme inline {
@@ -35,27 +36,30 @@
   --color-aksen-muda: #29230b;
   --color-bahaya: #fb7185;
   --color-bahaya-latar: #2c1219;
-  --color-krem: #f7f5f0;
   --font-warung: "Plus Jakarta Sans", Arial, sans-serif;
   --font-judul: "Bricolage Grotesque", "Plus Jakarta Sans", Arial, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-warung);
+  -webkit-font-smoothing: antialiased;
 }
+
+::selection {
+  background: #facc15;
+  color: #0b0b0c;
+}
+
+/* ---------- Komponen dasar (gelap tajam ala motion.dev, GPU composited) ---------- */
 
 @utility tombol-utama {
   display: inline-flex;
@@ -154,6 +158,28 @@ body {
   }
 }
 
+@utility tautan-garis {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 0.5rem;
+  padding-inline: 0.35rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #52525b;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+  &:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+  }
+}
+
 @utility kartu {
   border-radius: 1.15rem;
   border: 1px solid #27272e;
@@ -188,18 +214,61 @@ body {
   }
 }
 
-.emblem-warung {
-  perspective: 260px;
+/* ---------- Animasi ringan (GPU composited) ---------- */
+
+@keyframes muncul-letup {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16); }
+  100% { transform: scale(1); }
 }
+
+@keyframes ketik {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+
+@keyframes dialog-masuk {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tirai-masuk {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.letup {
+  animation: muncul-letup 260ms var(--halus);
+}
+
+.titik-ketik > span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: ketik 1.05s ease-in-out infinite;
+}
+
+.titik-ketik > span:nth-child(2) { animation-delay: 140ms; }
+.titik-ketik > span:nth-child(3) { animation-delay: 280ms; }
+
+dialog[open] {
+  animation: dialog-masuk 200ms var(--halus);
+}
+
+dialog[open]::backdrop {
+  animation: tirai-masuk 160ms ease-out;
+}
+
+/* ---------- Emblem ringan ---------- */
 
 .emblem-warung-objek {
-  transform: rotateX(var(--miring-x, 0deg)) rotateY(calc(var(--putaran, 0deg) + var(--miring-y, 0deg)));
-  transform-style: preserve-3d;
-  transition: transform 350ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: transform 260ms var(--halus);
 }
 
-.emblem-warung[data-terbalik="true"] {
-  --putaran: 180deg;
+.emblem-warung[data-terbalik="true"] .emblem-warung-objek {
+  transform: rotateY(180deg);
 }
 
 .emblem-warung-depan,
@@ -207,15 +276,23 @@ body {
   backface-visibility: hidden;
 }
 
-.emblem-warung-depan {
-  transform: translateZ(2px);
-}
-
 .emblem-warung-belakang {
-  transform: rotateY(180deg) translateZ(2px);
+  transform: rotateY(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+
   .emblem-warung-objek,
   .emblem-warung-depan,
   .emblem-warung-belakang {

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import EmblemWarung from "@/components/EmblemWarung";
+import Muncul from "@/components/tampilan/Muncul";
+import { IkonStruk } from "@/components/tampilan/Ikon";
 import { api, ErrorApi } from "@/lib/api";
 import { formatRupiah, formatTanggalWIB } from "@/lib/format";
 import { linkWhatsAppStruk } from "@/lib/keranjang";
@@ -11,13 +13,11 @@ import type { StrukLengkap } from "@/lib/types";
 
 type HasilStruk = { struk: StrukLengkap; asal: string } | { error: string; tidakDitemukan: boolean };
 
-const gayaKembali = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-bold text-blue-900 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
-
 export default function StrukPage() {
   return (
-    <main className="min-h-dvh bg-krem px-4 py-6 font-warung text-slate-950 sm:py-10">
+    <main className="min-h-dvh bg-latar px-4 py-8 font-warung text-tinta sm:py-12">
       <div className="mx-auto max-w-xl">
-        <Suspense fallback={<p role="status" className="rounded-2xl bg-white p-5">Memuat struk…</p>}>
+        <Suspense fallback={<p role="status" className="kartu p-5 text-sm font-medium text-redup">Memuat struk…</p>}>
           <StrukSesuaiNomor />
         </Suspense>
       </div>
@@ -51,20 +51,22 @@ function IsiStruk({ nomor }: { nomor: string }) {
     return () => muat.abort();
   }, [nomor, percobaan]);
 
-  if (!hasil) return <p role="status" className="rounded-2xl bg-white p-5">Memuat struk…</p>;
+  if (!hasil) return <p role="status" className="kartu p-5 text-sm font-medium text-redup">Memuat struk…</p>;
 
   if ("error" in hasil) {
     return (
-      <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-        <h1 className="font-judul text-2xl font-bold text-blue-950">Struk belanja</h1>
-        <p role={hasil.tidakDitemukan ? "status" : "alert"} className="rounded-xl bg-amber-50 p-3 text-amber-950">{hasil.error}</p>
+      <section className="kartu space-y-4 p-6">
+        <h1 className="font-judul text-2xl font-extrabold text-tinta">Struk belanja</h1>
+        <p role={hasil.tidakDitemukan ? "status" : "alert"} className="rounded-xl border border-aksen/35 bg-aksen-muda p-3.5 text-sm font-semibold text-aksen">
+          {hasil.error}
+        </p>
         <div className="flex flex-wrap gap-2">
           {!hasil.tidakDitemukan && (
-            <button type="button" className={gayaKembali} onClick={() => { aturHasil(null); aturPercobaan(percobaan + 1); }}>
+            <button type="button" className="tombol-kedua" onClick={() => { aturHasil(null); aturPercobaan(percobaan + 1); }}>
               Coba lagi
             </button>
           )}
-          <Link href="/kasir" className={gayaKembali}>Transaksi baru</Link>
+          <Link href="/kasir" className="tombol-utama">Transaksi baru</Link>
         </div>
       </section>
     );
@@ -72,67 +74,78 @@ function IsiStruk({ nomor }: { nomor: string }) {
 
   const { struk, asal } = hasil;
   return (
-    <article className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm" aria-labelledby="judul-struk">
-      <header className="bg-blue-950 px-5 py-5 text-white sm:px-7">
-        <div className="flex items-center gap-2.5">
-          <EmblemWarung />
-          <p className="min-w-0 font-semibold text-blue-100 wrap-anywhere">{struk.nama_warung}</p>
+    <Muncul as="article" gaya="skala" className="kartu overflow-hidden" aria-labelledby="judul-struk">
+      <header className="border-b border-garis bg-halus px-6 py-5 text-tinta sm:px-7">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <EmblemWarung />
+            <p className="min-w-0 font-judul text-lg font-extrabold text-tinta wrap-anywhere">{struk.nama_warung}</p>
+          </div>
+          <IkonStruk className="size-5 shrink-0 text-aksen" />
         </div>
-        <h1 id="judul-struk" className="mt-3 font-judul text-2xl font-bold">Struk belanja</h1>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-blue-100">
-          <p className="font-semibold break-all tabular-nums">{struk.nomor_struk}</p>
+        <h1 id="judul-struk" className="mt-4 font-judul text-2xl font-extrabold">Struk belanja</h1>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-medium text-redup">
+          <p className="break-all tabular-nums">{struk.nomor_struk}</p>
           <time dateTime={struk.dibuat_pada}>{formatTanggalWIB(struk.dibuat_pada)}</time>
         </div>
       </header>
 
-      <div className="space-y-5 px-5 py-5 sm:px-7">
+      <div className="space-y-5 px-6 py-6 sm:px-7">
         <section aria-labelledby="judul-rincian">
-          <h2 id="judul-rincian" className="mb-2 font-judul text-lg font-bold">Rincian belanja</h2>
-          <ul className="divide-y divide-stone-200">
+          <h2 id="judul-rincian" className="mb-2 font-judul text-lg font-extrabold text-tinta">Rincian belanja</h2>
+          <ul className="divide-y divide-dashed divide-garis">
             {struk.items.map((item, urutan) => (
               <li key={`${item.nama}-${urutan}`} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="font-semibold break-words">{item.nama}</p>
-                  <p className="mt-1 text-sm text-slate-600 tabular-nums">{item.jumlah} × {formatRupiah(item.harga_jual)}</p>
+                  <p className="font-bold break-words text-tinta">{item.nama}</p>
+                  <p className="mt-0.5 text-xs text-redup tabular-nums">{item.jumlah} × {formatRupiah(item.harga_jual)}</p>
                 </div>
-                <p className="shrink-0 font-semibold tabular-nums">{formatRupiah(item.subtotal)}</p>
+                <p className="shrink-0 font-bold text-tinta tabular-nums">{formatRupiah(item.subtotal)}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <dl className="space-y-2 rounded-xl bg-blue-50 p-4 text-sm text-blue-950 tabular-nums">
-          <div className="flex items-baseline justify-between gap-2 border-b border-blue-200 pb-2 text-base font-bold">
-            <dt>Total</dt><dd className="text-xl">{formatRupiah(struk.total)}</dd>
+        <dl className="space-y-2 rounded-xl bg-halus p-4 text-sm text-tinta tabular-nums">
+          <div className="flex items-baseline justify-between gap-2 border-b border-garis pb-2.5 text-base font-extrabold">
+            <dt>Total</dt>
+            <dd className="font-judul text-2xl text-aksen">{formatRupiah(struk.total)}</dd>
           </div>
           <div className="flex justify-between gap-2">
-            <dt>Metode pembayaran</dt><dd className="font-semibold">{struk.metode === "tunai" ? "Tunai" : "Non-tunai"}</dd>
+            <dt className="text-redup">Metode pembayaran</dt>
+            <dd className="font-bold">{struk.metode === "tunai" ? "Tunai" : "Non-tunai"}</dd>
           </div>
           {struk.metode === "tunai" && (
             <>
               <div className="flex justify-between gap-2">
-                <dt>Uang diterima</dt><dd className="font-semibold">{formatRupiah(struk.uang_diterima)}</dd>
+                <dt className="text-redup">Uang diterima</dt>
+                <dd className="font-bold">{formatRupiah(struk.uang_diterima)}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt>Kembalian</dt><dd className="font-semibold">{formatRupiah(struk.kembalian)}</dd>
+                <dt className="text-redup">Kembalian</dt>
+                <dd className="font-bold text-aksen">{formatRupiah(struk.kembalian)}</dd>
               </div>
             </>
           )}
         </dl>
 
-        {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && <p className="text-sm text-slate-600">Struk demo tersimpan di browser ini.</p>}
-        <div className="grid gap-2 sm:grid-cols-2">
+        {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
+          <p className="text-xs text-redup">Struk demo tersimpan di browser ini.</p>
+        )}
+        <div className="grid gap-2.5 sm:grid-cols-2">
           <a
             href={linkWhatsAppStruk(struk.nomor_struk, asal)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-900 px-4 py-2 text-sm font-bold text-white hover:bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="tombol-utama min-h-12"
           >
             Kirim via WhatsApp
           </a>
-          <Link href="/kasir" className={gayaKembali}>Transaksi baru</Link>
+          <Link href="/kasir" className="tombol-kedua min-h-12">
+            Transaksi baru
+          </Link>
         </div>
       </div>
-    </article>
+    </Muncul>
   );
 }

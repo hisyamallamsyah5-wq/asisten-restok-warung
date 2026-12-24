@@ -1,3 +1,4 @@
+import { IkonCentang } from "@/components/tampilan/Ikon";
 import { objek } from "@/lib/asisten";
 import type { LangkahAgen, StatusRun } from "@/lib/types";
 
@@ -19,26 +20,38 @@ export default function ChecklistRencana({ langkah, status }: { langkah: Langkah
   const berikutnya = daftar.findIndex(({ tool }) => !tool || !selesai.has(tool));
 
   return (
-    <section aria-labelledby="judul-rencana" className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-      <h2 id="judul-rencana" className="font-judul text-lg font-bold text-blue-950">Checklist rencana</h2>
+    <section aria-labelledby="judul-rencana" className="kartu min-w-0 p-4 sm:p-5">
+      <h2 id="judul-rencana" className="font-judul text-base font-bold text-tinta">Checklist rencana</h2>
       {daftar.length > 0 ? (
         <ol className="mt-3 space-y-2">
           {daftar.map(({ judul, tool }, urutan) => {
             const tuntas = tool !== null && selesai.has(tool);
             const aktif = urutan === berikutnya && (status === "berjalan" || status === "menunggu_persetujuan");
             return (
-              <li key={urutan} className={`flex items-start gap-2.5 rounded-xl p-2.5 ${aktif ? "bg-amber-50" : "bg-blue-50"}`}>
-                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-blue-900">{tuntas ? "✓" : aktif ? "✱" : urutan + 1}</span>
+              <li
+                key={urutan}
+                className={`flex items-start gap-2.5 rounded-xl border p-2.5 transition-colors ${aktif ? "border-aksen/45 bg-aksen-muda" : tuntas ? "border-garis bg-halus" : "border-garis bg-latar"}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-extrabold ${tuntas ? "bg-aksen text-di-aksen" : aktif ? "bg-tinta text-latar" : "bg-permukaan text-redup ring-1 ring-garis"}`}
+                >
+                  {tuntas ? <IkonCentang className="size-3.5" /> : aktif ? "✱" : urutan + 1}
+                </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-blue-950 wrap-anywhere">{judul}</p>
-                  <p className="mt-0.5 text-xs text-slate-700">{tuntas ? "Selesai" : aktif && status === "berjalan" ? "Berjalan" : aktif ? "Menunggu persetujuan" : "Belum dimulai"}</p>
+                  <p className="text-sm font-semibold text-tinta wrap-anywhere">{judul}</p>
+                  <p className="mt-0.5 text-xs text-redup">
+                    {tuntas ? "Selesai" : aktif && status === "berjalan" ? "Berjalan" : aktif ? "Menunggu persetujuan" : "Belum dimulai"}
+                  </p>
                 </div>
               </li>
             );
           })}
         </ol>
       ) : (
-        <p className="mt-2 text-sm text-slate-700">{rencana?.teks ?? "Checklist muncul saat Asisten menyusun rencana."}</p>
+        <p className="mt-2.5 rounded-xl border border-dashed border-garis bg-latar p-3.5 text-xs leading-relaxed text-redup">
+          {rencana?.teks ?? "Checklist muncul saat Asisten menyusun rencana."}
+        </p>
       )}
     </section>
   );

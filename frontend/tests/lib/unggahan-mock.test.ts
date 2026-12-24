@@ -10,6 +10,27 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+test("Excel sendiri mendeteksi kolom, dapat dipetakan ulang, dan harga tetap dari sel", async () => {
+  vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", "1");
+  await api("/api/auth/login", { method: "POST", body: JSON.stringify(agen) });
+  const buku = new Workbook();
+  const sheet = buku.addWorksheet("Harga");
+  sheet.addRow(["Toko Contoh"]);
+  sheet.addRow(["Harga Jual", "Nama Produk", "Harga Beli"]);
+  sheet.addRow(["Rp 28.000", "Gula Pasir", 18000]);
+  const body = new FormData();
+  body.set("berkas", new File([await buku.xlsx.writeBuffer()], "sendiri.xlsx"));
+  const url = "/api/penyalur/saya/unggahan";
+  const data = await api<Unggahan>(url, { method: "POST", body });
+  expect(data.pemetaan).toMatchObject({ baris_judul: 1, nama_barang: 1, harga: 0 });
+  expect(data.baris[0]).toMatchObject({ harga: 28000, minimal_order: 1, status: "perlu_dicek" });
+  const ulang = await api<Unggahan>(`${url}/${data.id}/kolom`, {
+    method: "PUT", body: JSON.stringify({ ...data.pemetaan, harga: 2 }),
+  });
+  expect(ulang.baris[0].harga).toBe(18000);
+  await expect(api(`${url}/${data.id}/kolom`, { method: "PUT", body: JSON.stringify({ ...data.pemetaan, harga: 1 }) })).rejects.toMatchObject({ status: 400 });
+});
+
 test("template Excel, pratinjau dan simpan memakai harga asli dan menjaga barang lain", async () => {
   vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", "1");
   await api("/api/auth/login", { method: "POST", body: JSON.stringify(agen) });

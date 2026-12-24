@@ -9,7 +9,6 @@ type Properti = { batal: () => void } & (
   | { mode: "tambah"; simpan: (isi: ProdukBaru) => Promise<void> }
   | { mode: "ubah"; produk: Produk; simpan: (isi: ProdukUbah) => Promise<void> }
 );
-const kontrol = "mt-1 block min-h-11 w-full rounded-lg border border-stone-300 px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
 
 function PilihanKatalog({ id, pilih }: { id: string; pilih: (id: string) => void }) {
   const { data, error, muatUlang } = useDataAdmin<KatalogBarang[]>("/api/katalog");
@@ -19,10 +18,10 @@ function PilihanKatalog({ id, pilih }: { id: string; pilih: (id: string) => void
     item.id === id || item.nama.toLocaleLowerCase("id-ID").includes(cari.trim().toLocaleLowerCase("id-ID"))
   ));
   return (
-    <div className="space-y-2">
-      <label className="block">Cari katalog<input type="search" value={cari} onChange={(e) => aturCari(e.target.value)} className={kontrol} /></label>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="block">Cari katalog<input type="search" value={cari} onChange={(e) => aturCari(e.target.value)} className="kolom mt-1.5" /></label>
       <label className="block">Barang katalog
-        <select value={id} onChange={(e) => pilih(e.target.value)} className={kontrol}>
+        <select value={id} onChange={(e) => pilih(e.target.value)} className="kolom mt-1.5">
           <option value="">{cocok.length ? "Pilih barang" : "Barang tidak ditemukan"}</option>
           {cocok.map((item) => <option key={item.id} value={item.id}>{item.nama} · {item.satuan}</option>)}
         </select>
@@ -74,21 +73,23 @@ export default function FormProduk(properti: Properti) {
   }
 
   return (
-    <section ref={panel} tabIndex={-1} aria-labelledby="judul-form-produk" className="rounded-2xl border border-blue-200 bg-white p-4 shadow-sm focus-visible:outline-2 focus-visible:outline-blue-700 sm:p-5">
-      <h2 id="judul-form-produk" className="mb-4 font-judul text-xl font-bold text-blue-950">{produk ? `Ubah ${produk.nama}` : "Tambah produk dari katalog"}</h2>
+    <section ref={panel} tabIndex={-1} aria-labelledby="judul-form-produk" className="kartu border-aksen/40 p-5 focus-visible:outline-2 focus-visible:outline-aksen sm:p-6">
+      <h2 id="judul-form-produk" className="mb-4 font-judul text-xl font-extrabold text-tinta">
+        {produk ? `Ubah ${produk.nama}` : "Tambah produk dari katalog"}
+      </h2>
       <form onSubmit={kirim} noValidate aria-busy={memproses}>
-        <fieldset disabled={memproses} className="space-y-3 text-sm font-semibold">
+        <fieldset disabled={memproses} className="space-y-4 text-sm font-bold text-tinta">
           {properti.mode === "tambah" && <PilihanKatalog id={katalogId} pilih={aturKatalogId} />}
           <div className="grid gap-3 sm:grid-cols-2">
-            <label>Harga jual<input name="harga_jual" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.harga_jual ?? 0} className={kontrol} /></label>
-            <label>Harga beli terakhir<input name="harga_beli_terakhir" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.harga_beli_terakhir ?? 0} className={kontrol} /></label>
-            {properti.mode === "tambah" && <label>Stok awal<input name="stok" type="number" min={0} step={1} inputMode="numeric" defaultValue={0} className={kontrol} /></label>}
-            <label>Stok minimum<input name="stok_minimum" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.stok_minimum ?? 0} className={kontrol} /></label>
+            <label>Harga jual<input name="harga_jual" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.harga_jual ?? 0} className="kolom mt-1.5 tabular-nums" /></label>
+            <label>Harga beli terakhir<input name="harga_beli_terakhir" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.harga_beli_terakhir ?? 0} className="kolom mt-1.5 tabular-nums" /></label>
+            {properti.mode === "tambah" && <label>Stok awal<input name="stok" type="number" min={0} step={1} inputMode="numeric" defaultValue={0} className="kolom mt-1.5 tabular-nums" /></label>}
+            <label>Stok minimum<input name="stok_minimum" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.stok_minimum ?? 0} className="kolom mt-1.5 tabular-nums" /></label>
           </div>
-          {pesan && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900">{pesan}</p>}
+          {pesan && <p role="alert" className="rounded-xl border border-rose-900/70 bg-bahaya-latar p-3 text-bahaya">{pesan}</p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={properti.batal} className="min-h-11 cursor-pointer rounded-lg border border-stone-300 px-4 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-blue-700">Batal</button>
-            <button type="submit" className="min-h-11 cursor-pointer rounded-lg bg-blue-900 px-4 font-bold text-white hover:bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-70">{memproses ? "Menyimpan…" : "Simpan produk"}</button>
+            <button type="button" onClick={properti.batal} className="tombol-kedua">Batal</button>
+            <button type="submit" className="tombol-utama">{memproses ? "Menyimpan…" : "Simpan produk"}</button>
           </div>
         </fieldset>
       </form>

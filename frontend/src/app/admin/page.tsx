@@ -3,6 +3,9 @@
 import Link from "next/link";
 import StatusData from "@/components/admin/StatusData";
 import LangkahAwalWarung from "@/components/admin/LangkahAwalWarung";
+import AngkaBergerak from "@/components/tampilan/AngkaBergerak";
+import Muncul from "@/components/tampilan/Muncul";
+import { IkonAsisten, IkonKasir, IkonPanahKanan, IkonProduk } from "@/components/tampilan/Ikon";
 import { useDataAdmin } from "@/hooks/useDataAdmin";
 import { formatRupiah } from "@/lib/format";
 import type { Produk } from "@/lib/types";
@@ -19,54 +22,101 @@ export default function DasborPage() {
   const { data: produk } = useDataAdmin<Produk[]>("/api/produk");
 
   return (
-    <main className="space-y-5">
-      <h1 className="font-judul text-3xl font-bold tracking-tight text-blue-950 sm:text-4xl">Dasbor</h1>
-      {produk?.length === 0 && <LangkahAwalWarung />}
-      {data === null ? <StatusData error={error} cobaLagi={muatUlang} memuat="Memuat dasbor…" /> : (
-        <>
-          <dl className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-blue-950 p-5 text-white shadow-sm sm:p-6">
-              <dt className="text-sm font-semibold text-blue-100">Omzet hari ini</dt>
-              <dd className="mt-2 font-judul text-3xl font-bold break-words tabular-nums sm:text-4xl">{formatRupiah(data.omzet_hari_ini)}</dd>
-            </div>
-            <div className="rounded-2xl border border-stone-200 bg-white p-5 text-blue-950 shadow-sm sm:p-6">
-              <dt className="text-sm font-semibold text-slate-700">Transaksi hari ini</dt>
-              <dd className="mt-2 font-judul text-3xl font-bold tabular-nums sm:text-4xl">{data.jumlah_transaksi_hari_ini}</dd>
-            </div>
-          </dl>
+    <main className="space-y-6">
+      <Muncul as="header" gaya="naik" className="flex flex-wrap items-end justify-between gap-4 border-b border-garis pb-5">
+        <div>
+          <h1 className="font-judul text-3xl font-extrabold tracking-tight text-tinta sm:text-4xl">Dasbor</h1>
+          <p className="mt-1 text-sm text-redup">
+            Pantau omzet hari ini, stok yang menipis, dan draf belanja dari Asisten.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/asisten" className="tombol-utama">
+            <IkonAsisten className="size-4" />
+            Buka Asisten
+          </Link>
+          <Link href="/kasir" className="tombol-kedua">
+            <IkonKasir className="size-4 text-aksen" />
+            Buka kasir
+          </Link>
+        </div>
+      </Muncul>
 
-          <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(16rem,34%)]">
-            <section aria-labelledby="judul-stok" className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      {produk?.length === 0 && <LangkahAwalWarung />}
+
+      {data === null ? (
+        <StatusData error={error} cobaLagi={muatUlang} memuat="Memuat dasbor…" />
+      ) : (
+        <>
+          <Muncul as="dl" daftar className="grid gap-4 sm:grid-cols-2">
+            <Muncul as="div" anak gaya="naik" className="kartu border-aksen/30 bg-aksen-muda/45 p-6">
+              <dt className="text-sm font-semibold text-redup">Omzet hari ini</dt>
+              <dd className="mt-2 font-judul text-3xl font-extrabold break-words text-aksen tabular-nums sm:text-4xl">
+                <AngkaBergerak nilai={data.omzet_hari_ini} format={formatRupiah} />
+              </dd>
+            </Muncul>
+            <Muncul as="div" anak gaya="naik" className="kartu p-6 text-tinta">
+              <dt className="text-sm font-semibold text-redup">Transaksi hari ini</dt>
+              <dd className="mt-2 font-judul text-3xl font-extrabold text-tinta tabular-nums sm:text-4xl">
+                <AngkaBergerak nilai={data.jumlah_transaksi_hari_ini} />
+              </dd>
+            </Muncul>
+          </Muncul>
+
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,34%)]">
+            <Muncul as="section" gaya="kiri" aria-labelledby="judul-stok" className="kartu p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-x-3">
-                <h2 id="judul-stok" className="font-judul text-xl font-bold text-blue-950">Stok menipis</h2>
-                <Link href="/admin/produk" className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-blue-900 underline underline-offset-4 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-halus text-aksen">
+                    <IkonProduk className="size-4.5" />
+                  </span>
+                  <h2 id="judul-stok" className="font-judul text-lg font-extrabold text-tinta sm:text-xl">Stok menipis</h2>
+                </div>
+                <Link href="/admin/produk" className="tautan-garis text-sm text-aksen">
                   Kelola produk
                 </Link>
               </div>
               {data.stok_menipis.length === 0 ? (
-                <p className="mt-3 rounded-xl bg-blue-50 p-4 text-sm text-slate-700">{produk?.length === 0 ? "Belum ada produk untuk dipantau." : "Semua stok memenuhi batas minimum."}</p>
+                <p className="mt-4 rounded-xl bg-halus p-4 text-sm text-redup">
+                  {produk?.length === 0 ? "Belum ada produk untuk dipantau." : "Semua stok memenuhi batas minimum."}
+                </p>
               ) : (
-                <ul className="mt-2 divide-y divide-stone-200">
+                <ul className="mt-3 divide-y divide-garis">
                   {data.stok_menipis.map(({ id, nama, stok, stok_minimum, satuan }) => (
-                    <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                    <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                       <div>
-                        <p className="font-semibold text-slate-950">{nama}</p>
-                        <p className="text-sm text-slate-600">Minimum {stok_minimum} {satuan}</p>
+                        <p className="font-bold text-tinta">{nama}</p>
+                        <p className="text-xs text-redup">Minimum {stok_minimum} {satuan}</p>
                       </div>
-                      <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-sm font-semibold text-amber-950 tabular-nums">
+                      <span className={`rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums ${stok === 0 ? "bg-bahaya-latar text-bahaya" : "bg-aksen-muda text-aksen"}`}>
                         {stok === 0 ? "Stok habis" : `Tersisa ${stok} ${satuan}`}
                       </span>
                     </li>
                   ))}
                 </ul>
               )}
-            </section>
+            </Muncul>
 
-            <Link href="/admin/asisten" className="block rounded-2xl border border-blue-200 bg-blue-50 p-5 text-blue-950 shadow-sm hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-              <h2 className="font-judul text-xl font-bold">Menunggu persetujuan</h2>
-              <p className="mt-2 font-judul text-3xl font-bold tabular-nums">{data.aksi_menunggu}</p>
-              <p className="mt-2 text-sm font-semibold underline underline-offset-4">Buka Asisten</p>
-            </Link>
+            <Muncul gaya="kanan" tunda={0.05}>
+              <Link
+                href="/admin/asisten"
+                className="group block rounded-2xl border border-aksen/35 bg-aksen-muda/55 p-5 text-tinta transition-transform hover:-translate-y-0.5 hover:border-aksen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen sm:p-6"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="grid size-10 place-items-center rounded-xl bg-aksen text-di-aksen">
+                    <IkonAsisten className="size-5" />
+                  </span>
+                  <IkonPanahKanan className="size-5 text-aksen transition-transform group-hover:translate-x-1" />
+                </div>
+                <h2 className="mt-4 font-judul text-lg font-extrabold text-tinta">Menunggu persetujuan</h2>
+                <p className="mt-1.5 font-judul text-4xl font-extrabold text-aksen tabular-nums">
+                  <AngkaBergerak nilai={data.aksi_menunggu} />
+                </p>
+                <p className="mt-3 text-sm font-bold text-tinta">
+                  Buka Asisten
+                </p>
+              </Link>
+            </Muncul>
           </div>
         </>
       )}
