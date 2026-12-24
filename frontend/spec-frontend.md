@@ -43,6 +43,12 @@ Pemilik: Haykal. Folder: `frontend/`. Tugas terkait: H1–H5.
 - Riwayat menampilkan hingga 50 perintah Asisten terbaru beserta waktu, status, dan keputusan terakhir. Mock menyimpan riwayat per warung. Contoh laporan tersedia untuk warung demo.
 - Verifikasi H5 mencakup 41 tes, lint, build, pergantian periode lewat keyboard, tampilan HP, dan pencatatan perintah di browser.
 
+### H6 — disetujui
+
+- Agen bisa mendaftar, mengubah profil, mengatur wilayah kirim dan ongkir, serta mengelola harga per barang. Perubahan nama usaha atau NIB memicu verifikasi ulang.
+- Pengelola bisa meninjau harga, menyetujui atau menolak Agen dengan alasan, serta mengelola katalog. Pemilik bisa membandingkan total termasuk ongkir dan minimal pesanan dari Agen yang melayani wilayah warung.
+- H6 memakai mock dan desain gelap-kuning tanpa 3D. Sebanyak 45 tes, lint, dan build lulus. Pergantian akun dan perbandingan harga diperiksa di browser.
+
 ## Stack
 
 | Bagian | Pilihan |

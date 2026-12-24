@@ -1,10 +1,12 @@
 import { objek } from "@/lib/asisten";
-import type { HargaPenyalur, KatalogBarang, Penawaran, PenyalurIsi, PenyalurSaya, Sesi, WilayahLayanan } from "@/lib/types";
+import type { HargaPenyalur, KatalogBarang, Penawaran, PenyalurIsi, PenyalurSaya, Sesi, Unggahan, WilayahLayanan } from "@/lib/types";
 import akunAgen from "./akun-agen.json";
 import produkAwal from "./produk.json";
 import wilayah from "./wilayah.json";
+import { pratinjau, templateHarga, terapkanUnggahan } from "./unggahan";
 
-type DataPenyalur = {
+export type DataPenyalur = {
+  unggahan?: Unggahan[];
   profil: PenyalurSaya;
   akun?: { email: string; sidikPassword: string };
   wilayah: WilayahLayanan[];
@@ -161,7 +163,7 @@ function pasar(path: string, metode: string, semua: DataPenyalur[], katalog: Kat
 
 export function responsPenyalurMock(
   path: string, metode: string, data: unknown, sesi: Sesi, daerah: string,
-): Response {
+): Response | Promise<Response> {
   const isi = objek(data);
   const katalog = bacaKatalog();
   if (path === "/api/katalog" || path.startsWith("/api/katalog/")) {
@@ -181,11 +183,25 @@ export function responsPenyalurMock(
   const id = rutePengelola ? bagian[4] : sesi.penyalur_id;
   const agen = semua.find(({ profil }) => profil.id === id);
   if (!agen) return tidakAda();
-  function simpan(pengganti: DataPenyalur, hasil: unknown) {
+  function simpan(pengganti: DataPenyalur, hasil: unknown, status = 200) {
     localStorage.setItem(kunci, JSON.stringify(semua.map((item) => item === agen ? pengganti : item)));
-    return Response.json(hasil);
+    return Response.json(hasil, { status });
   }
   const sub = rutePengelola ? bagian[5] : bagian[4];
+  if (!rutePengelola && path.startsWith("/api/penyalur/saya/")) {
+    const aktif = katalog.filter((item) => item.aktif);
+    if (metode === "GET" && path === "/api/penyalur/saya/template") return templateHarga(aktif);
+    if (metode === "POST" && path === "/api/penyalur/saya/unggahan") {
+      return pratinjau(data instanceof FormData ? data.get("berkas") : null, aktif).then((hasil) => {
+        if (hasil instanceof Response) return hasil;
+        return simpan({ ...agen, unggahan: [...(agen.unggahan ?? []), hasil] }, hasil, 201);
+      });
+    }
+    if (metode === "POST" && sub === "unggahan" && bagian.length === 7 && bagian[6] === "simpan") {
+      const hasil = terapkanUnggahan(agen, bagian[5], isi?.baris, aktif);
+      return hasil instanceof Response ? hasil : simpan(agen, hasil);
+    }
+  }
   if (metode === "GET" && sub === "harga" && bagian.length === (rutePengelola ? 6 : 5)) return Response.json(dataHarga(agen, katalog));
   if (rutePengelola) {
     if (metode !== "POST" || sub !== "verifikasi" || bagian.length !== 6) return tidakAda();

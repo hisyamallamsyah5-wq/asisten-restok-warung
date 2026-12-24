@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "exceljs": "^4.4.0",
     "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",

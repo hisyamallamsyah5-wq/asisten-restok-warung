@@ -8,6 +8,7 @@ import { useSimpan } from "@/hooks/useSimpan";
 import { api } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import type { HargaPenyalur, KatalogBarang } from "@/lib/types";
+import UnggahHarga from "./UnggahHarga";
 
 export default function TabelHarga() {
   const harga = useDataAdmin<HargaPenyalur[]>("/api/penyalur/saya/harga");
@@ -15,7 +16,6 @@ export default function TabelHarga() {
   const [edit, aturEdit] = useState<HargaPenyalur | "baru" | null>(null);
   const [hapus, aturHapus] = useState<HargaPenyalur | null>(null);
   const { simpan, sibuk, hasil, bersihkan } = useSimpan();
-  if (!harga.data) return <StatusData error={harga.error} cobaLagi={harga.muatUlang} memuat="Memuat harga barang…" />;
   if (!katalog.data) return <StatusData error={katalog.error} cobaLagi={katalog.muatUlang} memuat="Memuat katalog…" />;
   const aktif = new Set(katalog.data.map(({ id }) => id));
   const pilihan = katalog.data.filter(({ id }) => !harga.data?.some((item) => item.katalog_id === id));
@@ -28,6 +28,9 @@ export default function TabelHarga() {
   }
 
   return (
+    <>
+    <UnggahHarga katalog={katalog.data} setelahSimpan={harga.muatUlang} />
+    {!harga.data ? <StatusData error={harga.error} cobaLagi={harga.muatUlang} memuat="Memuat harga barang…" /> : (
     <section className={panel + " space-y-4"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={judulBagian}>Daftar harga usaha</h2>
@@ -99,5 +102,7 @@ export default function TabelHarga() {
         </tbody>
       </table>
     </section>
+    )}
+    </>
   );
 }

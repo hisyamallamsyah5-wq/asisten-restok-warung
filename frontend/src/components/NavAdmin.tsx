@@ -14,6 +14,7 @@ const menu = [
   { label: "Asisten", href: "/admin/asisten" },
   { label: "Laporan", href: "/admin/laporan" },
   { label: "Riwayat", href: "/admin/riwayat" },
+  { label: "Akun kasir", href: "/admin/pengguna" },
 ];
 
 export default function NavAdmin() {
@@ -46,7 +47,7 @@ export default function NavAdmin() {
             {sesi?.demo && <p className="mt-1 text-xs font-semibold text-blue-100">Mode demo</p>}
           </div>
         </div>
-        <ul className="grid grid-cols-3 gap-1 sm:grid-cols-6 lg:grid-cols-1 lg:gap-2">
+        <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 lg:grid-cols-1 lg:gap-2">
           {menu.map(({ label, href }) => (
             <li key={href}>
               <Link

@@ -7,7 +7,7 @@ import { responsLaporanMock } from "./laporan";
 import { bacaKatalog, bacaPenyalur, daftarPenyalur, resetPenyalurMock, responsPenyalurMock, sesiAgen } from "./penyalur";
 import produkAwal from "./produk.json";
 import wilayah from "./wilayah.json";
-import type { ItemKeranjang, Produk, ProdukUbah, Sesi, StrukLengkap } from "@/lib/types";
+import type { ItemKeranjang, Pengguna, Produk, ProdukUbah, Sesi, StrukLengkap } from "@/lib/types";
 
 type DataKasir = { produk: Produk[]; struk: StrukLengkap[]; nonaktif?: string[] };
 type PemilikBaru = {
@@ -21,8 +21,20 @@ type Pembayaran = {
 
 const kunciDemo = "restok-warung-kasir-demo";
 const kunciPendaftaran = "restok-warung-pendaftaran-mock";
+const kunciKasir = "restok-akun-kasir-mock";
 const idAgenDemo = "30000000-0000-4000-8000-000000000001";
 const cookieAgen = "sesi=restok-agen-";
+type KasirBaru = { id: string; email: string; warung_id: string; sidikPassword: string };
+
+function daftarKasir(): KasirBaru[] {
+  return JSON.parse(localStorage.getItem(kunciKasir) ?? "[]");
+}
+
+function sesiKasir(kasir: KasirBaru): Sesi | null {
+  const pemilik = daftarPemilik().find(({ id }) => id === kasir.warung_id);
+  const warung = pemilik ? sesiPendaftaran(pemilik) : kasir.warung_id === pemilikDemo.warung_id ? pemilikDemo : null;
+  return warung && { ...warung, email: kasir.email, peran: "kasir" };
+}
 const pemilikDemo = {
   email: akun.email,
   peran: "pemilik",
@@ -138,6 +150,8 @@ function bacaSesiDemo(): Sesi | null {
   if (sesiTetap) return sesiTetap;
   const agen = cookie.find((nilai) => nilai.startsWith(cookieAgen));
   if (agen) return sesiAgen(agen.slice(cookieAgen.length));
+  const kasir = daftarKasir().find(({ id }) => cookie.includes(`sesi=restok-kasir-${id}`));
+  if (kasir) return sesiKasir(kasir);
   const pemilik = daftarPemilik().find(({ id }) => cookie.includes(`sesi=restok-mock-${id}`));
   return pemilik ? sesiPendaftaran(pemilik) : null;
 }
@@ -160,8 +174,30 @@ async function sidikPassword(id: string, password: string): Promise<string> {
 
 function emailTerpakai(email: string): boolean {
   return akunAgen.email === email || akunDemo.some((data) => data.akun.email === email)
+    || daftarKasir().some((data) => data.email === email)
     || daftarPemilik().some((data) => data.email === email)
     || bacaPenyalur().some((data) => data.akun?.email === email);
+}
+
+function penggunaWarung(sesi: Sesi): Pengguna[] {
+  const pengguna: Pengguna[] = [{ id: sesi.warung_id!, email: sesi.email, peran: "pemilik" }];
+  if (sesi.demo) pengguna.push({ id: "kasir-demo", email: akunKasir.email, peran: "kasir" });
+  for (const { id, email, warung_id } of daftarKasir()) {
+    if (warung_id === sesi.warung_id) pengguna.push({ id, email, peran: "kasir" });
+  }
+  return pengguna;
+}
+
+async function buatKasir(warung_id: string, isi: Record<string, unknown>) {
+  const email = typeof isi.email === "string" ? isi.email.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+$/.test(email) || typeof isi.password !== "string" || isi.password.length < 8) {
+    return Response.json({ error: "Masukkan email yang benar dan password minimal 8 karakter" }, { status: 400 });
+  }
+  if (emailTerpakai(email)) return Response.json({ error: "Email sudah terdaftar" }, { status: 409 });
+  const id = crypto.randomUUID();
+  const sidik = await sidikPassword(id, isi.password);
+  localStorage.setItem(kunciKasir, JSON.stringify([...daftarKasir(), { id, email, warung_id, sidikPassword: sidik }]));
+  return Response.json({ id, email, peran: "kasir" }, { status: 201 });
 }
 
 async function daftarWarung(form: Record<string, unknown>): Promise<Response> {
@@ -282,6 +318,11 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
       const password = typeof data.password === "string" ? data.password : "";
       const demo = akunDemo.find((data) => data.akun.email === email && data.akun.password === password);
       if (demo) return pasangSesi(demo.cookie, demo.sesi);
+      const kasir = daftarKasir().find((item) => item.email === email);
+      if (kasir && kasir.sidikPassword === await sidikPassword(kasir.id, password)) {
+        const sesi = sesiKasir(kasir);
+        if (sesi) return pasangSesi(`sesi=restok-kasir-${kasir.id}`, sesi);
+      }
       const agen = bacaPenyalur().find((item) => item.akun?.email === email);
       const idAgen = agen?.profil.id ?? idAgenDemo;
       const sandiAgenCocok = agen?.akun
@@ -308,7 +349,7 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
     if (/^\/api\/(katalog|penyalur|pengelola)(\/|$)/.test(path)) {
       const daerah = sesi.warung_id === pemilikDemo.warung_id ? wilayah[0].id
         : daftarPemilik().find(({ id }) => id === sesi.warung_id)?.wilayah_id ?? "";
-      const isi = typeof init?.body === "string" ? JSON.parse(init.body) : null;
+      const isi = typeof init?.body === "string" ? JSON.parse(init.body) : init?.body;
       const jawab = () => responsPenyalurMock(path, metode, isi, sesi, daerah);
       return metode === "GET" ? jawab() : await ubahDataDemo(jawab);
     }
@@ -325,6 +366,13 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
       return await ubahDataDemo(() => simpanTransaksi(warungId, namaWarung, pembayaran));
     }
     if (sesi.peran !== "pemilik") return Response.json({ error: "Khusus pemilik" }, { status: 403 });
+    if (path === "/api/pengguna") {
+      if (metode === "GET") return Response.json(penggunaWarung(sesi));
+      if (metode === "POST" && typeof init?.body === "string") {
+        const isi = JSON.parse(init.body);
+        return await ubahDataDemo(() => buatKasir(warungId, isi));
+      }
+    }
     if (metode === "GET" && path === "/api/dasbor") return ringkasDasbor(warungId);
     if (metode === "GET" && (path === "/api/laporan" || path.startsWith("/api/laporan/"))) {
       return responsLaporanMock(path, sesi.demo);
