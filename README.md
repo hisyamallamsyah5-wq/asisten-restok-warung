@@ -1,6 +1,12 @@
 # Asisten Restok Warung
 
-Aplikasi kasir (POS) berbasis web untuk warung, bisa dipasang di HP sebagai PWA, dengan asisten AI untuk pemilik. Kasir mencatat penjualan dan memberi struk digital. Asisten Restok (agen AI berbasis Gemini) membaca stok dan penjualan, menyusun rencana belanja ke supplier, membuat laporan, lalu **berhenti dan minta persetujuan pemilik** sebelum ada pesanan terkirim atau harga berubah.
+Aplikasi kasir (POS) berbasis web untuk warung, bisa dipasang di HP sebagai PWA, dengan asisten AI untuk pemilik. Kasir mencatat penjualan dan memberi struk digital. Asisten Restok (agen AI berbasis Gemini) membaca stok dan penjualan, menyusun rencana belanja ke Agen, membuat laporan, lalu **berhenti dan minta persetujuan pemilik** sebelum ada pesanan terkirim atau harga berubah.
+
+Warung atau grosiran membeli stok dari **Agen** (penyalur), lalu menjualnya ke warga di daerahnya. Agen mengisi harga, minimal order, dan ongkir. Asisten membandingkan total biaya antar-Agen, bukan hanya harga per barang.
+
+Satu aplikasi dipakai banyak warung dan Agen (*multi-tenant*), dan data masing-masing terpisah.
+
+**Istilah:** di layar dan proposal, AI disebut **Asisten** dan pedagang besar disebut **Agen**. Di kode, AI memakai nama `agen` dan pedagang besar memakai nama `penyalur`. Lihat `docs/kontrak.md` bagian 0.
 
 Tech League GDGoC IPB 2026 · Kategori Software Development.
 
@@ -36,17 +42,17 @@ PRD menjelaskan **apa** yang dibuat dan kapan dianggap selesai. Spec menjelaskan
 ```
 .
 ├── frontend/              Next.js · Haykal
-│   ├── src/app/           halaman: kasir, struk, login, admin/*
-│   ├── src/components/    komponen (kasir/, asisten/)
+│   ├── src/app/           halaman: daftar, login, kasir, struk, admin/* (pemilik), agen/* (Agen), pengelola
+│   ├── src/components/    komponen (kasir/, asisten/, produk/, penyalur/, pengelola/)
 │   ├── src/hooks/         usePollingRun
 │   ├── src/lib/           types, format, api, keranjang
-│   ├── src/proxy.ts       proteksi /admin/*
+│   ├── src/proxy.ts       proteksi /admin/* dan /kasir
 │   ├── tests/             Vitest
 │   └── next.config.ts     rewrites /api/* → backend
 ├── backend/               FastAPI · Syahla, Naira, Isam
 │   ├── app/routers/       endpoint HTTP
 │   ├── app/db/            query database
-│   ├── app/agen/          putaran agen + 9 tool (Naira)
+│   ├── app/agen/          Asisten: putaran, 9 tool, pencocokan nama (Naira)
 │   ├── migrations/        skema SQL
 │   ├── scripts/           data seed, uji skenario (Isam, Naira)
 │   └── tests/             pytest
@@ -89,7 +95,7 @@ cp .env.example .env.local         # Windows: copy .env.example .env.local
 npm run dev
 ```
 
-Buka http://localhost:3000. Halaman awal langsung ke `/kasir`.
+Buka http://localhost:3000. Halaman awal ke `/kasir`, dan diarahkan ke `/login` kalau belum masuk (setelah tugas login selesai).
 
 ### 3. Tes
 
@@ -110,6 +116,17 @@ cd frontend && npm test
 - Semua data adalah data sintetis.
 
 Detailnya ada di [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Hak akses
+
+| Peran | Bisa |
+|---|---|
+| Kasir | Mencatat penjualan, memberi struk, melihat stok dan harga jual |
+| Pemilik | Semua akses kasir, ditambah harga beli, omzet, laba, kelola barang, melihat dan membandingkan Agen, akun kasir, terima barang, Asisten, laporan, dan persetujuan |
+| Agen | Mengisi profil, wilayah kirim, ongkir, dan harganya sendiri |
+| Pengelola | Memverifikasi Agen dan mengelola katalog barang. Tidak bisa melihat omzet atau transaksi warung |
+
+Semua akses hanya berlaku untuk data milik akun itu. Pembeli membuka struk tanpa login. Rinciannya di [`docs/kontrak.md`](docs/kontrak.md) bagian 8.
 
 ## Tim
 
