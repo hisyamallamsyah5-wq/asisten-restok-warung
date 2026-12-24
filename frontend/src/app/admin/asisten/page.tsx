@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import ChecklistRencana from "@/components/asisten/ChecklistRencana";
 import KartuPersetujuan from "@/components/asisten/KartuPersetujuan";
 import KotakPerintah from "@/components/asisten/KotakPerintah";
-import PanggungAsisten from "@/components/asisten/PanggungAsisten";
+import PanggungAdmin from "@/components/admin/PanggungAdmin";
 import RiwayatLangkah from "@/components/asisten/RiwayatLangkah";
 import { usePollingRun } from "@/hooks/usePollingRun";
 import { api } from "@/lib/api";
@@ -77,7 +77,10 @@ export default function AsistenPage() {
 
   return (
     <main className="min-w-0 space-y-4 sm:space-y-5">
-      <PanggungAsisten />
+      <PanggungAdmin
+        judul="Asisten"
+        deskripsi="Cek stok warung, bandingkan harga Agen, dan tinjau draf belanja sebelum menyetujui pesanan."
+      />
       <KotakPerintah pesan={pesan} aturPesan={aturPesan} kirim={jalankan} sibuk={sibuk} bisaLanjut={status === "selesai" && !pesanGagal} />
 
       {run && (

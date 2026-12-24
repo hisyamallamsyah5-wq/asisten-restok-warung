@@ -12,7 +12,7 @@ import ProdukPage from "@/app/admin/produk/page";
 import { KonteksSesi } from "@/components/PembatasPeran";
 import { proxy } from "@/proxy";
 import { api } from "@/lib/api";
-import type { KatalogBarang, Produk, Sesi, Wilayah } from "@/lib/types";
+import type { KatalogBarang, Produk, RingkasanLaporan, Sesi, Wilayah } from "@/lib/types";
 import akunDemo from "@/mock/akun.json";
 
 const { pindah } = vi.hoisted(() => ({ pindah: vi.fn() }));
@@ -209,7 +209,7 @@ test("mode mock menyatukan transaksi kasir, stok, dasbor, reset, dan sesi pemili
   await expect(api("/api/dasbor")).rejects.toMatchObject({ status: 401 });
 });
 
-test("mock mengisolasi produk antarwarung dan menyimpan struk setelah produk dihapus", async () => {
+test("mock mengisolasi produk dan laporan antarwarung serta menyimpan struk setelah produk dihapus", async () => {
   vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", "1");
   vi.stubGlobal("crypto", webcrypto);
   const json = (body: object, method = "POST") => ({
@@ -241,9 +241,14 @@ test("mock mengisolasi produk antarwarung dan menyimpan struk setelah produk dih
     nama_warung: form.nama_warung, total: 15000,
   });
   await api("/api/auth/login", json(akunDemo));
+  const [laporan] = await api<RingkasanLaporan[]>("/api/laporan");
+  expect(laporan).not.toHaveProperty("isi");
+  await expect(api(`/api/laporan/${laporan.id}`)).resolves.toMatchObject({ isi: expect.stringContaining("Ringkasan penjualan") });
   expect(await api<Produk[]>("/api/produk")).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: produk.id })]));
   await expect(api("/api/dasbor")).resolves.toMatchObject({ jumlah_transaksi_hari_ini: 0 });
   await expect(api("/api/auth/login", json(form))).resolves.toMatchObject({ warung_id: sesi.warung_id });
+  await expect(api("/api/laporan")).resolves.toEqual([]);
+  await expect(api(`/api/laporan/${laporan.id}`)).rejects.toMatchObject({ status: 404 });
   await expect(api("/api/dasbor")).resolves.toMatchObject({ jumlah_transaksi_hari_ini: 1, omzet_hari_ini: 15000 });
   await api("/api/auth/logout", { method: "POST" });
 });

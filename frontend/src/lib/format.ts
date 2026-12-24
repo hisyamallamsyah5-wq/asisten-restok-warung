@@ -1,4 +1,10 @@
 const formatAngka = new Intl.NumberFormat("id-ID");
+const formatHariWIB = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 const formatWaktuWIB = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
   day: "numeric",
@@ -11,6 +17,10 @@ const formatWaktuWIB = new Intl.DateTimeFormat("id-ID", {
 
 export function formatRupiah(jumlah: number): string {
   return `Rp${formatAngka.format(jumlah)}`;
+}
+
+export function formatHari(iso: string): string {
+  return formatHariWIB.format(new Date(iso));
 }
 
 export function formatTanggalWIB(iso: string): string {

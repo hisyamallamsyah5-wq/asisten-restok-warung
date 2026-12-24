@@ -31,6 +31,12 @@ Pemilik: Haykal. Folder: `frontend/`. Tugas terkait: H1–H5.
 - Penyesuaian H3 ke kontrak baru disetujui. Login mengarahkan empat peran ke halaman masing-masing. Pendaftaran warung memakai daftar wilayah dan membuka dasbor. Warung baru punya panduan mulai jualan, dan data mock tiap warung tersimpan terpisah.
 - Produk mendukung pencarian katalog, tambah, ubah harga dan stok minimum, barang diterima, serta hapus dengan konfirmasi. Reset hanya tampil untuk sesi demo. Verifikasi H3 mencakup 38 tes, lint, build, dan alur daftar sampai tambah produk di browser lokal.
 
+### H4 — disetujui
+
+- Halaman Asisten menampilkan checklist, riwayat langkah, jawaban, dan persetujuan tanpa memuat ulang. Mock mendukung cek stok, draf belanja, dan usulan perubahan harga jual.
+- Kartu pesanan menampilkan Agen tujuan, subtotal, ongkir, total, dan anggaran. Perubahan jumlah mengirim ID produk dan jumlah sesuai kontrak. Persetujuan mock tidak mengirim email.
+- Kotak stok CSS 3D yang mengikuti penunjuk dan bisa diputar, serta animasi Framer Motion, disetujui. Alur belanja hingga persetujuan diuji di browser lokal. Sebanyak 39 tes, lint, dan build lulus.
+
 ## Stack
 
 | Bagian | Pilihan |

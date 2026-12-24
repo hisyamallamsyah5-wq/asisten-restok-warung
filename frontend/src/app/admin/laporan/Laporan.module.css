@@ -1,0 +1,54 @@
+.isi {
+  color: #26354c;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.isi > * {
+  margin-block: 0.65rem;
+}
+
+.isi :is(h3, h4, h5, h6) {
+  margin-block-start: 1.35rem;
+  color: #172956;
+  font-family: var(--font-judul);
+  font-weight: 700;
+}
+
+.isi h3 { font-size: 1.25rem; }
+.isi h4 { font-size: 1.125rem; }
+.isi ul { list-style: disc outside; padding-inline-start: 1.4rem; }
+.isi ol { list-style: decimal outside; padding-inline-start: 1.4rem; }
+.isi a { color: #214a80; text-decoration: underline; }
+.isi blockquote { border-inline-start: 3px solid #bbd1ef; padding-inline-start: 1rem; }
+.isi pre { background: #f4f5f7; padding: 0.75rem; white-space: pre-wrap; }
+.tabel { overflow-x: auto; }
+.tabel table { width: 100%; border-collapse: collapse; }
+.tabel :is(th, td) { border-bottom: 1px solid #e0e7f0; padding: 0.65rem; text-align: start; }
+.tabel th { background: #edf3fb; color: #172956; }
+
+@media print {
+  :global(body):has(.cetak) {
+    background: white !important;
+  }
+
+  :global(body):has(.cetak) *:not(:has(.cetak), .cetak, .cetak *) {
+    display: none !important;
+  }
+
+  :global(body) *:has(.cetak),
+  .cetak {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .tabel { overflow: visible; }
+  .isi :is(h3, h4, h5, h6) { break-after: avoid; }
+  .isi tr { break-inside: avoid; }
+}

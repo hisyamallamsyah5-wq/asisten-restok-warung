@@ -37,6 +37,10 @@ test("demo menyajikan langkah bertahap dan melanjutkan run setelah keputusan", a
     .rejects.toMatchObject({ status: 400 });
 
   await api(`/api/aksi/${aksi.id}/tolak`, post({ alasan: "Kurangi jumlah" }));
+  await expect(api("/api/agen/run")).resolves.toContainEqual(expect.objectContaining({
+    id, perintah: perintahBelanja, status: "berjalan", keputusan: "ditolak",
+    dibuat_pada: awal.langkah[0].dibuat_pada,
+  }));
   expect((await api<HasilRun>(run)).status).toBe("berjalan");
   await expect(api(terimaAwal, post({}))).rejects.toMatchObject({ status: 409 });
   vi.advanceTimersByTime(3000);
@@ -55,4 +59,8 @@ test("demo menyajikan langkah bertahap dan melanjutkan run setelah keputusan", a
   const lanjutan = await api<HasilRun>(run);
   expect(lanjutan.langkah).toHaveLength(selesai.langkah.length + 2);
   expect(lanjutan.langkah.at(-1)?.teks).toContain("Stok menipis");
+  await expect(api("/api/agen/run")).resolves.toContainEqual(expect.objectContaining({
+    id, perintah: perintahBelanja, status: "selesai", keputusan: "disetujui",
+    dibuat_pada: awal.langkah[0].dibuat_pada,
+  }));
 });

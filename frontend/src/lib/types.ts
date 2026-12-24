@@ -1,5 +1,19 @@
 // Tipe bersama dari docs/kontrak.md bagian 6.
 export type StatusRun = 'berjalan' | 'menunggu_persetujuan' | 'selesai' | 'gagal';
+export type RingkasanRun = {
+  id: string;
+  perintah: string;
+  status: StatusRun;
+  dibuat_pada: string;
+  keputusan: 'disetujui' | 'ditolak' | null;
+};
+export type RingkasanLaporan = {
+  id: string;
+  periode_mulai: string;
+  periode_selesai: string;
+  dibuat_pada: string;
+};
+export type Laporan = RingkasanLaporan & { isi: string };
 export type JenisLangkah = 'rencana' | 'tool' | 'jawaban' | 'persetujuan' | 'error';
 export type NamaToolBerisiko = 'kirim_pesanan' | 'ubah_harga_jual';
 export type Peran = 'pengelola' | 'penyalur' | 'pemilik' | 'kasir';

@@ -115,3 +115,59 @@
     --setengah: 3.6rem;
   }
 }
+
+.panggung[data-varian="laporan"] .adegan,
+.panggung[data-varian="riwayat"] .adegan {
+  --setengah: 2.55rem;
+}
+
+.panggung[data-varian="laporan"] .depan {
+  background: linear-gradient(90deg, #b9ccea 0 11%, #f8f2e6 11% 100%);
+}
+
+.panggung[data-varian="laporan"] .label {
+  width: 65%;
+  bottom: 23%;
+  background: transparent;
+}
+
+.panggung[data-varian="laporan"] .label > span:last-child {
+  height: 15px;
+  background: linear-gradient(90deg, #91afd8 0 21%, transparent 21% 27%, #91afd8 27% 57%, transparent 57% 63%, #476eab 63%);
+}
+
+.panggung[data-varian="riwayat"] .depan {
+  background: linear-gradient(#739bd4 0 29%, #aac3e5 30% 32%, #365f99 33%);
+}
+
+.panggung[data-varian="riwayat"] .label {
+  right: 23%;
+  bottom: 22%;
+  height: 22px;
+}
+
+.panggung[data-varian="riwayat"] .label > span:last-child {
+  display: none;
+}
+
+.panggung[data-varian="laporan"] .kanan,
+.panggung[data-varian="riwayat"] .kanan,
+.panggung[data-varian="laporan"] .kiri,
+.panggung[data-varian="riwayat"] .kiri,
+.panggung[data-varian="laporan"] .belakang,
+.panggung[data-varian="riwayat"] .belakang {
+  background: #30527f;
+  border-color: #27456f;
+}
+
+.panggung[data-varian="laporan"] .atas,
+.panggung[data-varian="riwayat"] .atas {
+  background: #a7c1e4;
+  border-color: #5579ab;
+}
+
+.panggung[data-varian="laporan"] .bawah,
+.panggung[data-varian="riwayat"] .bawah {
+  background: #223d66;
+  border-color: #223d66;
+}

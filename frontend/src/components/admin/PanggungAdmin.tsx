@@ -1,8 +1,14 @@
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useState, type PointerEvent } from "react";
-import gaya from "./PanggungAsisten.module.css";
+import gaya from "./PanggungAdmin.module.css";
 
-export default function PanggungAsisten() {
+type Properti = {
+  judul: string;
+  deskripsi: string;
+  varian?: "asisten" | "laporan" | "riwayat";
+};
+
+export default function PanggungAdmin({ judul, deskripsi, varian = "asisten" }: Properti) {
   const kurangiGerak = useReducedMotion();
   const [sudut, aturSudut] = useState(0);
   const x = useMotionValue(0);
@@ -31,20 +37,19 @@ export default function PanggungAsisten() {
       className="grid overflow-hidden rounded-3xl border border-blue-950 bg-blue-950 text-white shadow-sm md:grid-cols-[minmax(0,1fr)_minmax(18rem,44%)]"
     >
       <div className="flex flex-col justify-center px-5 py-6 sm:px-8 sm:py-9">
-        {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
+        {varian === "asisten" && process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
           <span className="mb-3 w-fit rounded-full bg-amber-200 px-3 py-1 text-xs font-bold text-blue-950">Mode demo</span>
         )}
-        <h1 className="font-judul text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl">Asisten</h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-blue-100 sm:text-base">
-          Cek stok warung, bandingkan harga Agen, dan tinjau draf belanja sebelum menyetujui pesanan.
-        </p>
+        <h1 className="font-judul text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl">{judul}</h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-blue-100 sm:text-base">{deskripsi}</p>
       </div>
       <button
         type="button"
         onClick={putar}
         onPointerMove={ikutiPenunjuk}
         onPointerLeave={() => { x.set(0); y.set(0); }}
-        className={`${gaya.panggung} relative isolate flex min-h-55 cursor-pointer flex-col items-center justify-end px-4 pb-3 focus-visible:outline-3 focus-visible:-outline-offset-5 focus-visible:outline-amber-200 md:min-h-64`}
+        data-varian={varian}
+        className={`${gaya.panggung} relative isolate flex cursor-pointer flex-col items-center justify-end px-4 pb-3 focus-visible:outline-3 focus-visible:-outline-offset-5 focus-visible:outline-amber-200 ${varian === "asisten" ? "min-h-55 md:min-h-64" : "min-h-44 md:min-h-53"}`}
       >
         <span aria-hidden="true" className={gaya.landasan} />
         <motion.span

@@ -1,6 +1,7 @@
 import akun from "./akun.json";
 import akunKasir from "./akun-kasir.json";
 import { jumlahPersetujuanDemo, resetRunDemo, responsAsistenMock } from "./asisten";
+import { responsLaporanMock } from "./laporan";
 import produkAwal from "./produk.json";
 import wilayah from "./wilayah.json";
 import type { ItemKeranjang, KatalogBarang, Produk, ProdukUbah, Sesi, StrukLengkap } from "@/lib/types";
@@ -290,6 +291,9 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
     }
     if (sesi.peran !== "pemilik") return Response.json({ error: "Khusus pemilik" }, { status: 403 });
     if (metode === "GET" && path === "/api/dasbor") return ringkasDasbor(warungId);
+    if (metode === "GET" && (path === "/api/laporan" || path.startsWith("/api/laporan/"))) {
+      return responsLaporanMock(path, sesi.demo);
+    }
     if (metode === "GET" && path === "/api/katalog") return Response.json(katalog);
     if (metode === "POST" && path === "/api/produk" && typeof init?.body === "string") {
       const isi = JSON.parse(init.body);

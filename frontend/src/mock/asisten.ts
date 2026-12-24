@@ -1,11 +1,12 @@
 import { objek, perintahBelanja, perintahHarga, perintahStok, type HasilRun } from "@/lib/asisten";
 import { formatRupiah } from "@/lib/format";
-import type { AksiTertunda, ArgumenKirimPesanan, ArgumenUbahHarga, ItemPesanan, LangkahAgen, Produk, StatusRun } from "@/lib/types";
+import type { AksiTertunda, ArgumenKirimPesanan, ArgumenUbahHarga, ItemPesanan, LangkahAgen, Produk, RingkasanRun, StatusRun } from "@/lib/types";
 import contoh from "./asisten.json";
 
 type IsiLangkah = Pick<LangkahAgen, "jenis" | "tool" | "input" | "output" | "teks">;
 type RunDemo = {
   id: string;
+  perintah?: string;
   mulai: number;
   riwayat: LangkahAgen[];
   langkahBaru: LangkahAgen[];
@@ -36,6 +37,19 @@ function keadaan(run: RunDemo): HasilRun {
     status: tuntas ? run.akhir : "berjalan",
     langkah: [...run.riwayat, ...run.langkahBaru.slice(0, terlihat)],
     aksi: tuntas ? run.aksi : null,
+  };
+}
+
+function ringkasanRun(run: RunDemo): RingkasanRun {
+  const { status, langkah } = keadaan(run);
+  const keputusan = langkah.findLast((item) =>
+    item.jenis === "persetujuan" && typeof objek(item.output)?.disetujui === "boolean");
+  return {
+    id: run.id,
+    perintah: run.perintah ?? "Perintah lama tidak tersimpan",
+    dibuat_pada: langkah[0]?.dibuat_pada ?? new Date(run.mulai).toISOString(),
+    status,
+    keputusan: keputusan ? (objek(keputusan.output)?.disetujui ? "disetujui" : "ditolak") : null,
   };
 }
 
@@ -188,9 +202,15 @@ export function responsAsistenMock(path: string, metode: string, body: BodyInit 
     const lama = semua.find(({ id }) => id === run_id);
     if (lanjutan && !lama) return errorApi("Run tidak ditemukan", 404);
     if (lama && (!lanjutan || keadaan(lama).status !== "selesai")) return errorApi("Run sudah ada atau masih berjalan", 409);
-    const run: RunDemo = lama ?? { id: run_id, mulai: 0, riwayat: [], langkahBaru: [], akhir: "selesai", aksi: null, diputuskan: [] };
+    const run: RunDemo = lama ?? { id: run_id, perintah: pesan.trim(), mulai: 0, riwayat: [], langkahBaru: [], akhir: "selesai", aksi: null, diputuskan: [] };
     simpanRun(kunci, semua, jalankan(run, pesan, produk));
     return Response.json({ status: "berjalan" }, { status: 202 });
+  }
+  if (metode === "GET" && path === "/api/agen/run") {
+    const riwayat = semua.map(ringkasanRun)
+      .sort((a, b) => b.dibuat_pada.localeCompare(a.dibuat_pada))
+      .slice(0, 50);
+    return Response.json(riwayat);
   }
   if (metode === "GET" && path.startsWith("/api/agen/run/")) {
     const id = decodeURIComponent(path.slice("/api/agen/run/".length));

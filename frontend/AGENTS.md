@@ -171,10 +171,10 @@ Alur: buat `run_id = crypto.randomUUID()` → `POST /api/agen/run` (balas 202 la
 
 File: `src/app/admin/laporan/page.tsx`, `src/app/admin/riwayat/page.tsx`.
 
-- [ ] `/admin/laporan` (FE-70 s.d. FE-72), memakai `GET /api/laporan` dan `GET /api/laporan/{id}`: daftar laporan, isi dirender dari markdown, tombol Unduh lewat `window.print()`.
-- [ ] `/admin/riwayat` (FE-73), memakai `GET /api/agen/run`: daftar run (perintah, waktu WIB, status, keputusan setuju / tolak).
+- [x] `/admin/laporan` (FE-70 s.d. FE-72), memakai `GET /api/laporan` dan `GET /api/laporan/{id}`: daftar laporan, isi dirender dari markdown, tombol Unduh lewat `window.print()`.
+- [x] `/admin/riwayat` (FE-73), memakai `GET /api/agen/run`: daftar run (perintah, waktu WIB, status, keputusan setuju / tolak).
 - [ ] Rapikan tampilan untuk 3–6 screenshot proposal, bantu Isam mendesain poster 1080×1350.
-- [ ] Commit `feat: laporan dan riwayat`.
+- [x] Commit `feat: laporan dan riwayat`.
 
 ### H6: Halaman Agen dan pengelola (1–2 Jan, lapis 2)
 
