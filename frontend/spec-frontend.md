@@ -37,6 +37,12 @@ Pemilik: Haykal. Folder: `frontend/`. Tugas terkait: H1–H5.
 - Kartu pesanan menampilkan Agen tujuan, subtotal, ongkir, total, dan anggaran. Perubahan jumlah mengirim ID produk dan jumlah sesuai kontrak. Persetujuan mock tidak mengirim email.
 - Kotak stok CSS 3D yang mengikuti penunjuk dan bisa diputar, serta animasi Framer Motion, disetujui. Alur belanja hingga persetujuan diuji di browser lokal. Sebanyak 39 tes, lint, dan build lulus.
 
+### H5 — disetujui
+
+- Laporan menampilkan daftar periode dan waktu pembuatan dalam WIB. Isi Markdown mendukung tabel dan daftar. Tombol Unduh PDF membuka dialog cetak browser untuk laporan terpilih.
+- Riwayat menampilkan hingga 50 perintah Asisten terbaru beserta waktu, status, dan keputusan terakhir. Mock menyimpan riwayat per warung. Contoh laporan tersedia untuk warung demo.
+- Verifikasi H5 mencakup 41 tes, lint, build, pergantian periode lewat keyboard, tampilan HP, dan pencatatan perintah di browser.
+
 ## Stack
 
 | Bagian | Pilihan |

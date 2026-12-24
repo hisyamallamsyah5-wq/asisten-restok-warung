@@ -17,11 +17,24 @@
 }
 
 :root {
+  --halus: cubic-bezier(0.22, 1, 0.36, 1);
   --background: #f7f5f0;
   --foreground: #171717;
 }
 
 @theme inline {
+  --color-latar: #0b0b0c;
+  --color-permukaan: #141417;
+  --color-halus: #1e1e23;
+  --color-garis: #27272e;
+  --color-tinta: #f4f4f5;
+  --color-redup: #a1a1aa;
+  --color-aksen: #facc15;
+  --color-aksen-gelap: #eab308;
+  --color-di-aksen: #0b0b0c;
+  --color-aksen-muda: #29230b;
+  --color-bahaya: #fb7185;
+  --color-bahaya-latar: #2c1219;
   --color-krem: #f7f5f0;
   --font-warung: "Plus Jakarta Sans", Arial, sans-serif;
   --font-judul: "Bricolage Grotesque", "Plus Jakarta Sans", Arial, sans-serif;
@@ -42,6 +55,137 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+@utility tombol-utama {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: #facc15;
+  padding-inline: 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: #0b0b0c;
+  transition: transform 140ms var(--halus), background-color 140ms ease;
+  &:hover:not(:disabled) {
+    background: #fde047;
+    transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+}
+
+@utility tombol-kedua {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid #32323a;
+  background: #1a1a1f;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #f4f4f5;
+  transition: transform 140ms var(--halus), border-color 140ms ease, background-color 140ms ease;
+  &:hover:not(:disabled) {
+    border-color: #52525b;
+    background: #24242b;
+    transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+}
+
+@utility tombol-bahaya {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid #6b1d32;
+  background: #2c1219;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fda4af;
+  transition: transform 140ms var(--halus), background-color 140ms ease, border-color 140ms ease;
+  &:hover:not(:disabled) {
+    border-color: #be123c;
+    background: #3d1622;
+    transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:focus-visible {
+    outline: 2px solid #fb7185;
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+}
+
+@utility kartu {
+  border-radius: 1.15rem;
+  border: 1px solid #27272e;
+  background: #141417;
+}
+
+@utility kolom {
+  display: block;
+  min-height: 2.85rem;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #32323a;
+  background: #0b0b0c;
+  padding-inline: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #f4f4f5;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+  &::placeholder {
+    color: #71717a;
+  }
+  &:hover {
+    border-color: #52525b;
+  }
+  &:focus-visible {
+    outline: none;
+    border-color: #facc15;
+    box-shadow: 0 0 0 3px rgb(250 204 21 / 0.22);
+  }
+  &[aria-invalid="true"] {
+    border-color: #fb7185;
+  }
 }
 
 .emblem-warung {

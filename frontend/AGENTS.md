@@ -180,12 +180,12 @@ File: `src/app/admin/laporan/page.tsx`, `src/app/admin/riwayat/page.tsx`.
 
 File: `src/app/daftar/agen/page.tsx`, `src/app/agen/layout.tsx`, `src/app/agen/page.tsx`, `src/app/agen/harga/page.tsx`, `src/app/pengelola/page.tsx`, `src/app/admin/agen/page.tsx`, `src/components/penyalur/FormProfil.tsx`, `src/components/penyalur/TabelHarga.tsx`, `src/components/pengelola/TabVerifikasi.tsx`, `src/components/pengelola/TabKatalog.tsx`.
 
-- [ ] `/daftar/agen` (FE-80): nama usaha, telepon, NIB, alamat, email, password → `POST /api/auth/daftar-agen` → ke `/agen`. Peringatan data asli sama seperti `/daftar`.
-- [ ] `/agen` (FE-81): status verifikasi (Menunggu, Terverifikasi, Ditolak + alasan), profil, wilayah kirim dan ongkir. Sebelum mengubah nama atau NIB, beri tahu bahwa akun perlu diverifikasi ulang.
-- [ ] `/agen/harga` (FE-82): tabel harga, tambah dan ubah satu barang, hapus.
-- [ ] `/pengelola` (FE-83, FE-84): satu halaman dua tab. **Verifikasi Agen**: daftar yang menunggu, lihat harga, Setujui atau Tolak dengan alasan. **Katalog**: tambah dan ubah barang.
-- [ ] `/admin/agen` (FE-85): daftar Agen yang melayani wilayah warung dan perbandingan total untuk satu barang.
-- [ ] Commit `feat: halaman agen dan pengelola`.
+- [x] `/daftar/agen` (FE-80): nama usaha, telepon, NIB, alamat, email, password → `POST /api/auth/daftar-agen` → ke `/agen`. Peringatan data asli sama seperti `/daftar`.
+- [x] `/agen` (FE-81): status verifikasi (Menunggu, Terverifikasi, Ditolak + alasan), profil, wilayah kirim dan ongkir. Sebelum mengubah nama atau NIB, beri tahu bahwa akun perlu diverifikasi ulang.
+- [x] `/agen/harga` (FE-82): tabel harga, tambah dan ubah satu barang, hapus.
+- [x] `/pengelola` (FE-83, FE-84): satu halaman dua tab. **Verifikasi Agen**: daftar yang menunggu, lihat harga, Setujui atau Tolak dengan alasan. **Katalog**: tambah dan ubah barang.
+- [x] `/admin/agen` (FE-85): daftar Agen yang melayani wilayah warung dan perbandingan total untuk satu barang.
+- [x] Commit `feat: halaman agen dan pengelola`.
 
 ### H7: Unggah Excel dan akun kasir (2–3 Jan, lapis 3)
 

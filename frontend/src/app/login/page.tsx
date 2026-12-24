@@ -8,6 +8,8 @@ import { tujuanPeran } from "@/lib/sesi";
 import EmblemWarung from "@/components/EmblemWarung";
 import akunDemo from "@/mock/akun.json";
 import akunKasir from "@/mock/akun-kasir.json";
+import akunAgen from "@/mock/akun-agen.json";
+import akunPengelola from "@/mock/akun-pengelola.json";
 import type { Sesi } from "@/lib/types";
 
 const gayaInput = "mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-base text-slate-950 aria-invalid:border-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
@@ -70,9 +72,12 @@ export default function LoginPage() {
           <Link href="/daftar" className="inline-flex min-h-11 w-fit items-center rounded-lg px-2 text-sm font-semibold text-blue-100 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             Daftar warung
           </Link>
+          <Link href="/daftar/agen" className="inline-flex min-h-11 w-fit items-center rounded-lg px-2 text-sm font-semibold text-blue-100 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            Daftar sebagai Agen
+          </Link>
         </div>
         <section aria-labelledby="judul-login" className="p-5 sm:p-8">
-          <h1 id="judul-login" className="font-judul text-3xl font-bold text-blue-950">Masuk ke warung</h1>
+          <h1 id="judul-login" className="font-judul text-3xl font-bold text-blue-950">Masuk ke akun</h1>
           <form onSubmit={masuk} noValidate className="mt-5 space-y-4" aria-busy={memproses}>
             <div>
               <label htmlFor="email" className="text-sm font-semibold">Email</label>
@@ -114,7 +119,12 @@ export default function LoginPage() {
             </button>
             {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
               <div className="grid gap-2 sm:grid-cols-2">
-                {[{ akun: akunDemo, label: "Isi akun pemilik demo" }, { akun: akunKasir, label: "Isi akun kasir demo" }].map(({ akun, label }) => (
+                {[
+                  { akun: akunDemo, label: "Isi akun pemilik demo" },
+                  { akun: akunKasir, label: "Isi akun kasir demo" },
+                  { akun: akunAgen, label: "Isi akun Agen demo" },
+                  { akun: akunPengelola, label: "Isi akun pengelola demo" },
+                ].map(({ akun, label }) => (
                   <button key={akun.email}
                     type="button"
                     disabled={memproses}
