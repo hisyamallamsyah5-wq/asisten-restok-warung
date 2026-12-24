@@ -1,0 +1,117 @@
+.panggung {
+  background:
+    radial-gradient(circle at center, #3d68a7 0%, transparent 68%),
+    linear-gradient(155deg, #1d4179, #122552);
+  perspective: 660px;
+}
+
+.panggung::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(#b5cdf9 1px, transparent 1px);
+  background-size: 15px 15px;
+  opacity: 0.25;
+  content: "";
+}
+
+.landasan {
+  position: absolute;
+  inset: auto 0 17%;
+  margin-inline: auto;
+  width: 70%;
+  max-width: 17rem;
+  height: 4.5rem;
+  border: 1px solid #94bcfa70;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #071635 0%, #6093df54 47%, transparent 70%);
+  box-shadow: inset 0 0 0 9px #72a5ed21;
+}
+
+.adegan {
+  --setengah: 3.1rem;
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.penunjuk,
+.kotak {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.sisi {
+  position: absolute;
+  inset: calc(-1 * var(--setengah)) auto auto calc(-1 * var(--setengah));
+  width: calc(2 * var(--setengah));
+  height: calc(2 * var(--setengah));
+  border: 1px solid #a67e4e;
+  backface-visibility: hidden;
+}
+
+.depan {
+  transform: translateZ(var(--setengah));
+  background: linear-gradient(90deg, transparent 38%, #bb884978 38% 62%, transparent 62%), #f2ca93;
+}
+
+.belakang {
+  transform: rotateY(180deg) translateZ(var(--setengah));
+  background: repeating-linear-gradient(0deg, #dab17d 0 22px, #c39863 23px 24px);
+}
+
+.kanan {
+  transform: rotateY(90deg) translateZ(var(--setengah));
+  background: linear-gradient(0deg, #ba884f, #d2a363);
+}
+
+.kiri {
+  transform: rotateY(-90deg) translateZ(var(--setengah));
+  background: linear-gradient(0deg, #aa7741, #deb076);
+}
+
+.atas {
+  transform: rotateX(90deg) translateZ(var(--setengah));
+  background: linear-gradient(90deg, transparent 38%, #c9904a75 38% 62%, transparent 62%), #ffe2aa;
+}
+
+.bawah {
+  transform: rotateX(-90deg) translateZ(var(--setengah));
+  background: #8d5b36;
+}
+
+.label {
+  position: absolute;
+  right: 12%;
+  bottom: 14%;
+  display: grid;
+  gap: 4px;
+  width: 54%;
+  padding: 7px 6px;
+  border-radius: 3px;
+  background: #fff8ea;
+}
+
+.label > span {
+  height: 3px;
+  background: #26416b;
+}
+
+.label > span:nth-child(2) {
+  width: 66%;
+  opacity: 0.65;
+}
+
+.label > span:last-child {
+  height: 9px;
+  background: repeating-linear-gradient(90deg, #26416b 0 2px, transparent 2px 4px, #26416b 4px 5px, transparent 5px 8px);
+}
+
+@media (width >= 48rem) {
+  .adegan {
+    --setengah: 3.6rem;
+  }
+}

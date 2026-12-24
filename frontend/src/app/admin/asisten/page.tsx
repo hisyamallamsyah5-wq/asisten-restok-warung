@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import ChecklistRencana from "@/components/asisten/ChecklistRencana";
 import KartuPersetujuan from "@/components/asisten/KartuPersetujuan";
 import KotakPerintah from "@/components/asisten/KotakPerintah";
+import PanggungAsisten from "@/components/asisten/PanggungAsisten";
 import RiwayatLangkah from "@/components/asisten/RiwayatLangkah";
 import { usePollingRun } from "@/hooks/usePollingRun";
 import { api } from "@/lib/api";
@@ -18,6 +20,7 @@ type SesiRun = {
 };
 
 export default function AsistenPage() {
+  const kurangiGerak = useReducedMotion();
   const [pesan, aturPesan] = useState("");
   const [run, aturRun] = useState<SesiRun | null>(null);
   const [errorMulai, aturErrorMulai] = useState("");
@@ -74,12 +77,7 @@ export default function AsistenPage() {
 
   return (
     <main className="min-w-0 space-y-4 sm:space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-judul text-3xl font-bold tracking-tight text-blue-950 sm:text-4xl">Asisten</h1>
-        {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
-          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-950">Mode demo</span>
-        )}
-      </header>
+      <PanggungAsisten />
       <KotakPerintah pesan={pesan} aturPesan={aturPesan} kirim={jalankan} sibuk={sibuk} bisaLanjut={status === "selesai" && !pesanGagal} />
 
       {run && (
@@ -113,7 +111,16 @@ export default function AsistenPage() {
               {hasilTeks.map((item) => <p key={item.urutan} className="mt-2 text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{item.teks}</p>)}
             </section>
           )}
-          {aksiAktif && <KartuPersetujuan key={aksiAktif.id} aksi={aksiAktif} lanjutkan={() => bacaUlang(aksiAktif.id)} />}
+          {aksiAktif && (
+            <motion.div
+              key={aksiAktif.id}
+              initial={kurangiGerak ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+            >
+              <KartuPersetujuan aksi={aksiAktif} lanjutkan={() => bacaUlang(aksiAktif.id)} />
+            </motion.div>
+          )}
         </div>
       </div>
     </main>

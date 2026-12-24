@@ -18,12 +18,13 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
   const items = Array.isArray(argumen.items) ? argumen.items.filter(barangPesanan) : [];
   const namaPenyalur = typeof argumen.nama_penyalur === "string" ? argumen.nama_penyalur : null;
   const budget = typeof argumen.budget === "number" ? argumen.budget : null;
+  const ongkir = typeof argumen.ongkir === "number" ? argumen.ongkir : null;
   const hargaLama = typeof argumen.harga_lama === "number" ? argumen.harga_lama : null;
   const hargaBaru = typeof argumen.harga_baru === "number" ? argumen.harga_baru : null;
   const nama = typeof argumen.nama === "string" ? argumen.nama : null;
   const alasanHarga = typeof argumen.alasan === "string" ? argumen.alasan : null;
   const lengkap = pesanan
-    ? namaPenyalur !== null && budget !== null && items.length > 0 && items.length === (argumen.items as unknown[]).length
+    ? namaPenyalur !== null && ongkir !== null && items.length > 0 && items.length === (argumen.items as unknown[]).length
     : nama !== null && hargaLama !== null && hargaBaru !== null && alasanHarga !== null;
   const [mode, aturMode] = useState<"ubah" | "tolak" | null>(null);
   const [jumlah, aturJumlah] = useState<Record<string, string>>({});
@@ -33,10 +34,9 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
   const [pesan, aturPesan] = useState("");
   const terkunci = useRef(false);
   const inputAlasan = useRef<HTMLTextAreaElement>(null);
-  const barangFinal = items.map((item) => ({
-    ...item, jumlah: mode === "ubah" && jumlah[item.produk_id] !== undefined ? Number(jumlah[item.produk_id]) : item.jumlah,
-  }));
-  const total = barangFinal.reduce((nilai, item) => nilai + item.jumlah * item.harga_beli, 0);
+  const subtotal = items.reduce((nilai, item) =>
+    nilai + (mode === "ubah" ? Number(jumlah[item.produk_id] ?? item.jumlah) : item.jumlah) * item.harga_beli, 0);
+  const total = ongkir === null ? null : subtotal + ongkir;
   const nonaktif = memproses || diputuskan || aksi.status !== "menunggu";
 
   function ubahMode(berikutnya: typeof mode) {
@@ -61,7 +61,9 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
     aturPesan("");
     try {
       const isi = tolak ? { alasan: alasan.trim() } : mode === "ubah"
-        ? { argumen: { ...argumen, items: barangFinal } }
+        ? { jumlah: items.map((item) => ({
+          produk_id: item.produk_id, jumlah: Number(jumlah[item.produk_id] ?? item.jumlah),
+        })) }
         : {};
       await api(`/api/aksi/${encodeURIComponent(aksi.id)}/${tolak ? "tolak" : "setujui"}`, {
         method: "POST",
@@ -97,7 +99,7 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
                   <div className="min-w-0">
                     <p className="font-bold text-blue-950 wrap-anywhere">{item.nama}</p>
                     <p className="mt-0.5 text-slate-700 wrap-anywhere">{item.alasan}</p>
-                    <p className="mt-1 text-slate-800 tabular-nums">{mode === "ubah" ? `${formatRupiah(item.harga_beli)} per unit` : `${item.jumlah} × ${formatRupiah(item.harga_beli)}`}</p>
+                    <p className="mt-1 text-slate-800 tabular-nums">{mode === "ubah" ? `${formatRupiah(item.harga_beli)} per ${item.satuan}` : `${item.jumlah} ${item.satuan} × ${formatRupiah(item.harga_beli)}`}</p>
                   </div>
                   {mode === "ubah" && (
                     <label className="text-xs font-semibold text-blue-950">
@@ -111,8 +113,10 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
               ))}
             </ul>
             <dl className="grid grid-cols-2 gap-2 rounded-xl bg-blue-50 p-3 text-blue-950 tabular-nums">
-              <div><dt className="text-xs font-semibold">Total pesanan</dt><dd className="font-bold wrap-anywhere">{formatRupiah(total)}</dd></div>
-              <div><dt className="text-xs font-semibold">Anggaran</dt><dd className="font-bold wrap-anywhere">{budget === null ? "—" : formatRupiah(budget)}</dd></div>
+              <div><dt className="text-xs font-semibold">Subtotal</dt><dd className="font-bold wrap-anywhere">{formatRupiah(subtotal)}</dd></div>
+              <div><dt className="text-xs font-semibold">Ongkir</dt><dd className="font-bold wrap-anywhere">{ongkir === null ? "—" : formatRupiah(ongkir)}</dd></div>
+              <div><dt className="text-xs font-semibold">Total pesanan</dt><dd className="text-lg font-bold wrap-anywhere">{total === null ? "—" : formatRupiah(total)}</dd></div>
+              <div><dt className="text-xs font-semibold">Anggaran</dt><dd className="font-bold wrap-anywhere">{budget === null ? "Tanpa batas anggaran" : formatRupiah(budget)}</dd></div>
             </dl>
           </>
         ) : (

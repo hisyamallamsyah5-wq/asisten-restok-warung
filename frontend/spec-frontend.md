@@ -28,6 +28,8 @@ Pemilik: Haykal. Folder: `frontend/`. Tugas terkait: H1–H5.
 - Dasbor menampilkan omzet dan transaksi hari ini, stok menipis, serta tautan ke persetujuan. Produk menampilkan harga, stok, dan batas minimum. Penerimaan barang memvalidasi jumlah, dan reset demo meminta konfirmasi.
 - Tampilan admin memakai panel navigasi biru tua, kartu terang, dan latar krem. Daftar produk menyesuaikan susunan pada HP.
 - Login, dasbor, dan logout diperiksa pada browser lokal. 18 tes, lint, dan build produksi lulus. Alur demo memakai data sintetis dalam browser. Integrasi backend asli menunggu endpoint tim.
+- Penyesuaian H3 ke kontrak baru disetujui. Login mengarahkan empat peran ke halaman masing-masing. Pendaftaran warung memakai daftar wilayah dan membuka dasbor. Warung baru punya panduan mulai jualan, dan data mock tiap warung tersimpan terpisah.
+- Produk mendukung pencarian katalog, tambah, ubah harga dan stok minimum, barang diterima, serta hapus dengan konfirmasi. Reset hanya tampil untuk sesi demo. Verifikasi H3 mencakup 38 tes, lint, build, dan alur daftar sampai tambah produk di browser lokal.
 
 ## Stack
 
@@ -108,16 +110,18 @@ Layar kasir dirancang untuk HP tegak dulu, lalu tablet (keranjang di samping).
 
 ### Halaman Asisten
 
-- Browser membuat `run_id` dengan `crypto.randomUUID()`, kirim `POST /api/agen/run`, lalu **langsung** mulai polling. Jangan menunggu respons POST.
+- Browser membuat `run_id` dengan `crypto.randomUUID()`, mengirim `POST /api/agen/run`, dan mulai membaca status. `lanjutan: true` memakai ID run yang sama.
 - `usePollingRun(runId)` memanggil `GET /api/agen/run/{id}` setiap 1000 ms dan berhenti saat status bukan `berjalan`.
 - Checklist rencana diambil dari langkah berjenis `rencana`.
 - Riwayat langkah: nama tool, ringkasan input dan output, bisa dibuka untuk detail.
 - Kartu persetujuan:
-  - Isi: aksi, supplier tujuan, daftar barang (jumlah, harga, alasan), total, dan budget.
+  - Isi pesanan mencakup Agen tujuan, barang (jumlah, satuan, harga, alasan), subtotal, ongkir, total, dan anggaran. Usulan harga menampilkan harga lama, harga baru, dan alasan.
   - Tombol: Tolak (wajib isi alasan), Ubah jumlah (input per barang), Setujui.
+  - Perubahan jumlah mengirim `{ jumlah: [{ produk_id, jumlah }] }`. Subtotal dan total final dihitung ulang oleh API dengan harga dan ongkir dari draf.
   - Setelah Setujui ditekan, tombol berubah jadi "Memproses..." dan disabled.
   - Error 400 (validasi) dan 409 (sudah diputuskan) ditampilkan di kartu.
 - Status `gagal`: tampilkan pesan error dari langkah terakhir dan tombol "Coba lagi".
+- Halaman memakai kotak stok 3D yang mengikuti penunjuk dan bisa diputar lewat klik, sentuh, atau keyboard. Motion menganimasikan pembuka halaman dan kemunculan kartu persetujuan.
 
 ### Login
 

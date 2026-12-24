@@ -20,16 +20,18 @@ afterAll(() => server.close());
 const aksi: AksiTertunda = {
   id: "aksi-uji", run_id: "run-uji", tool: "kirim_pesanan", status: "menunggu", alasan_tolak: null,
   argumen: {
-    pesanan_id: "pesanan-uji", penyalur_id: "penyalur-uji", nama_penyalur: "Toko Grosir Maju",
-    budget: 2000000, subtotal: 1010000, ongkir: 0, total: 1010000,
-    items: [{ produk_id: "beras", nama: "Beras Medium", satuan: "kg", jumlah: 101, harga_beli: 10000, alasan: "Stok menipis" }],
+    pesanan_id: "pesanan-uji", penyalur_id: "penyalur-uji", nama_penyalur: "Agen Maju",
+    budget: 2000000, subtotal: 840000, ongkir: 20000, total: 860000,
+    items: [{ produk_id: "beras", nama: "Beras Medium", satuan: "kg", jumlah: 84, harga_beli: 10000, alasan: "Stok menipis" }],
   },
 };
 
-test("menampilkan supplier, total, dan anggaran", () => {
+test("menampilkan Agen, subtotal, ongkir, total, dan anggaran", () => {
   render(<KartuPersetujuan aksi={aksi} lanjutkan={vi.fn()} />);
-  expect(screen.getByText("Toko Grosir Maju")).toBeVisible();
-  expect(screen.getByText("Rp1.010.000")).toBeVisible();
+  expect(screen.getByText("Agen Maju")).toBeVisible();
+  expect(screen.getByText("Rp840.000")).toBeVisible();
+  expect(screen.getByText("Rp20.000")).toBeVisible();
+  expect(screen.getByText("Rp860.000")).toBeVisible();
   expect(screen.getByText("Rp2.000.000")).toBeVisible();
 });
 
@@ -65,7 +67,14 @@ test("menampilkan pesan 400 dari server setelah jumlah diubah", async () => {
   await pengguna.type(input, "0");
   await pengguna.click(screen.getByRole("button", { name: "Setujui" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Validasi: jumlah harus lebih dari 0");
-  expect(kirim).toHaveBeenCalledWith({ argumen: { ...aksi.argumen, items: [{ ...((aksi.argumen.items as object[])[0]), jumlah: 0 }] } });
+  expect(kirim).toHaveBeenCalledWith({ jumlah: [{ produk_id: "beras", jumlah: 0 }] });
+});
+
+test("pesanan tanpa anggaran tetap bisa disetujui", () => {
+  if (aksi.tool !== "kirim_pesanan") throw new Error("Contoh harus berupa pesanan");
+  render(<KartuPersetujuan aksi={{ ...aksi, argumen: { ...aksi.argumen, budget: null } }} lanjutkan={vi.fn()} />);
+  expect(screen.getByText("Tanpa batas anggaran")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Setujui" })).toBeEnabled();
 });
 
 test("meminta alasan penolakan dan menampilkan 409 dari server", async () => {

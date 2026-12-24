@@ -153,19 +153,19 @@ usePollingRun(runId: string | null): { status: StatusRun | null; langkah: Langka
 
 Alur: buat `run_id = crypto.randomUUID()` → `POST /api/agen/run` (balas 202 langsung) → mulai polling. Lanjut di run lama: `lanjutan: true`. Setelah Setujui atau Tolak, mulai polling lagi, karena agen melanjutkan run di background.
 
-- [ ] Tes wajib `KartuPersetujuan`:
+- [x] Tes wajib `KartuPersetujuan`:
   - Menampilkan nama Agen (`Agen Maju`), ongkir `Rp20.000`, dan total `Rp860.000`.
   - Setujui hanya bisa ditekan sekali: tombol jadi "Memproses..." dan disabled.
   - Error 400 `Validasi: jumlah harus lebih dari 0` dari server ditampilkan.
-- [ ] Susunan halaman (sesuai sketsa di desain):
+- [x] Susunan halaman (sesuai sketsa di desain):
   1. Kotak perintah + Jalankan + tombol cepat "Cek stok sekarang" (FE-50).
   2. Checklist rencana dari langkah `jenis === 'rencana'`: ✓ selesai, ✱ berjalan (FE-51).
   3. Riwayat langkah: nama tool, ringkasan input/output, bisa dibuka-tutup (FE-52).
   4. Jawaban teks agen (FE-53).
   5. Kartu persetujuan: apa, ke siapa, barang (jumlah, harga, alasan), subtotal, ongkir, total, budget. Tombol **Tolak** (wajib alasan), **Ubah jumlah** (input per barang), **Setujui** (FE-54 s.d. FE-57). Untuk `ubah_harga_jual`: harga lama, harga baru, alasan (FE-59).
   6. Status `gagal`: pesan error dari langkah terakhir + "Coba lagi" (FE-58).
-- [ ] Selesai kalau: perintah "Siapkan belanja stok minggu ini, budget 2 juta" menampilkan checklist → langkah demi langkah → kartu persetujuan, tanpa refresh halaman.
-- [ ] Commit `feat: halaman asisten`.
+- [x] Selesai kalau: perintah "Siapkan belanja stok minggu ini, budget 2 juta" menampilkan checklist → langkah demi langkah → kartu persetujuan, tanpa refresh halaman.
+- [x] Commit `feat: halaman asisten`.
 
 ### H5: Laporan, riwayat, poster (1 Jan, poster s.d. 5 Jan, lapis 1)
 

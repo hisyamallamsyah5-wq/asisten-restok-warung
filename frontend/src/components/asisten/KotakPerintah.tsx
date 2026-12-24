@@ -9,6 +9,8 @@ type Properti = {
   bisaLanjut: boolean;
 };
 
+const tombol = "min-h-11 cursor-pointer rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-60";
+
 export default function KotakPerintah({ pesan, aturPesan, kirim, sibuk, bisaLanjut }: Properti) {
   function jalankan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -16,7 +18,7 @@ export default function KotakPerintah({ pesan, aturPesan, kirim, sibuk, bisaLanj
   }
 
   return (
-    <form onSubmit={jalankan} className="space-y-3 rounded-2xl bg-blue-950 p-4 text-white shadow-sm sm:p-6">
+    <form onSubmit={jalankan} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 text-blue-950 shadow-sm sm:p-5">
       <label htmlFor="perintah-asisten" className="block font-judul text-lg font-bold">Perintah untuk Asisten</label>
       <textarea
         id="perintah-asisten"
@@ -24,27 +26,27 @@ export default function KotakPerintah({ pesan, aturPesan, kirim, sibuk, bisaLanj
         onChange={(event) => aturPesan(event.target.value)}
         placeholder={perintahBelanja}
         rows={2}
-        className="block min-h-20 w-full resize-y rounded-xl bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="block min-h-20 w-full resize-y rounded-xl border border-stone-200 bg-krem px-4 py-3 text-base text-slate-950 placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={sibuk} onClick={() => kirim(perintahStok, false)} className="min-h-11 cursor-pointer rounded-lg border border-blue-300/70 px-3 text-sm font-semibold text-blue-100 hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-75">
+          <button type="button" disabled={sibuk} onClick={() => kirim(perintahStok, false)} className={`${tombol} border border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100`}>
             {perintahStok}
           </button>
           {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
             <>
-              <button type="button" onClick={() => aturPesan(perintahBelanja)} className="min-h-11 cursor-pointer rounded-lg px-2 text-sm font-semibold text-blue-100 underline underline-offset-4 hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Contoh belanja stok</button>
-              <button type="button" onClick={() => aturPesan(perintahHarga)} className="min-h-11 cursor-pointer rounded-lg px-2 text-sm font-semibold text-blue-100 underline underline-offset-4 hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Contoh ubah harga</button>
+              <button type="button" onClick={() => aturPesan(perintahBelanja)} className={`${tombol} text-blue-900 underline underline-offset-4 hover:bg-blue-50`}>Contoh belanja stok</button>
+              <button type="button" onClick={() => aturPesan(perintahHarga)} className={`${tombol} text-blue-900 underline underline-offset-4 hover:bg-blue-50`}>Contoh ubah harga</button>
             </>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
           {bisaLanjut && (
-            <button type="button" onClick={() => kirim(pesan, true)} disabled={sibuk || !pesan.trim()} className="min-h-11 cursor-pointer rounded-lg border border-blue-300 px-3 text-sm font-semibold text-blue-100 hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-70">
+            <button type="button" onClick={() => kirim(pesan, true)} disabled={sibuk || !pesan.trim()} className={`${tombol} border border-blue-200 text-blue-900 hover:bg-blue-50`}>
               Lanjut bertanya
             </button>
           )}
-          <button type="submit" disabled={sibuk || !pesan.trim()} className="min-h-11 cursor-pointer rounded-lg bg-amber-200 px-4 text-sm font-bold text-blue-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-70">
+          <button type="submit" disabled={sibuk || !pesan.trim()} className={`${tombol} bg-blue-900 px-4 font-bold text-white hover:bg-blue-950`}>
             Jalankan
           </button>
         </div>

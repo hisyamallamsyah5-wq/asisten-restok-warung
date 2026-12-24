@@ -27,13 +27,13 @@ test("demo menyajikan langkah bertahap dan melanjutkan run setelah keputusan", a
   const draf = await api<HasilRun>(run);
   expect(draf).toMatchObject({
     status: "menunggu_persetujuan",
-    aksi: { tool: "kirim_pesanan", argumen: { total: 1010000 } },
+    aksi: { tool: "kirim_pesanan", argumen: { subtotal: 840000, ongkir: 20000, total: 860000 } },
   });
   const aksi = draf.aksi;
   if (aksi?.tool !== "kirim_pesanan") throw new Error("Draf pesanan tidak tersedia");
   const terimaAwal = `/api/aksi/${aksi.id}/setujui` as const;
   const items = aksi.argumen.items;
-  await expect(api(terimaAwal, post({ argumen: { items: items.map((item) => ({ ...item, jumlah: 0 })) } })))
+  await expect(api(terimaAwal, post({ jumlah: [{ produk_id: items[0].produk_id, jumlah: 0 }] })))
     .rejects.toMatchObject({ status: 400 });
 
   await api(`/api/aksi/${aksi.id}/tolak`, post({ alasan: "Kurangi jumlah" }));
@@ -42,13 +42,13 @@ test("demo menyajikan langkah bertahap dan melanjutkan run setelah keputusan", a
   vi.advanceTimersByTime(3000);
   const revisi = await api<HasilRun>(run);
   expect(revisi.aksi?.id).not.toBe(aksi.id);
-  expect(revisi.aksi).toMatchObject({ tool: "kirim_pesanan", argumen: { total: 505000 } });
+  expect(revisi.aksi).toMatchObject({ tool: "kirim_pesanan", argumen: { total: 440000 } });
 
-  await api(`/api/aksi/${revisi.aksi!.id}/setujui`, post({}));
+  await api(`/api/aksi/${revisi.aksi!.id}/setujui`, post({ jumlah: [{ produk_id: items[0].produk_id, jumlah: 1 }] }));
   vi.advanceTimersByTime(1000);
   const selesai = await api<HasilRun>(run);
   expect(selesai.status).toBe("selesai");
-  expect(selesai.langkah.at(-1)?.teks).toContain("Rp505.000");
+  expect(selesai.langkah.at(-1)?.teks).toContain("Rp275.000");
 
   await api("/api/agen/run", post({ pesan: perintahStok, run_id: id, lanjutan: true }));
   vi.advanceTimersByTime(1000);

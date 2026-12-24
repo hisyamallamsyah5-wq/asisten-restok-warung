@@ -28,7 +28,7 @@ export default function ChecklistRencana({ langkah, status }: { langkah: Langkah
             const aktif = urutan === berikutnya && (status === "berjalan" || status === "menunggu_persetujuan");
             return (
               <li key={urutan} className={`flex items-start gap-2.5 rounded-xl p-2.5 ${aktif ? "bg-amber-50" : "bg-blue-50"}`}>
-                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-blue-900">{tuntas ? "✓" : urutan + 1}</span>
+                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-blue-900">{tuntas ? "✓" : aktif ? "✱" : urutan + 1}</span>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-blue-950 wrap-anywhere">{judul}</p>
                   <p className="mt-0.5 text-xs text-slate-700">{tuntas ? "Selesai" : aktif && status === "berjalan" ? "Berjalan" : aktif ? "Menunggu persetujuan" : "Belum dimulai"}</p>

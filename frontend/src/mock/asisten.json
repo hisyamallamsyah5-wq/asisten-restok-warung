@@ -2,26 +2,24 @@
   "rencana": [
     { "tool": "cek_stok", "judul": "Cek stok warung" },
     { "tool": "lihat_penjualan", "judul": "Tinjau penjualan" },
-    { "tool": "cari_harga_supplier", "judul": "Bandingkan harga supplier" },
+    { "tool": "bandingkan_agen", "judul": "Bandingkan harga Agen" },
     { "tool": "buat_draft_pesanan", "judul": "Susun draf belanja" },
     { "tool": "kirim_pesanan", "judul": "Minta persetujuan pemilik" }
   ],
   "pesanan": {
     "penyalur_id": "30000000-0000-4000-8000-000000000001",
-    "nama_penyalur": "Toko Grosir Maju",
-    "ongkir": 0,
+    "nama_penyalur": "Agen Maju",
+    "ongkir": 20000,
     "budget": 2000000,
     "items": [
-      { "produk_id": "00000000-0000-4000-8000-000000000003", "nama": "Beras Medium", "satuan": "kg", "jumlah": 30, "harga_beli": 15000, "alasan": "Siapkan stok cadangan untuk penjualan pekan depan." },
-      { "produk_id": "00000000-0000-4000-8000-000000000002", "nama": "Minyak Goreng", "satuan": "liter", "jumlah": 20, "harga_beli": 16500, "alasan": "Persediaan mendekati batas minimum." },
-      { "produk_id": "00000000-0000-4000-8000-000000000004", "nama": "Telur Ayam", "satuan": "butir", "jumlah": 100, "harga_beli": 2300, "alasan": "Stok tersisa di bawah batas minimum." }
+      { "katalog_id": "10000000-0000-4000-8000-000000000003", "jumlah": 24, "harga_beli": 15000, "alasan": "Siapkan stok cadangan untuk penjualan pekan depan." },
+      { "katalog_id": "10000000-0000-4000-8000-000000000002", "jumlah": 20, "harga_beli": 16500, "alasan": "Persediaan mendekati batas minimum." },
+      { "katalog_id": "10000000-0000-4000-8000-000000000004", "jumlah": 60, "harga_beli": 2500, "alasan": "Stok tersisa di bawah batas minimum." }
     ]
   },
   "harga": {
-    "produk_id": "00000000-0000-4000-8000-000000000004",
-    "nama": "Telur Ayam",
-    "harga_lama": 2500,
+    "katalog_id": "10000000-0000-4000-8000-000000000004",
     "harga_baru": 2800,
-    "alasan": "Contoh penyesuaian harga setelah harga beli supplier naik."
+    "alasan": "Contoh penyesuaian harga setelah harga beli dari Agen naik."
   }
 }

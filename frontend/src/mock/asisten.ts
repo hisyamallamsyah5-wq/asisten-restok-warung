@@ -73,7 +73,7 @@ function buatPesanan(run: RunDemo, items: ItemPesanan[], ringkas: IsiLangkah[]) 
   const aksi = buatAksi(run, { tool: "kirim_pesanan", argumen: { ...contoh.pesanan, pesanan_id: crypto.randomUUID(), items, subtotal, total } });
   return fase(run, [
     ...ringkas,
-    isiLangkah("tool", "Draf belanja disusun", "buat_draft_pesanan", { ringkasan: "Barang, jumlah, dan harga supplier" }, { ringkasan: `Total ${formatRupiah(total)}` }),
+    isiLangkah("tool", "Draf belanja disusun", "buat_draft_pesanan", { ringkasan: "Barang, jumlah, dan harga Agen" }, { ringkasan: `Total ${formatRupiah(total)}` }),
     isiLangkah("persetujuan", "Menunggu keputusan pemilik", "kirim_pesanan", { ringkasan: contoh.pesanan.nama_penyalur }),
   ], "menunggu_persetujuan", aksi);
 }
@@ -81,11 +81,19 @@ function buatPesanan(run: RunDemo, items: ItemPesanan[], ringkas: IsiLangkah[]) 
 function jalankan(run: RunDemo, pesan: string, produk: Produk[]): RunDemo {
   const perintah = pesan.trim().toLocaleLowerCase("id-ID");
   if (perintah === perintahBelanja.toLowerCase()) {
-    return buatPesanan(run, contoh.pesanan.items, [
+    const items = contoh.pesanan.items.flatMap(({ katalog_id, ...rincian }) => {
+      const barang = produk.find((item) => item.katalog_id === katalog_id);
+      return barang ? [{ ...rincian, produk_id: barang.id, nama: barang.nama, satuan: barang.satuan }] : [];
+    });
+    if (!items.length) {
+      return fase(run, [isiLangkah("jawaban", "Tambahkan Beras Medium, Minyak Goreng, atau Telur Ayam dari katalog untuk mencoba contoh belanja stok.")], "selesai");
+    }
+    const nama = items.map((item) => item.nama).join(", ");
+    return buatPesanan(run, items, [
       isiLangkah("rencana", "Rencana belanja stok", "tulis_rencana", { langkah: contoh.rencana }),
-      isiLangkah("tool", "Stok diperiksa", "cek_stok", { ringkasan: "Produk dalam daftar kasir" }, { ringkasan: "Telur ayam perlu ditinjau untuk stok pekan depan." }),
-      isiLangkah("tool", "Penjualan ditinjau", "lihat_penjualan", { ringkasan: "Penjualan pekan ini" }, { ringkasan: "Beras, minyak, dan telur diprioritaskan dalam contoh ini." }),
-      isiLangkah("tool", "Agen dipilih", "cari_harga_supplier", { ringkasan: "Beras, minyak, dan telur" }, { ringkasan: contoh.pesanan.nama_penyalur }),
+      isiLangkah("tool", "Stok diperiksa", "cek_stok", { ringkasan: "Produk dalam daftar kasir" }, { ringkasan: `${produk.length} produk diperiksa.` }),
+      isiLangkah("tool", "Penjualan ditinjau", "lihat_penjualan", { ringkasan: "Penjualan pekan ini" }, { ringkasan: `Produk simulasi: ${nama}.` }),
+      isiLangkah("tool", "Penawaran Agen dibandingkan", "bandingkan_agen", { ringkasan: nama }, { ringkasan: contoh.pesanan.nama_penyalur }),
     ]);
   }
   if (perintah === perintahStok.toLowerCase()) {
@@ -94,13 +102,19 @@ function jalankan(run: RunDemo, pesan: string, produk: Produk[]): RunDemo {
       isiLangkah("tool", "Stok diperiksa", "cek_stok", { ringkasan: "Produk dalam daftar kasir" }, { ringkasan: `${menipis.length} produk di bawah stok minimum` }),
       isiLangkah("jawaban", menipis.length
         ? `Stok menipis: ${menipis.map(({ nama, stok, satuan }) => `${nama} (${stok} ${satuan})`).join(", ")}.`
-        : "Semua produk memenuhi stok minimum."),
+        : produk.length ? "Semua produk memenuhi stok minimum." : "Warung belum punya produk. Tambahkan barang dari katalog untuk mulai memantau stok."),
     ], "selesai");
   }
   if (perintah === perintahHarga.toLowerCase()) {
-    const aksi = buatAksi(run, { tool: "ubah_harga_jual", argumen: contoh.harga });
+    const barang = produk.find((item) => item.katalog_id === contoh.harga.katalog_id);
+    if (!barang) return fase(run, [isiLangkah("jawaban", "Tambahkan Telur Ayam dari katalog untuk mencoba contoh perubahan harga.")], "selesai");
+    const argumen = {
+      produk_id: barang.id, nama: barang.nama, harga_lama: barang.harga_jual,
+      harga_baru: contoh.harga.harga_baru, alasan: contoh.harga.alasan,
+    };
+    const aksi = buatAksi(run, { tool: "ubah_harga_jual", argumen });
     return fase(run, [
-      isiLangkah("tool", "Harga saat ini diperiksa", "cek_stok", { ringkasan: contoh.harga.nama }, { ringkasan: formatRupiah(contoh.harga.harga_lama) }),
+      isiLangkah("tool", "Harga saat ini diperiksa", "cek_stok", { ringkasan: argumen.nama }, { ringkasan: formatRupiah(argumen.harga_lama) }),
       isiLangkah("persetujuan", "Menunggu persetujuan harga baru", "ubah_harga_jual"),
     ], "menunggu_persetujuan", aksi);
   }
@@ -137,15 +151,25 @@ function putuskan(kunci: string, semua: RunDemo[], id: string, tolak: boolean, i
       keputusan, isiLangkah("rencana", "Revisi draf belanja", "tulis_rencana", { langkah: rencana }),
     ]));
   } else {
-    const ubahan = objek(data?.argumen)?.items;
-    let total = asli.reduce((nilai, item) => nilai + item.harga_beli * item.jumlah, 0);
+    const ubahan = data?.jumlah;
+    let total = aksi.tool === "kirim_pesanan" ? aksi.argumen.total : 0;
     if (aksi.tool === "kirim_pesanan" && ubahan !== undefined) {
-      if (!Array.isArray(ubahan) || ubahan.length !== asli.length || ubahan.some((item: unknown) => {
-        const kuantitas = objek(item)?.jumlah;
-        return typeof kuantitas !== "number" || !Number.isSafeInteger(kuantitas) || kuantitas <= 0;
-      })) return errorApi("Validasi: jumlah harus lebih dari 0", 400);
-      total = asli.reduce((nilai, item, indeks) => nilai + item.harga_beli * ubahan[indeks].jumlah, 0);
-      if (total > contoh.pesanan.budget) return errorApi("Validasi: total pesanan melebihi anggaran", 400);
+      if (!Array.isArray(ubahan)) return errorApi("Validasi: daftar jumlah tidak sah", 400);
+      const jumlahBaru = new Map<string, number>();
+      for (const entri of ubahan) {
+        const item = objek(entri);
+        const id = item?.produk_id;
+        const jumlah = item?.jumlah;
+        if (typeof jumlah !== "number" || !Number.isSafeInteger(jumlah) || jumlah <= 0) {
+          return errorApi("Validasi: jumlah harus lebih dari 0", 400);
+        }
+        if (typeof id !== "string" || jumlahBaru.has(id) || !asli.some((barang) => barang.produk_id === id)) {
+          return errorApi("Validasi: produk tidak sesuai draf", 400);
+        }
+        jumlahBaru.set(id, jumlah);
+      }
+      total = asli.reduce((nilai, item) => nilai + item.harga_beli * (jumlahBaru.get(item.produk_id) ?? item.jumlah), aksi.argumen.ongkir);
+      if (aksi.argumen.budget !== null && total > aksi.argumen.budget) return errorApi("Validasi: total pesanan melebihi anggaran", 400);
     }
     const jawaban = tolak ? "Usulan perubahan harga demo ditolak."
       : aksi.tool === "kirim_pesanan" ? `Persetujuan pesanan senilai ${formatRupiah(total)} tercatat di demo. Tidak ada email yang dikirim.`
