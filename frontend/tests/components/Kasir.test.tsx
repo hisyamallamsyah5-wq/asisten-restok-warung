@@ -2,15 +2,17 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import KasirPage from "@/app/kasir/page";
 import StrukPage from "@/app/struk/[nomor]/page";
-import type { Produk, StrukLengkap } from "@/lib/types";
+import { config } from "@/proxy";
+import type { Produk, Sesi, StrukLengkap } from "@/lib/types";
 
 const { pindah } = vi.hoisted(() => ({ pindah: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: pindah }),
-  useParams: () => ({ nomor: "TRX-20261224-0001" }),
+  useParams: () => ({ nomor: "TRX-20261224-0001-K7Q2MX" }),
 }));
 
 const gula: Produk = {
@@ -25,8 +27,8 @@ const gula: Produk = {
   stok_minimum: 1,
 };
 const struk: StrukLengkap = {
-  nama_warung: "Warung Restok",
-  nomor_struk: "TRX-20261224-0001",
+  nama_warung: "Warung Melati",
+  nomor_struk: "TRX-20261224-0001-K7Q2MX",
   dibuat_pada: "2026-12-24T10:00:00Z",
   metode: "tunai",
   total: 18000,
@@ -34,7 +36,12 @@ const struk: StrukLengkap = {
   kembalian: 32000,
   items: [{ nama: "Gula Pasir", jumlah: 1, harga_jual: 18000, subtotal: 18000 }],
 };
+const sesi: Sesi = {
+  email: "pemilik@warung.example", peran: "pemilik", warung_id: "warung-melati",
+  nama_warung: "Warung Melati", penyalur_id: null, nama_penyalur: null, demo: true,
+};
 const server = setupServer(
+  http.get("*/api/auth/saya", () => HttpResponse.json(sesi)),
   http.get("*/api/produk", () => HttpResponse.json([gula])),
 );
 
@@ -60,7 +67,7 @@ test("mencari barang, menghitung kembalian, lalu membuka struk", async () => {
   const pengguna = userEvent.setup();
   render(<KasirPage />);
 
-  const cari = screen.getByRole("searchbox", { name: "Cari barang" });
+  const cari = await screen.findByRole("searchbox", { name: "Cari barang" });
   await pengguna.type(cari, "beras");
   expect(await screen.findByText("Barang tidak ditemukan")).toBeVisible();
   await pengguna.clear(cari);
@@ -99,10 +106,12 @@ test("menampilkan konflik stok dan menyimpan isi keranjang saat pembayaran gagal
 });
 
 test("menampilkan struk publik dengan tautan WhatsApp dan transaksi baru", async () => {
-  server.use(http.get("*/api/struk/TRX-20261224-0001", () => HttpResponse.json(struk)));
+  server.use(http.get(`*/api/struk/${struk.nomor_struk}`, () => HttpResponse.json(struk)));
   render(<StrukPage />);
 
   expect(await screen.findByText("24 Des 2026, 17.00")).toBeVisible();
+  expect(screen.getByText(struk.nama_warung)).toBeVisible();
+  expect(screen.getByText(struk.nomor_struk)).toBeVisible();
   expect(screen.getByText("Rp32.000")).toBeVisible();
   expect(screen.getByRole("link", { name: "Kirim via WhatsApp" })).toHaveAttribute(
     "href", "https://wa.me/?text=" + encodeURIComponent(
@@ -113,10 +122,28 @@ test("menampilkan struk publik dengan tautan WhatsApp dan transaksi baru", async
 });
 
 test("memberi pesan khusus untuk nomor struk yang tidak ditemukan", async () => {
-  server.use(http.get("*/api/struk/TRX-20261224-0001", () =>
+  server.use(http.get(`*/api/struk/${struk.nomor_struk}`, () =>
     HttpResponse.json({ error: "Nomor tidak ada" }, { status: 404 }),
   ));
   render(<StrukPage />);
 
   expect(await screen.findByText("Struk tidak ditemukan")).toBeVisible();
+});
+
+test("proxy melindungi kasir dan membiarkan URL struk publik", () => {
+  expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url: "/kasir" })).toBe(true);
+  expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url: `/struk/${struk.nomor_struk}` })).toBe(false);
+});
+
+test("kasir membaca nama warung dan menampilkan dasbor hanya untuk pemilik", async () => {
+  const pemilik = render(<KasirPage />);
+  expect(await screen.findByText(sesi.nama_warung!)).toBeVisible();
+  expect(screen.getByRole("link", { name: "Dasbor pemilik" })).toHaveAttribute("href", "/admin");
+  pemilik.unmount();
+
+  server.use(http.get("*/api/auth/saya", () => HttpResponse.json({ ...sesi, peran: "kasir" })));
+  render(<KasirPage />);
+  expect(await screen.findByText(sesi.nama_warung!)).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Dasbor pemilik" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Keluar" })).toBeVisible();
 });

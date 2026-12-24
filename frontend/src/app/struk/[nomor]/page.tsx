@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import EmblemWarung from "@/components/EmblemWarung";
 import { api, ErrorApi } from "@/lib/api";
 import { formatRupiah, formatTanggalWIB } from "@/lib/format";
 import { linkWhatsAppStruk } from "@/lib/keranjang";
@@ -75,8 +75,8 @@ function IsiStruk({ nomor }: { nomor: string }) {
     <article className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm" aria-labelledby="judul-struk">
       <header className="bg-blue-950 px-5 py-5 text-white sm:px-7">
         <div className="flex items-center gap-2.5">
-          <Image src="/ikon-192.png" alt="" width={40} height={40} unoptimized className="rounded-xl" />
-          <p className="font-semibold text-blue-100">Warung Restok</p>
+          <EmblemWarung />
+          <p className="min-w-0 font-semibold text-blue-100 wrap-anywhere">{struk.nama_warung}</p>
         </div>
         <h1 id="judul-struk" className="mt-3 font-judul text-2xl font-bold">Struk belanja</h1>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-blue-100">

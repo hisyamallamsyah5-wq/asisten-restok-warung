@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { api, ErrorApi } from "@/lib/api";
 import akunDemo from "@/mock/akun.json";
+import akunKasir from "@/mock/akun-kasir.json";
+import type { Sesi } from "@/lib/types";
 
 const gayaInput = "mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-base text-slate-950 aria-invalid:border-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
 
@@ -38,12 +40,12 @@ export default function LoginPage() {
     aturMemproses(true);
     aturPesan(undefined);
     try {
-      await api<{ email: string }>("/api/auth/login", {
+      const sesi = await api<Sesi>("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      router.replace("/admin");
+      router.replace(sesi.peran === "kasir" ? "/kasir" : "/admin");
     } catch (error) {
       aturPesan(error instanceof ErrorApi && error.status === 401
         ? { teks: "Email atau password salah", kolom: "keduanya" }
@@ -69,7 +71,7 @@ export default function LoginPage() {
           </Link>
         </div>
         <section aria-labelledby="judul-login" className="p-5 sm:p-8">
-          <h1 id="judul-login" className="font-judul text-3xl font-bold text-blue-950">Masuk sebagai pemilik</h1>
+          <h1 id="judul-login" className="font-judul text-3xl font-bold text-blue-950">Masuk ke warung</h1>
           <form onSubmit={masuk} noValidate className="mt-5 space-y-4" aria-busy={memproses}>
             <div>
               <label htmlFor="email" className="text-sm font-semibold">Email</label>
@@ -110,14 +112,18 @@ export default function LoginPage() {
               {memproses ? "Sedang masuk…" : "Masuk"}
             </button>
             {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
-              <button
-                type="button"
-                disabled={memproses}
-                onClick={() => { aturEmail(akunDemo.email); aturPassword(akunDemo.password); aturPesan(undefined); }}
-                className="min-h-11 w-full cursor-pointer rounded-xl border border-blue-200 bg-blue-50 px-4 text-sm font-semibold text-blue-900 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-70"
-              >
-                Isi akun demo
-              </button>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {[{ akun: akunDemo, label: "Isi akun pemilik demo" }, { akun: akunKasir, label: "Isi akun kasir demo" }].map(({ akun, label }) => (
+                  <button key={akun.email}
+                    type="button"
+                    disabled={memproses}
+                    onClick={() => { aturEmail(akun.email); aturPassword(akun.password); aturPesan(undefined); }}
+                    className="min-h-11 cursor-pointer rounded-xl border border-blue-200 bg-blue-50 px-2 py-1.5 text-sm font-semibold text-blue-900 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-70"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             )}
           </form>
         </section>

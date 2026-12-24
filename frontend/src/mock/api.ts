@@ -1,4 +1,5 @@
 import akun from "./akun.json";
+import akunKasir from "./akun-kasir.json";
 import { jumlahPersetujuanDemo, resetRunDemo, responsAsistenMock } from "./asisten";
 import produkAwal from "./produk.json";
 import type { ItemKeranjang, Produk, Sesi, StrukLengkap } from "@/lib/types";
@@ -11,7 +12,6 @@ type Pembayaran = {
 };
 
 const kunciDemo = "restok-warung-kasir-demo";
-const sesiDemo = "sesi=restok-warung-demo";
 const pemilikDemo = {
   email: akun.email,
   peran: "pemilik",
@@ -21,6 +21,11 @@ const pemilikDemo = {
   nama_penyalur: null,
   demo: true,
 } satisfies Sesi;
+const akunDemo: { akun: typeof akun; cookie: string; sesi: Sesi }[] = [
+  { akun, cookie: "sesi=restok-warung-demo", sesi: pemilikDemo },
+  { akun: akunKasir, cookie: "sesi=restok-kasir-demo", sesi: { ...pemilikDemo, email: akunKasir.email, peran: "kasir" } },
+];
+const karakterStruk = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const tanggalStruk = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Jakarta",
   year: "numeric",
@@ -71,7 +76,10 @@ function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response
   const sekarang = new Date();
   const awalan = `TRX-${tanggalStruk.format(sekarang).replaceAll("-", "")}-`;
   const urutan = struk.filter((nota) => nota.nomor_struk.startsWith(awalan)).length + 1;
-  const nomor_struk = `${awalan}${String(urutan).padStart(4, "0")}`;
+  const akhiran = Array.from(crypto.getRandomValues(new Uint32Array(6)), (angka) =>
+    karakterStruk[angka % karakterStruk.length],
+  ).join("");
+  const nomor_struk = `${awalan}${String(urutan).padStart(4, "0")}-${akhiran}`;
   const kembalian = metode === "tunai" ? uang_diterima - total : 0;
   const nota: StrukLengkap = {
     nama_warung: pemilikDemo.nama_warung,
@@ -94,8 +102,9 @@ function simpanTransaksi({ items, metode, uang_diterima }: Pembayaran): Response
   return Response.json({ nomor_struk, total, kembalian });
 }
 
-function punyaSesiDemo(): boolean {
-  return document.cookie.split("; ").includes(sesiDemo);
+function bacaSesiDemo(): Sesi | null {
+  const cookie = document.cookie.split("; ");
+  return akunDemo.find((demo) => cookie.includes(demo.cookie))?.sesi ?? null;
 }
 
 function ringkasDasbor(): Response {
@@ -131,13 +140,6 @@ async function ubahDataDemo(kerjakan: () => Response): Promise<Response> {
 export async function responsMock(path: string, init?: RequestInit): Promise<Response> {
   const metode = init?.method?.toUpperCase() ?? "GET";
   try {
-    if (metode === "GET" && path === "/api/produk") return Response.json(bacaData().produk);
-
-    if (metode === "POST" && path === "/api/transaksi" && typeof init?.body === "string") {
-      const pembayaran: Pembayaran = JSON.parse(init.body);
-      return await ubahDataDemo(() => simpanTransaksi(pembayaran));
-    }
-
     if (metode === "GET" && path.startsWith("/api/struk/")) {
       const nomor = decodeURIComponent(path.slice("/api/struk/".length));
       const nota = bacaData().struk.find((item) => item.nomor_struk === nomor);
@@ -148,23 +150,36 @@ export async function responsMock(path: string, init?: RequestInit): Promise<Res
 
     if (metode === "POST" && path === "/api/auth/login" && typeof init?.body === "string") {
       const { email, password } = JSON.parse(init.body);
-      if (email !== akun.email || password !== akun.password) {
+      const demo = akunDemo.find((data) => data.akun.email === email && data.akun.password === password);
+      if (!demo) {
         return Response.json({ error: "Email atau password salah" }, { status: 401 });
       }
       // Cookie ini hanya penanda sesi dalam mode mock di browser.
-      document.cookie = `${sesiDemo}; Path=/; SameSite=Lax`;
-      return punyaSesiDemo()
-        ? Response.json(pemilikDemo)
+      document.cookie = `${demo.cookie}; Path=/; SameSite=Lax`;
+      return bacaSesiDemo()?.peran === demo.sesi.peran
+        ? Response.json(demo.sesi)
         : Response.json({ error: "Sesi demo tidak bisa disimpan di browser ini" }, { status: 503 });
     }
 
-    if (!punyaSesiDemo()) return Response.json({ error: "Silakan masuk dulu" }, { status: 401 });
+    const sesi = bacaSesiDemo();
+    if (!sesi) return Response.json({ error: "Silakan masuk dulu" }, { status: 401 });
 
-    if (metode === "GET" && path === "/api/auth/saya") return Response.json(pemilikDemo);
+    if (metode === "GET" && path === "/api/auth/saya") return Response.json(sesi);
     if (metode === "POST" && path === "/api/auth/logout") {
       document.cookie = "sesi=; Path=/; SameSite=Lax; Max-Age=0";
       return Response.json({ ok: true });
     }
+    if (metode === "GET" && path === "/api/produk") {
+      const { produk } = bacaData();
+      return Response.json(sesi.peran === "kasir"
+        ? produk.map((barang) => ({ ...barang, harga_beli_terakhir: null }))
+        : produk);
+    }
+    if (metode === "POST" && path === "/api/transaksi" && typeof init?.body === "string") {
+      const pembayaran: Pembayaran = JSON.parse(init.body);
+      return await ubahDataDemo(() => simpanTransaksi(pembayaran));
+    }
+    if (sesi.peran !== "pemilik") return Response.json({ error: "Khusus pemilik" }, { status: 403 });
     if (metode === "GET" && path === "/api/dasbor") return ringkasDasbor();
     if (path.startsWith("/api/agen/run") || path.startsWith("/api/aksi/")) {
       const baca = () => responsAsistenMock(path, metode, init?.body, bacaData().produk);

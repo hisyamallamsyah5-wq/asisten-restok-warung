@@ -37,7 +37,7 @@ test("menghitung total setelah barang ditambah, dikurangi, dihapus, dan dikosong
 });
 
 test("menyusun tautan struk WhatsApp", () => {
-  const nomor = "TRX-20261224-0001";
+  const nomor = "TRX-20261224-0001-K7Q2MX";
   const asal = "https://contoh.vercel.app";
   expect(linkWhatsAppStruk(nomor, asal)).toBe(
     "https://wa.me/?text=" + encodeURIComponent(`Struk belanja Anda: ${asal}/struk/${nomor}`),

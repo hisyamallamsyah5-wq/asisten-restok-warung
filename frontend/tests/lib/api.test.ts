@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { api } from "@/lib/api";
 import type { Produk } from "@/lib/types";
 import akun from "@/mock/akun.json";
+import akunKasir from "@/mock/akun-kasir.json";
 
 const server = setupServer();
 
@@ -13,6 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 afterAll(() => server.close());
 
@@ -50,6 +52,7 @@ test("401 di halaman kasir mengarahkan ke login", async () => {
 test("membaca produk sintetis dari mock tanpa menghubungi backend", async () => {
   vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", "1");
 
+  await api("/api/auth/login", { method: "POST", body: JSON.stringify(akun) });
   const produk = await api<Produk[]>("/api/produk");
   expect(produk.length).toBeGreaterThan(0);
   expect(produk[0]).toMatchObject({
@@ -62,6 +65,7 @@ test("membaca produk sintetis dari mock tanpa menghubungi backend", async () => 
     stok: expect.any(Number),
     stok_minimum: expect.any(Number),
   });
+  await api("/api/auth/logout", { method: "POST" });
 });
 
 test("mock login dan auth/saya mengembalikan bentuk sesi yang sama", async () => {
@@ -75,4 +79,26 @@ test("mock login dan auth/saya mengembalikan bentuk sesi yang sama", async () =>
   await expect(api("/api/auth/saya")).resolves.toEqual(sesi);
   await api("/api/auth/logout", { method: "POST" });
   await expect(api("/api/auth/saya")).rejects.toMatchObject({ status: 401 });
+});
+
+test("struk baru bernomor sesuai WIB dan tetap dapat dibuka setelah keluar", async () => {
+  vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", "1");
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-23T17:30:00Z"));
+  const pembayaran = { items: [{ produk_id: "00000000-0000-4000-8000-000000000001", jumlah: 1 }], metode: "non_tunai", uang_diterima: 18000 };
+  const kirim = { method: "POST", body: JSON.stringify(pembayaran) };
+  await expect(api("/api/produk")).rejects.toMatchObject({ status: 401 });
+  await expect(api("/api/transaksi", kirim)).rejects.toMatchObject({ status: 401 });
+  await expect(api("/api/auth/login", { method: "POST", body: JSON.stringify(akunKasir) }))
+    .resolves.toMatchObject({ peran: "kasir", nama_warung: "Warung Restok" });
+  await expect(api("/api/auth/saya")).resolves.toMatchObject({ peran: "kasir" });
+  expect((await api<Produk[]>("/api/produk"))[0].harga_beli_terakhir).toBeNull();
+  await expect(api("/api/dasbor")).rejects.toMatchObject({ status: 403 });
+
+  const awal = await api<{ nomor_struk: string }>("/api/transaksi", kirim);
+  const kedua = await api<{ nomor_struk: string }>("/api/transaksi", kirim);
+  expect(awal.nomor_struk).toMatch(/^TRX-20261224-0001-[A-Z0-9]{6}$/);
+  expect(kedua.nomor_struk).toMatch(/^TRX-20261224-0002-[A-Z0-9]{6}$/);
+  await api("/api/auth/logout", { method: "POST" });
+  await expect(api(`/api/struk/${awal.nomor_struk}`)).resolves.toMatchObject({ nama_warung: "Warung Restok", total: 18000 });
 });

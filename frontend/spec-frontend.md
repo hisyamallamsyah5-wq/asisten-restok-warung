@@ -10,6 +10,8 @@ Pemilik: Haykal. Folder: `frontend/`. Tugas terkait: H1–H5.
 - Manifest membuka `/kasir` dalam mode standalone. Ikon PNG 192 × 192 dan 512 × 512 memakai biru tua dengan aksen kuning hangat. Latar terang memakai krem.
 - Helper API memakai path relatif, mengirim cookie sesi, dan mengarahkan halaman admin ke `/login` saat menerima 401. Tipe mengikuti kontrak, dengan format Rupiah dan waktu WIB.
 - Tes H1, lint, dan build produksi lulus. Manifest, ikon, pengalihan, serta navigasi diperiksa lewat HTTP lokal. Pemasangan dari Chrome Android belum diverifikasi di perangkat.
+- Penyesuaian H1 ke kontrak baru disetujui. Tipe bersama mengikuti bagian 6. Navigasi menampilkan nama warung dari `GET /api/auth/saya` dan menu **Agen** untuk penyalur. Respons 401 di kasir atau admin mengarahkan ke login.
+- Emblem di navigasi admin memakai CSS 3D dan bisa diputar lewat klik, sentuh, atau keyboard. Pengaturan pengurangan gerak dihormati. Verifikasi H1 baru mencakup 28 tes, lint, build, dan pemeriksaan di browser lokal.
 
 ### H2 — disetujui
 
