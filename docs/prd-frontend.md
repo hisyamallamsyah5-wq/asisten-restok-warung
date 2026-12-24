@@ -165,9 +165,10 @@ Prioritas: **P0** wajib untuk demo, **P1** sebaiknya ada, **P2** kalau sempat.
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
-| FE-86 | Unduh template, unggah `.xlsx`, lihat pratinjau dengan status per baris | P2 |
+| FE-86 | Unggah Excel milik Agen sendiri tanpa harus mengikuti template, lihat pratinjau dengan status per baris | P2 |
 | FE-87 | Memperbaiki pilihan barang katalog per baris lalu Simpan. Harga di pratinjau tidak bisa diedit | P2 |
 | FE-88 | `/admin/pengguna`: daftar akun dan tambah akun kasir | P2 |
+| FE-89 | Tebakan kolom dari AI terlihat dan bisa diganti lewat dropdown. Kalau tidak dikenali, Agen memilih sendiri | P2 |
 
 ## 6. Kebutuhan non-fungsional
 

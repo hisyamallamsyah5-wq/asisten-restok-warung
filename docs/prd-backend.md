@@ -155,10 +155,11 @@ P0 di tabel ini adalah lapis 1, P1 lapis 2, dan P2 lapis 3.
 | BE-93 | Agen menambah, mengubah, dan menghapus harga per barang katalog | P1 |
 | BE-94 | Pengelola melihat Agen beserta harganya, lalu menyetujui atau menolak dengan alasan | P1 |
 | BE-95 | Pengelola mendapat 403 di semua endpoint data usaha warung | P1 |
-| BE-96 | Template Excel dan pembacaan berkas oleh kode biasa | P2 |
+| BE-96 | Membaca Excel milik Agen sendiri dengan kode biasa. Template hanya pilihan | P2 |
 | BE-97 | Pratinjau: nama dicocokkan ke katalog, status per baris, belum mengubah harga | P2 |
 | BE-98 | Simpan unggahan: harga diambil dari server, hanya sekali | P2 |
 | BE-99 | Menonaktifkan warung atau Agen, berlaku juga untuk sesi yang masih aktif | P2 |
+| BE-100 | Kolom dikenali otomatis dan bisa diganti Agen. Angka selalu dibaca kode dari kolom yang dipilih | P2 |
 
 ## 6. Kebutuhan non-fungsional
 
