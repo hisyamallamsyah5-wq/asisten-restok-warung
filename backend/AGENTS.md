@@ -93,7 +93,7 @@ buat_data_seed(benih: int) -> dict
 #   penyalur, wilayah_penyalur, harga_penyalur, pengguna }
 ```
 
-- [ ] Tes wajib:
+- [x] Tes wajib:
   ```python
   def test_benih_sama_data_sama():
       assert buat_data_seed(42) == buat_data_seed(42)
@@ -116,10 +116,10 @@ buat_data_seed(benih: int) -> dict
       tawaran = tawaran_telur(buat_data_seed(42), jumlah=30)   # helper di file tes
       assert min(tawaran, key=lambda t: t["harga"]) != min(tawaran, key=lambda t: t["total"])
   ```
-- [ ] `data_seed.py` (BE-10 s.d. BE-15): pakai `random.Random(benih)`, bukan `random.random()` global. Isi sesuai `docs/kontrak.md` bagian 13. Nama Agen, telepon, NIB, dan wilayah fiktif. ID uuid dibuat dari pengacak yang sama supaya tetap deterministik, termasuk enam karakter akhir nomor struk.
-- [ ] `001_skema.sql` (BE-03): 17 tabel di `docs/kontrak.md` bagian 5, `CHECK` peran di `pengguna`, index di semua `warung_id` dan `penyalur_id`, `ENABLE ROW LEVEL SECURITY` di setiap tabel. Jalankan di SQL Editor Supabase (proyek utama dan proyek tes).
-- [ ] `seed.py` (BE-14): isi ulang data demo dengan `buat_data_seed(42)` tanpa menyentuh warung dan Agen lain, buat akun pemilik, kasir, penyalur, dan pengelola (password di-hash bcrypt, nilainya dari env, bukan ditulis di kode). Jalankan `python -m scripts.seed`.
-- [ ] Commit `feat: skema dan data demo`.
+- [x] `data_seed.py` (BE-10 s.d. BE-15): pakai `random.Random(benih)`, bukan `random.random()` global. Isi sesuai `docs/kontrak.md` bagian 13. Nama Agen, telepon, NIB, dan wilayah fiktif. ID uuid dibuat dari pengacak yang sama supaya tetap deterministik, termasuk enam karakter akhir nomor struk.
+- [x] `001_skema.sql` (BE-03): 17 tabel di `docs/kontrak.md` bagian 5, `CHECK` peran di `pengguna`, index di semua `warung_id` dan `penyalur_id`, `ENABLE ROW LEVEL SECURITY` di setiap tabel. Jalankan di SQL Editor Supabase (proyek utama dan proyek tes).
+- [x] `seed.py` (BE-14): isi ulang data demo dengan `buat_data_seed(42)` tanpa menyentuh warung dan Agen lain, buat akun pemilik, kasir, penyalur, dan pengelola (password di-hash bcrypt, nilainya dari env, bukan ditulis di kode). Jalankan `python -m scripts.seed`.
+- [x] Commit `feat: skema dan data demo`.
 
 ### S1: Fondasi dan deploy pertama (Syahla, 22–23 Des)
 
