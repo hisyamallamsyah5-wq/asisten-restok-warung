@@ -30,7 +30,7 @@ jobs:
           --health-retries 10
     env:
       # Tes di CI memakai Postgres sementara, bukan Supabase. Tidak ada kunci asli di sini.
-      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/warung_test
+      DATABASE_URL: ""
       DATABASE_URL_TEST: postgresql+psycopg://postgres:postgres@localhost:5432/warung_test
       SESSION_SECRET: kunci-khusus-ci
       GEMINI_API_KEY: ""
