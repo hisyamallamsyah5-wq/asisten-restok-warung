@@ -145,11 +145,11 @@ Dikerjakan **sebelum S2**, karena semua endpoint butuh `warung_id` dari sesi.
 File: `app/auth.py`, `app/routers/auth.py`, `app/db/warung.py`, `app/db/pengguna.py` (`cari_pengguna`). Tes: `tests/test_auth.py`, `tests/db/test_warung.py`, `tests/test_isolasi.py`.
 
 - [ ] Tes wajib: login benar → cookie `sesi`; password salah → 401; endpoint selain `publik` tanpa cookie → 401; kasir memanggil endpoint khusus pemilik → 403 `Khusus pemilik`; `GET /api/produk` sebagai kasir → `harga_beli_terakhir` `null`, sebagai pemilik → terisi (dua tes `GET /api/produk` ini dilengkapi di S2).
-- [ ] Tes wajib daftar: berhasil → 201 + cookie, warung baru kosong; email sudah dipakai → 409 dan **tidak** ada baris `warung` yang tertinggal; password < 8 karakter → 400; `warung_id` yang disisipkan di body diabaikan.
-- [ ] Buat kerangka `tests/test_isolasi.py`: satu tes per endpoint yang memakai ID. Login sebagai warung B, minta data warung A, harus 404. Setiap tugas berikutnya menambah tesnya di sini.
+- [x] Tes wajib daftar: berhasil → 201 + cookie, warung baru kosong; email sudah dipakai → 409 dan **tidak** ada baris `warung` yang tertinggal; password < 8 karakter → 400; `warung_id` yang disisipkan di body diabaikan.
+- [x] Buat kerangka `tests/test_isolasi.py`: satu tes per endpoint yang memakai ID. Login sebagai warung B, minta data warung A, harus 404. Setiap tugas berikutnya menambah tesnya di sini.
 - [ ] Login untuk keempat peran (BE-50 s.d. BE-52, BE-54) dan daftar warung (BE-60 s.d. BE-62) sesuai `docs/kontrak.md` bagian 8. Buat lima dependency (`butuh_login`, `butuh_warung`, `butuh_pemilik`, `butuh_penyalur`, `butuh_pengelola`). Router agen memakai `butuh_pemilik` (koordinasi dengan Naira). Endpoint yang dibuat setelah ini langsung memakai salah satunya.
-- [ ] `GET /api/wilayah` (publik) untuk pilihan wilayah di form daftar.
-- [ ] Commit `feat: login, daftar warung, dan isolasi data`.
+- [x] `GET /api/wilayah` (publik) untuk pilihan wilayah di form daftar.
+- [x] Commit `feat: login, daftar warung, dan isolasi data`.
 
 ### S2: Transaksi kasir (Syahla, 25–26 Des, setelah S5a, lapis 1)
 
