@@ -49,7 +49,7 @@ frontend/
 | `/admin/pengguna` | pemilik | Daftar akun warung, tambah akun kasir (lapis 3) |
 | `/daftar/agen` | publik | Form daftar Agen (lapis 2) |
 | `/agen` | penyalur | Status verifikasi, profil, wilayah kirim, ongkir (lapis 2) |
-| `/agen/harga` | penyalur | Tabel harga (lapis 2), unggah Excel (lapis 3) |
+| `/agen/harga` | penyalur | Tabel harga (lapis 2), unggah Excel milik sendiri dengan pilihan kolom (lapis 3) |
 | `/pengelola` | pengelola | Tab Verifikasi Agen dan tab Katalog (lapis 2) |
 | `/admin/asisten` | pemilik | Kotak perintah, checklist rencana, riwayat langkah, jawaban, kartu persetujuan |
 | `/admin/laporan` | pemilik | Daftar laporan, isi markdown, unduh lewat `window.print()` |

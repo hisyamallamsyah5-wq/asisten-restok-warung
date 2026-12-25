@@ -28,7 +28,7 @@ backend/app/agen/
   tools/definisi.py    DEKLARASI_TOOL, TOOL_BERISIKO
   tools/eksekutor.py   jalankan_tool
   tools/hitung.py      hitung_kebutuhan
-  pencocokan.py        cocokkan_nama (lapis 3, terpisah dari putaran agen)
+  pencocokan.py        kenali_kolom, cocokkan_nama (lapis 3, terpisah dari putaran agen)
 backend/app/db/agen.py simpan/ambil run, langkah, riwayat, aksi
 backend/app/routers/agen.py
 ```
@@ -98,7 +98,9 @@ def lanjutkan_run(warung_id: str, run_id: str, hasil: dict, model: ModelAgen | N
 4. Error apa pun (Gemini error, timeout, format aneh) ditangkap → langkah `error` dengan pesan jelas, status `gagal`. Aplikasi tidak boleh crash.
 5. Riwayat disimpan ke `run_agen.riwayat` setiap kali run berhenti, supaya bisa dilanjutkan.
 
-## Cocokkan nama barang (lapis 3)
+## Excel Agen (lapis 3)
+
+`kenali_kolom(contoh)` adalah satu panggilan Gemini biasa: kirim 10 baris pertama yang angkanya sudah disamarkan, minta JSON berisi nomor baris judul dan nomor kolom, lalu periksa jangkauannya. Ragu atau error → `None`.
 
 `cocokkan_nama(nama, katalog)` adalah satu panggilan Gemini biasa, bukan putaran agen. Aturannya di `docs/kontrak.md` bagian 5, *Unggah harga dari Excel*.
 

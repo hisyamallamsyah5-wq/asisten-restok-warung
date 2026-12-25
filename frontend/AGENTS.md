@@ -191,7 +191,11 @@ File: `src/app/daftar/agen/page.tsx`, `src/app/agen/layout.tsx`, `src/app/agen/p
 
 File: `src/components/penyalur/UnggahHarga.tsx`, `src/app/admin/pengguna/page.tsx`. Tes: `tests/components/UnggahHarga.test.tsx`.
 
-- [x] `UnggahHarga` (FE-86, FE-87): unduh template, pilih berkas, tabel pratinjau (nama asli, pilihan barang katalog, satuan, harga, status), lalu Simpan. Baris `salah` tidak bisa disimpan. Tes wajib: harga di pratinjau tidak bisa diedit, dan yang dikirim saat Simpan hanya `nomor` dan `katalog_id`.
+- [x] `UnggahHarga` (FE-86, FE-87, FE-89): pilih berkas Excel milik Agen sendiri, atau unduh template kalau mau. Setelah diunggah:
+  1. **Pilihan kolom**: dropdown untuk Nama barang, Harga, Satuan, dan Minimal order, terisi tebakan AI. Mengganti dropdown → `PUT .../kolom` → tabel diperbarui. Kalau `pemetaan` `null`, tampilkan "Kolomnya belum dikenali. Pilih kolomnya di bawah ini." beserta isi `contoh`.
+  2. **Pratinjau**: nama asli, pilihan barang katalog, satuan, harga, status dan pesannya. Baris `salah` tidak bisa disimpan.
+  3. **Simpan**.
+- [x] Tes wajib: harga di pratinjau tidak bisa diedit; yang dikirim saat Simpan hanya `nomor` dan `katalog_id`; `pemetaan: null` menampilkan pilihan kolom dan tombol Simpan nonaktif.
 - [x] `/admin/pengguna` (FE-88): daftar akun, form tambah kasir → `POST /api/pengguna`.
 - [x] Commit `feat: unggah harga dan akun kasir`.
 
