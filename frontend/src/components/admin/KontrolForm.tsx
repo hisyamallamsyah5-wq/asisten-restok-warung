@@ -1,3 +1,5 @@
+import PanggungAdmin from "@/components/admin/PanggungAdmin";
+
 export const panel = "kartu min-w-0 p-5 text-tinta sm:p-6";
 export const judulBagian = "font-judul text-xl font-extrabold text-tinta";
 export const input = "kolom mt-1.5";
@@ -5,12 +7,7 @@ export const utama = "tombol-utama";
 export const sekunder = "tombol-kedua";
 
 export function JudulHalaman({ judul, deskripsi }: { judul: string; deskripsi: string }) {
-  return (
-    <header className="border-b border-garis pb-5">
-      <h1 className="font-judul text-3xl font-extrabold tracking-tight sm:text-4xl">{judul}</h1>
-      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-redup sm:text-base">{deskripsi}</p>
-    </header>
-  );
+  return <PanggungAdmin judul={judul} deskripsi={deskripsi} varian="umum" />;
 }
 
 export function HasilSimpan({ hasil }: { hasil: { teks: string; gagal: boolean } | null }) {

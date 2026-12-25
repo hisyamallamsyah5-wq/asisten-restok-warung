@@ -65,7 +65,7 @@ export default function LaporanPage() {
       <PanggungAdmin judul="Laporan" deskripsi="Pilih periode untuk membaca laporan penjualan dan menyimpannya sebagai PDF." varian="laporan" />
       {!data ? <StatusData error={error} cobaLagi={muatUlang} memuat="Memuat daftar laporan…" /> : terpilih ? (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(15rem,30%)_minmax(0,1fr)]">
-          <Muncul as="section" gaya="kiri" aria-labelledby="daftar-laporan" className="kartu min-w-0 p-4 text-tinta sm:p-5">
+          <Muncul as="section" gaya="naik" aria-labelledby="daftar-laporan" className="kartu min-w-0 p-4 text-tinta sm:p-5">
             <h2 id="daftar-laporan" className="font-judul text-base font-extrabold">Daftar laporan</h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
               {data.map((item) => (

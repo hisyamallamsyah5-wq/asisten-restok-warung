@@ -2,6 +2,7 @@
 
 import { useContext, useState } from "react";
 import DialogProduk, { type TindakanProduk } from "@/components/admin/DialogProduk";
+import PanggungAdmin from "@/components/admin/PanggungAdmin";
 import StatusData from "@/components/admin/StatusData";
 import LangkahAwalWarung from "@/components/admin/LangkahAwalWarung";
 import { KonteksSesi } from "@/components/PembatasPeran";
@@ -65,27 +66,27 @@ export default function ProdukPage() {
 
   return (
     <main className="space-y-5">
-      <Muncul as="header" gaya="naik" className="flex flex-wrap items-end justify-between gap-3 border-b border-garis pb-5">
-        <div>
-          <h1 className="font-judul text-3xl font-extrabold tracking-tight text-tinta sm:text-4xl">Produk</h1>
-          <p className="mt-1 text-sm text-redup">Kelola daftar barang warung, harga jual, dan pencatatan stok masuk.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={data === null} onClick={() => bukaForm("tambah")} className="tombol-utama">
-            <IkonTambah className="size-4" />
-            Tambah produk
-          </button>
-          {sesi?.demo && (
-            <button
-              type="button"
-              onClick={() => { aturPesan(""); aturTindakan({ jenis: "reset" }); }}
-              className="tombol-bahaya"
-            >
-              Reset data demo
+      <PanggungAdmin
+        judul="Produk"
+        deskripsi="Kelola daftar barang warung, harga jual, dan pencatatan stok masuk."
+        aksi={
+          <>
+            <button type="button" disabled={data === null} onClick={() => bukaForm("tambah")} className="tombol-utama">
+              <IkonTambah className="size-4" />
+              Tambah produk
             </button>
-          )}
-        </div>
-      </Muncul>
+            {sesi?.demo && (
+              <button
+                type="button"
+                onClick={() => { aturPesan(""); aturTindakan({ jenis: "reset" }); }}
+                className="tombol-bahaya"
+              >
+                Reset data demo
+              </button>
+            )}
+          </>
+        }
+      />
 
       {pesan && (
         <p role="status" className="rounded-xl border border-aksen/35 bg-aksen-muda p-3.5 text-sm font-semibold text-aksen">

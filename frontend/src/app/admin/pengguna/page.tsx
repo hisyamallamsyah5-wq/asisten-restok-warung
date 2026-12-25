@@ -2,6 +2,7 @@
 
 import { HasilSimpan, input, JudulHalaman, judulBagian, panel, utama } from "@/components/admin/KontrolForm";
 import StatusData from "@/components/admin/StatusData";
+import Muncul from "@/components/tampilan/Muncul";
 import { useDataAdmin } from "@/hooks/useDataAdmin";
 import { useSimpan } from "@/hooks/useSimpan";
 import { api } from "@/lib/api";
@@ -14,7 +15,7 @@ export default function PenggunaPage() {
     <main className="space-y-5">
       <JudulHalaman judul="Akun kasir" deskripsi="Tambahkan akun untuk petugas kasir di warung ini." />
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <section className={panel}>
+        <Muncul as="section" gaya="naik" className={panel}>
           <h2 className={judulBagian}>Tambah kasir</h2>
           {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && <p className="mt-2 text-sm text-aksen">Versi demo lomba. Jangan masukkan data asli.</p>}
           <form className="mt-4" onSubmit={(event) => {
@@ -39,8 +40,8 @@ export default function PenggunaPage() {
               <button type="submit" className={utama}>{sibuk ? "Menyimpan…" : "Tambah kasir"}</button>
             </fieldset>
           </form>
-        </section>
-        <section className={panel}>
+        </Muncul>
+        <Muncul as="section" gaya="naik" tunda={0.05} className={panel}>
           <h2 className={judulBagian}>Pengguna warung</h2>
           {!daftar.data ? <StatusData error={daftar.error} cobaLagi={daftar.muatUlang} memuat="Memuat akun…" /> :
             <ul className="mt-3 divide-y divide-garis">
@@ -52,7 +53,7 @@ export default function PenggunaPage() {
                 </li>
               ))}
             </ul>}
-        </section>
+        </Muncul>
       </div>
     </main>
   );

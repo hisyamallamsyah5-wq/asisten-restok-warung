@@ -1,10 +1,17 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import GambarProduk from "@/components/tampilan/GambarProduk";
 import AngkaBergerak from "@/components/tampilan/AngkaBergerak";
+import { useBisaAnimasi } from "@/hooks/useBisaAnimasi";
 import { api, ErrorApi } from "@/lib/api";
 import { objek } from "@/lib/asisten";
 import { formatRupiah } from "@/lib/format";
 import type { AksiTertunda, ItemPesanan } from "@/lib/types";
+
+function jumlahValid(nilai: string): boolean {
+  const bersih = nilai.trim();
+  if (!/^[1-9]\d*$/.test(bersih)) return false;
+  return Number.isSafeInteger(Number(bersih));
+}
 
 function barangPesanan(nilai: unknown): nilai is ItemPesanan {
   const item = objek(nilai);
@@ -13,6 +20,7 @@ function barangPesanan(nilai: unknown): nilai is ItemPesanan {
 }
 
 export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertunda; lanjutkan: () => void }) {
+  const gerak = useBisaAnimasi();
   const argumen = objek(aksi.argumen) ?? {};
   const pesanan = aksi.tool === "kirim_pesanan";
   const items = Array.isArray(argumen.items) ? argumen.items.filter(barangPesanan) : [];
@@ -30,12 +38,27 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
   const [jumlah, aturJumlah] = useState<Record<string, string>>({});
   const [alasan, aturAlasan] = useState("");
   const [memproses, aturMemproses] = useState(false);
+  const [melipat, aturMelipat] = useState(false);
   const [diputuskan, aturDiputuskan] = useState(false);
   const [pesan, aturPesan] = useState("");
   const terkunci = useRef(false);
+  const timerLipat = useRef<number | null>(null);
   const inputAlasan = useRef<HTMLTextAreaElement>(null);
-  const subtotal = items.reduce((nilai, item) =>
-    nilai + (mode === "ubah" ? Number(jumlah[item.produk_id] ?? item.jumlah) : item.jumlah) * item.harga_beli, 0);
+
+  useEffect(() => {
+    return () => {
+      if (timerLipat.current !== null) {
+        window.clearTimeout(timerLipat.current);
+      }
+    };
+  }, []);
+  const semuaJumlahValid = mode !== "ubah" || items.every((item) => jumlahValid(jumlah[item.produk_id] ?? String(item.jumlah)));
+  const subtotal = items.reduce((nilai, item) => {
+    if (mode !== "ubah") return nilai + item.jumlah * item.harga_beli;
+    const teks = jumlah[item.produk_id] ?? String(item.jumlah);
+    const angka = jumlahValid(teks) ? Number(teks) : 0;
+    return nilai + angka * item.harga_beli;
+  }, 0);
   const total = ongkir === null ? null : subtotal + ongkir;
   const nonaktif = memproses || diputuskan || aksi.status !== "menunggu";
 
@@ -55,6 +78,10 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
       return;
     }
     if (!tolak && !lengkap) return;
+    if (mode === "ubah" && !semuaJumlahValid) {
+      aturPesan("Jumlah setiap barang harus bilangan bulat minimal 1.");
+      return;
+    }
 
     terkunci.current = true;
     aturMemproses(true);
@@ -70,7 +97,15 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(isi),
       });
-      lanjutkan();
+      if (!tolak && gerak) {
+        aturMelipat(true);
+        timerLipat.current = window.setTimeout(() => {
+          timerLipat.current = null;
+          lanjutkan();
+        }, 740);
+      } else {
+        lanjutkan();
+      }
     } catch (gagal) {
       aturPesan(gagal instanceof Error ? gagal.message : "Keputusan gagal disimpan");
       aturDiputuskan(gagal instanceof ErrorApi && gagal.status === 409);
@@ -80,12 +115,28 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
   }
 
   return (
-    <section
-      id="persetujuan-asisten"
-      tabIndex={-1}
-      aria-labelledby="judul-persetujuan"
-      className="kartu min-w-0 scroll-mt-6 overflow-hidden border-aksen/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
-    >
+    <div className={`relative ${melipat ? "pointer-events-none" : ""}`}>
+      {melipat && (
+        <div
+          aria-hidden="true"
+          className="kardus-masuk pointer-events-none absolute inset-x-0 top-6 z-20 flex justify-center"
+        >
+          <div className="flex items-center gap-2 rounded-xl border border-aksen bg-[#12100a] px-3.5 py-2 text-xs font-extrabold text-aksen">
+            <svg viewBox="0 0 28 28" className="size-6">
+              <polygon points="4,11 14,16 14,25 4,20" fill="#eab308" stroke="#0a0a0c" strokeWidth="1" />
+              <polygon points="14,16 24,11 24,20 14,25" fill="#a16207" stroke="#0a0a0c" strokeWidth="1" />
+              <polygon points="14,6 24,11 14,16 4,11" fill="#fde047" stroke="#0a0a0c" strokeWidth="1" />
+            </svg>
+            Pesanan masuk ke rak
+          </div>
+        </div>
+      )}
+      <section
+        id="persetujuan-asisten"
+        tabIndex={-1}
+        aria-labelledby="judul-persetujuan"
+        className={`kartu min-w-0 scroll-mt-6 overflow-hidden border-aksen/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen ${melipat ? "kartu-lipat" : ""}`}
+      >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-garis bg-aksen-muda px-5 py-5 text-tinta">
         <h2 id="judul-persetujuan" className="font-judul text-lg font-bold sm:text-xl">
           {pesanan ? "Kirim pesanan stok" : "Ubah harga jual"}
@@ -149,6 +200,11 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
                 <dd className={`mt-0.5 font-bold wrap-anywhere ${budget >= total ? "text-sukses" : "text-bahaya"}`}>{formatRupiah(budget - total)}</dd>
               </div>}
             </dl>
+            {mode === "ubah" && !semuaJumlahValid && (
+              <p role="alert" className="rounded-xl border border-rose-900/70 bg-bahaya-latar p-3 text-xs font-semibold text-bahaya">
+                Jumlah setiap barang harus bilangan bulat minimal 1.
+              </p>
+            )}
             {mode === "ubah" && <p className="text-xs text-redup">Pratinjau jumlah. Total final dihitung ulang server saat Anda menyetujui.</p>}
           </>
         ) : (
@@ -187,7 +243,7 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
           {mode !== null && <button type="button" disabled={nonaktif} onClick={() => ubahMode(null)} className="tombol-kedua">Batal</button>}
           <button
             type="submit"
-            disabled={nonaktif || (mode !== "tolak" && !lengkap)}
+            disabled={nonaktif || (mode !== "tolak" && !lengkap) || (mode === "ubah" && !semuaJumlahValid)}
             className={mode === "tolak"
               ? "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-rose-700 px-4 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 hover:bg-rose-600 active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bahaya disabled:opacity-45"
               : "tombol-utama"}
@@ -196,6 +252,7 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
           </button>
         </div>
       </form>
-    </section>
+      </section>
+    </div>
   );
 }

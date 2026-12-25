@@ -216,6 +216,23 @@ main, section, article, aside {
   vector-effect: non-scaling-stroke;
 }
 
+/* Tipografi brutalist khusus landing page (Archivo Black + JetBrains Mono) */
+.landing-brutalist {
+  --font-judul: var(--font-archivo-black), "Archivo Black", "Bricolage Grotesque", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.landing-brutalist :is(h1, h2, .font-judul) {
+  font-family: var(--font-judul);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.landing-brutalist :is(.font-mono, nav a, .tombol-utama, .tombol-kedua) {
+  font-family: var(--font-mono);
+  letter-spacing: 0.015em;
+}
+
 @utility kolom {
   display: block;
   min-height: 2.85rem;
@@ -282,6 +299,96 @@ main, section, article, aside {
 
 .titik-ketik > span:nth-child(2) { animation-delay: 140ms; }
 .titik-ketik > span:nth-child(3) { animation-delay: 280ms; }
+
+/* Pikap kerja Asisten (khusus transform & opacity, GPU-composited) */
+@keyframes pikap-goyang {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes pikap-muatan {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes pikap-jalan {
+  from { transform: translateX(0); }
+  to { transform: translateX(-20px); }
+}
+
+.pikap-goyang {
+  animation: pikap-goyang 420ms ease-in-out infinite;
+}
+
+.pikap-muatan {
+  animation: pikap-muatan 420ms ease-in-out 70ms infinite;
+}
+
+.pikap-jalan {
+  animation: pikap-jalan 480ms linear infinite;
+}
+
+/* Pikap halaman login/daftar: 100% CSS transform (0 JS, GPU-composited, loop mulus) */
+@keyframes auth-latar-geser {
+  from { transform: translateX(0); }
+  to { transform: translateX(-520px); }
+}
+
+@keyframes auth-marka-geser {
+  from { transform: translateX(0); }
+  to { transform: translateX(-28px); }
+}
+
+@keyframes auth-pikap-roda {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes auth-pikap-goyang {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+
+.auth-latar-geser {
+  animation: auth-latar-geser 12s linear infinite;
+  will-change: transform;
+}
+
+.auth-marka-geser {
+  animation: auth-marka-geser 0.65s linear infinite;
+  will-change: transform;
+}
+
+.auth-pikap-roda {
+  animation: auth-pikap-roda 0.85s linear infinite;
+}
+
+.auth-pikap-goyang {
+  animation: auth-pikap-goyang 380ms ease-in-out infinite;
+}
+
+/* Animasi kartu persetujuan melipat + kardus masuk rak (< 900ms, transform & opacity saja) */
+@keyframes kartu-lipat {
+  0% { transform: perspective(900px) rotateX(0deg) scale(1); opacity: 1; }
+  65% { transform: perspective(900px) rotateX(-64deg) scale(0.95); opacity: 0.4; }
+  100% { transform: perspective(900px) rotateX(-78deg) scale(0.92); opacity: 0; }
+}
+
+@keyframes kardus-masuk {
+  0% { transform: translateY(18px) scale(0.8); opacity: 0; }
+  35% { transform: translateY(-4px) scale(1.05); opacity: 1; }
+  80% { transform: translateY(-14px) scale(0.92); opacity: 1; }
+  100% { transform: translateY(-22px) scale(0.75); opacity: 0; }
+}
+
+.kartu-lipat {
+  transform-origin: top center;
+  animation: kartu-lipat 720ms var(--halus) forwards;
+}
+
+.kardus-masuk {
+  animation: kardus-masuk 720ms var(--halus) forwards;
+}
 
 dialog[open] {
   animation: dialog-masuk 200ms var(--halus);

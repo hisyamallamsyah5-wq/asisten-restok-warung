@@ -96,10 +96,19 @@ export default function FormProduk(properti: Properti) {
       const nilai = data.get(nama);
       return typeof nilai === "string" && nilai.trim() ? Number(nilai) : NaN;
     }
+    const rawHargaJual = data.get("harga_jual");
+    if (typeof rawHargaJual !== "string" || !rawHargaJual.trim()) {
+      aturPesan("Harga jual wajib diisi dan harus lebih dari Rp0.");
+      return;
+    }
     const isi = { harga_jual: angka("harga_jual"), harga_beli_terakhir: angka("harga_beli_terakhir"), stok_minimum: angka("stok_minimum") };
     const stok = properti.mode === "tambah" ? angka("stok") : 0;
     if ([...Object.values(isi), stok].some((nilai) => !Number.isSafeInteger(nilai) || nilai < 0)) {
       aturPesan("Harga dan stok harus berupa bilangan bulat minimal 0.");
+      return;
+    }
+    if (isi.harga_jual <= 0) {
+      aturPesan("Harga jual harus lebih dari Rp0.");
       return;
     }
     terkunci.current = true;
@@ -145,7 +154,7 @@ export default function FormProduk(properti: Properti) {
             />
           )}
           <div className="grid gap-3 sm:grid-cols-2">
-            <label>Harga jual<input name="harga_jual" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.harga_jual ?? 0} className="kolom mt-1.5 tabular-nums" /></label>
+            <label>Harga jual<input name="harga_jual" type="number" min={1} step={1} inputMode="numeric" placeholder="Contoh: 18000" defaultValue={produk ? produk.harga_jual : ""} className="kolom mt-1.5 tabular-nums" /></label>
             <label>Harga beli terakhir<input name="harga_beli_terakhir" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.harga_beli_terakhir ?? 0} className="kolom mt-1.5 tabular-nums" /></label>
             {properti.mode === "tambah" && <label>Stok awal<input name="stok" type="number" min={0} step={1} inputMode="numeric" defaultValue={0} className="kolom mt-1.5 tabular-nums" /></label>}
             <label>Stok minimum<input name="stok_minimum" type="number" min={0} step={1} inputMode="numeric" defaultValue={produk?.stok_minimum ?? 0} className="kolom mt-1.5 tabular-nums" /></label>

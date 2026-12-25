@@ -56,7 +56,7 @@ test("menampilkan pesan 400 dari server setelah jumlah diubah", async () => {
   const kirim = vi.fn();
   server.use(handlerKeputusan("setujui", async (request) => {
     kirim(await request.json());
-    return HttpResponse.json({ error: "Validasi: jumlah harus lebih dari 0" }, { status: 400 });
+    return HttpResponse.json({ error: "Validasi: jumlah melebihi batas" }, { status: 400 });
   }));
   const pengguna = userEvent.setup();
   render(<KartuPersetujuan aksi={aksi} lanjutkan={vi.fn()} />);
@@ -64,10 +64,34 @@ test("menampilkan pesan 400 dari server setelah jumlah diubah", async () => {
   await pengguna.click(screen.getByRole("button", { name: "Ubah jumlah" }));
   const input = screen.getByLabelText("Jumlah Beras Medium");
   await pengguna.clear(input);
-  await pengguna.type(input, "0");
+  await pengguna.type(input, "1");
   await pengguna.click(screen.getByRole("button", { name: "Setujui" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Validasi: jumlah harus lebih dari 0");
-  expect(kirim).toHaveBeenCalledWith({ jumlah: [{ produk_id: "beras", jumlah: 0 }] });
+  expect(await screen.findByRole("alert")).toHaveTextContent("Validasi: jumlah melebihi batas");
+  expect(kirim).toHaveBeenCalledWith({ jumlah: [{ produk_id: "beras", jumlah: 1 }] });
+});
+
+test("menonaktifkan Setujui jika jumlah kosong, nol, atau desimal", async () => {
+  const pengguna = userEvent.setup();
+  render(<KartuPersetujuan aksi={aksi} lanjutkan={vi.fn()} />);
+
+  await pengguna.click(screen.getByRole("button", { name: "Ubah jumlah" }));
+  const input = screen.getByLabelText("Jumlah Beras Medium");
+  const setujui = screen.getByRole("button", { name: "Setujui" });
+
+  await pengguna.clear(input);
+  expect(setujui).toBeDisabled();
+  expect(screen.getByRole("alert")).toHaveTextContent("bilangan bulat minimal 1");
+
+  await pengguna.type(input, "0");
+  expect(setujui).toBeDisabled();
+
+  await pengguna.clear(input);
+  await pengguna.type(input, "1.5");
+  expect(setujui).toBeDisabled();
+
+  await pengguna.clear(input);
+  await pengguna.type(input, "12");
+  expect(setujui).toBeEnabled();
 });
 
 test("pesanan tanpa anggaran tetap bisa disetujui", () => {

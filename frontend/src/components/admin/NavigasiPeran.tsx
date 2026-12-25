@@ -13,7 +13,9 @@ export default function NavigasiPeran({ peran }: { peran: "penyalur" | "pengelol
   const sesi = useContext(KonteksSesi);
   const path = usePathname();
   const { hasil, sibuk, simpan } = useSimpan();
-  const tujuan = peran === "penyalur" ? [["/agen", "Profil"], ["/agen/harga", "Harga barang"]] : [];
+  const tujuan = peran === "penyalur"
+    ? [["/agen", "Beranda"], ["/agen/profil", "Profil"], ["/agen/harga", "Harga barang"]]
+    : [];
   return (
     <div className="border-b border-garis bg-permukaan text-tinta">
       <nav aria-label="Navigasi akun" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">

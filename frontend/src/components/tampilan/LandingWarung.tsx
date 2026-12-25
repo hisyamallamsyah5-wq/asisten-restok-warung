@@ -176,7 +176,7 @@ export default function LandingWarung() {
                   href={`#${item.id}`}
                   aria-current={aktif ? "location" : undefined}
                   onClick={() => aturBagianAktif(item.id)}
-                  className={`relative rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                  className={`relative isolate rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
                     aktif ? "text-aksen" : "text-redup hover:text-tinta"
                   }`}
                 >
@@ -186,16 +186,16 @@ export default function LandingWarung() {
                         layoutId="nav-beranda-aktif"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                         aria-hidden="true"
-                        className="absolute inset-0 -z-10 rounded-full border border-aksen/25 bg-halus"
+                        className="absolute inset-0 z-0 rounded-full border border-aksen/25 bg-halus"
                       />
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-0 -z-10 rounded-full border border-aksen/25 bg-halus"
+                        className="absolute inset-0 z-0 rounded-full border border-aksen/25 bg-halus"
                       />
                     )
                   )}
-                  {item.label}
+                  <span className="relative z-10">{item.label}</span>
                 </a>
               );
             })}
@@ -460,7 +460,7 @@ export default function LandingWarung() {
                   type="button"
                   aria-selected={aktif}
                   onClick={() => aturPeranAktif(id)}
-                  className={`relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen ${aktif ? "text-di-aksen" : "text-redup hover:bg-halus hover:text-tinta"}`}
+                  className={`relative isolate inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen ${aktif ? "text-di-aksen" : "text-redup hover:bg-halus hover:text-tinta"}`}
                 >
                   {aktif && (
                     gerak ? (
@@ -468,14 +468,14 @@ export default function LandingWarung() {
                         layoutId="tab-peran-landing"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                         aria-hidden="true"
-                        className="absolute inset-0 -z-10 rounded-xl bg-aksen"
+                        className="absolute inset-0 z-0 rounded-xl bg-aksen"
                       />
                     ) : (
-                      <span aria-hidden="true" className="absolute inset-0 -z-10 rounded-xl bg-aksen" />
+                      <span aria-hidden="true" className="absolute inset-0 z-0 rounded-xl bg-aksen" />
                     )
                   )}
-                  <Ikon className="size-4" />
-                  {label}
+                  <Ikon className="relative z-10 size-4" />
+                  <span className="relative z-10">{label}</span>
                 </button>
               );
             })}

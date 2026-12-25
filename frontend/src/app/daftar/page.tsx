@@ -70,15 +70,15 @@ export default function DaftarPage() {
           <Link href="/daftar/agen" className="tautan-garis">Daftar sebagai Agen</Link>
         </PengenalWarung>
 
-        <section className="flex flex-col justify-center bg-permukaan p-6 sm:p-10">
-          <nav aria-label="Pilih halaman akun" className="mb-6 inline-flex self-start rounded-full border border-garis bg-latar p-1 text-xs font-bold">
-            <Link href="/login" className="rounded-full px-3.5 py-1.5 text-redup transition-colors hover:text-tinta">
+        <section className="flex flex-col justify-center bg-permukaan p-5 sm:p-10">
+          <nav aria-label="Pilih halaman akun" className="mb-5 grid w-full grid-cols-3 rounded-full border border-garis bg-latar p-1 text-center text-xs font-bold sm:mb-6 sm:inline-flex sm:w-auto sm:self-start">
+            <Link href="/login" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
               Masuk
             </Link>
-            <Link href="/daftar" aria-current="page" className="rounded-full bg-aksen px-3.5 py-1.5 text-di-aksen">
+            <Link href="/daftar" aria-current="page" className="rounded-full bg-aksen px-2.5 py-1.5 text-di-aksen sm:px-3.5">
               Daftar warung
             </Link>
-            <Link href="/daftar/agen" className="rounded-full px-3.5 py-1.5 text-redup transition-colors hover:text-tinta">
+            <Link href="/daftar/agen" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
               Daftar Agen
             </Link>
           </nav>

@@ -218,6 +218,9 @@ export default function PerjalananRestok() {
 
       const getDistance = () => Math.max(0, lintasan.scrollWidth - window.innerWidth);
 
+      let arah = 1;
+      const svgPikap = pikap.querySelector<SVGSVGElement>("svg");
+
       // Master horizontal tween (persis pola GoalJourney)
       const scrollTween = gsap.to(lintasan, {
         x: () => -getDistance(),
@@ -235,6 +238,16 @@ export default function PerjalananRestok() {
             if (langkahRef.current !== idx) {
               langkahRef.current = idx;
               aturLangkahAktif(idx);
+            }
+            if (svgPikap && self.direction !== 0 && self.direction !== arah) {
+              arah = self.direction;
+              gsap.to(svgPikap, {
+                scaleX: arah,
+                duration: 0.28,
+                ease: "power2.out",
+                transformOrigin: "50% 50%",
+                overwrite: "auto",
+              });
             }
           },
         },
@@ -368,6 +381,8 @@ export default function PerjalananRestok() {
       const pikap = pikapRef.current;
       if (!gulir || !lintasan || !pikap) return;
 
+      let arah = 1;
+      const svgPikap = pikap.querySelector<SVGSVGElement>("svg");
       const rodaBelakang = pikap.querySelector<SVGGElement>('[data-roda="50"]');
       const rodaDepan = pikap.querySelector<SVGGElement>('[data-roda="154"]');
       const bodi = pikap.querySelector<SVGGElement>("[data-bodi]");
@@ -386,6 +401,16 @@ export default function PerjalananRestok() {
             if (langkahRef.current !== idx) {
               langkahRef.current = idx;
               aturLangkahAktif(idx);
+            }
+            if (svgPikap && self.direction !== 0 && self.direction !== arah) {
+              arah = self.direction;
+              gsap.to(svgPikap, {
+                scaleX: arah,
+                duration: 0.25,
+                ease: "power2.out",
+                transformOrigin: "50% 50%",
+                overwrite: "auto",
+              });
             }
           },
         },
@@ -525,55 +550,55 @@ export default function PerjalananRestok() {
 
         {/* Area scroll horizontal utama (300vw di desktop, geser halus di HP) */}
         <div className="relative flex-1">
-          {/* Latar jauh parallax (desktop) */}
+          {/* Latar jauh parallax (desktop), rata tepat di garis atas jalan (76px) */}
           <div
             ref={latarRef}
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-[72px] left-0 hidden h-[28%] w-max text-krem opacity-25 md:flex"
+            className="pointer-events-none absolute bottom-[76px] left-0 hidden h-[28%] w-max text-krem opacity-25 md:flex"
           >
             {Array.from({ length: 5 }, (_, i) => <LatarJauh key={i} className="h-full w-auto" />)}
           </div>
 
           <div
             ref={gulirRef}
-            className={`h-full overflow-x-auto overflow-y-hidden pb-2 [scrollbar-width:thin] ${
+            className={`h-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden pb-2 [scrollbar-width:thin] md:snap-none ${
               gerak ? "md:overflow-visible md:pb-0" : ""
             }`}
           >
             <div
               ref={lintasanRef}
-              className="relative flex h-[430px] w-[300vw] flex-nowrap items-stretch sm:h-[460px] md:h-full"
+              className="relative flex h-[500px] w-[300vw] flex-nowrap items-stretch sm:h-[520px] md:h-full"
             >
               {PEMBERHENTIAN.map((item, idx) => (
                 <div
                   key={item.nama}
                   data-slide={idx}
-                  className="relative flex h-full w-screen min-w-[100vw] shrink-0 flex-col justify-between px-5 pt-6 pb-20 sm:px-10 md:flex-row md:items-center md:justify-between md:gap-10 md:px-16 md:pb-24 lg:px-24"
+                  className="relative flex h-full w-screen min-w-[100vw] shrink-0 snap-center flex-col justify-between px-5 pt-5 pb-[56px] sm:px-10 md:flex-row md:items-end md:justify-between md:gap-10 md:px-16 md:pb-[76px] lg:px-24"
                 >
                   {/* Watermark angka besar parallax di latar belakang */}
                   <span
                     data-watermark=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 font-mono text-[38vw] leading-none font-black text-krem/[0.04] select-none md:right-16 md:text-[26vw]"
+                    className="pointer-events-none absolute right-5 top-10 font-mono text-[32vw] leading-none font-black text-krem/[0.04] select-none md:right-16 md:top-1/2 md:-translate-y-1/2 md:text-[26vw]"
                   >
                     {item.nomor}
                   </span>
 
                   {/* Kolom kiri: judul besar + deskripsi ringkas + tautan tujuan */}
-                  <div data-teks="" className="relative z-20 max-w-lg space-y-3 md:space-y-4">
-                    <span className="inline-block rounded-full border border-aksen/40 bg-aksen-muda px-3 py-1 font-mono text-[11px] font-extrabold tracking-wider text-aksen uppercase">
+                  <div data-teks="" className="relative z-20 max-w-lg space-y-2 md:self-center md:space-y-4 md:pb-6">
+                    <span className="inline-block rounded-full border border-aksen/40 bg-aksen-muda px-3 py-0.5 font-mono text-[11px] font-extrabold tracking-wider text-aksen uppercase">
                       Langkah {item.nomor}
                     </span>
-                    <h3 className="font-judul text-4xl leading-[1.02] font-extrabold tracking-[-0.03em] text-tinta sm:text-5xl lg:text-6xl">
+                    <h3 className="font-judul text-3xl leading-[1.04] font-extrabold tracking-[-0.03em] text-tinta sm:text-5xl lg:text-6xl">
                       {item.nama}
                     </h3>
-                    <p className="font-judul text-lg font-bold text-aksen sm:text-xl">
+                    <p className="font-judul text-base font-bold text-aksen sm:text-xl">
                       {item.subjudul}
                     </p>
-                    <p className="max-w-md text-sm leading-relaxed text-redup sm:text-base">
+                    <p className="max-w-md text-xs leading-relaxed text-redup sm:text-base">
                       {item.deskripsi}
                     </p>
-                    <div className="pt-1">
+                    <div className="pt-0.5">
                       <a
                         href={item.href}
                         onFocus={() => keLangkah(idx, true)}
@@ -585,10 +610,10 @@ export default function PerjalananRestok() {
                     </div>
                   </div>
 
-                  {/* Kolom kanan: ilustrasi garis menyatu langsung di panggung tanpa kotak kartu */}
+                  {/* Kolom kanan: ilustrasi garis rata tepat di garis atas jalan tanpa kotak kartu */}
                   <div
                     data-visual=""
-                    className="relative z-10 mt-auto flex h-44 w-full items-end justify-end sm:h-52 md:mt-0 md:h-[min(48vh,360px)] md:w-[46%] md:justify-center"
+                    className="relative z-10 mt-auto flex h-44 w-full items-end justify-center sm:h-52 md:mt-0 md:h-[min(48vh,360px)] md:w-[46%]"
                   >
                     <item.Ilustrasi className="h-full w-auto max-w-full text-krem/85" />
                   </div>

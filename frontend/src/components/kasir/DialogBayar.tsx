@@ -112,16 +112,18 @@ export default function DialogBayar({ keranjang, tutup, selesai }: PropertiDialo
                   { label: "Uang pas", nominal: keranjang.total },
                   { label: formatRupiah(50000), nominal: 50000 },
                   { label: formatRupiah(100000), nominal: 100000 },
-                ].map(({ label, nominal }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => { aturTunai(String(nominal)); aturPesan(""); }}
-                    className="tombol-kedua text-xs sm:text-sm"
-                  >
-                    {label}
-                  </button>
-                ))}
+                ]
+                  .filter(({ nominal }) => nominal >= keranjang.total)
+                  .map(({ label, nominal }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => { aturTunai(String(nominal)); aturPesan(""); }}
+                      className="tombol-kedua text-xs sm:text-sm"
+                    >
+                      {label}
+                    </button>
+                  ))}
               </div>
             </div>
           )}

@@ -16,16 +16,9 @@ export default function GridProduk({ produk, items, tambah }: PropertiGrid) {
       {produk.map((barang, urutan) => {
         const diKeranjang = items.find((item) => item.produk.id === barang.id)?.jumlah ?? 0;
         const menipis = barang.stok <= barang.stok_minimum;
-        return (
-          <Muncul
-            as="li"
-            anak
-            tunda={Math.min(urutan * 0.03, 0.12)}
-            layout="position"
-            gaya="skala"
-            key={barang.id}
-            className={`kartu flex min-w-0 flex-col overflow-hidden p-3 transition-transform duration-150 hover:-translate-y-0.5 sm:p-4 ${diKeranjang > 0 ? "border-aksen/60" : ""}`}
-          >
+        const kelasKartu = `kartu flex min-w-0 flex-col overflow-hidden p-3 transition-transform duration-150 hover:-translate-y-0.5 sm:p-4 ${diKeranjang > 0 ? "border-aksen/60" : ""}`;
+        const isiKartu = (
+          <>
             <div className="mb-3 overflow-hidden rounded-xl">
               <GambarProduk
                 kunci={barang.katalog_id}
@@ -61,6 +54,25 @@ export default function GridProduk({ produk, items, tambah }: PropertiGrid) {
             >
               {barang.stok === 0 ? "Habis" : diKeranjang > 0 ? `Tambah (${diKeranjang})` : "+ Tambah"}
             </button>
+          </>
+        );
+        if (urutan >= 8) {
+          return (
+            <li key={barang.id} className={kelasKartu}>
+              {isiKartu}
+            </li>
+          );
+        }
+        return (
+          <Muncul
+            as="li"
+            anak
+            tunda={urutan * 0.03}
+            gaya="skala"
+            key={barang.id}
+            className={kelasKartu}
+          >
+            {isiKartu}
           </Muncul>
         );
       })}

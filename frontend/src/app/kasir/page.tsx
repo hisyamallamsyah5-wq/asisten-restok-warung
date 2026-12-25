@@ -11,6 +11,7 @@ import { useBisaAnimasi } from "@/hooks/useBisaAnimasi";
 import { formatRupiah } from "@/lib/format";
 import { bacaFotoUntukBarang, inisialProduk } from "@/lib/gambar";
 import EmblemWarung from "@/components/EmblemWarung";
+import PanggungAdmin from "@/components/admin/PanggungAdmin";
 import StatusData from "@/components/admin/StatusData";
 import DialogBayar from "@/components/kasir/DialogBayar";
 import GridProduk from "@/components/kasir/GridProduk";
@@ -125,7 +126,7 @@ export default function KasirPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-latar font-warung text-tinta">
+    <div className="min-h-dvh overflow-x-clip bg-latar font-warung text-tinta">
       <header className="sticky top-0 z-20 border-b border-garis bg-permukaan">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -159,11 +160,11 @@ export default function KasirPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pt-5 pb-28 sm:px-6 sm:pt-7 md:pb-8">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-garis pb-4">
-          <div>
-            <h1 className="font-judul text-3xl font-extrabold tracking-tight text-tinta sm:text-4xl">Kasir</h1>
-            <p className="mt-1 text-sm text-redup">Ketuk barang untuk memasukkan ke keranjang, lalu selesaikan pembayaran.</p>
-          </div>
+        <div className="mb-5">
+          <PanggungAdmin
+            judul="Kasir"
+            deskripsi="Ketuk barang untuk memasukkan ke keranjang, lalu selesaikan pembayaran."
+          />
         </div>
 
         <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(19rem,35%)] lg:gap-6">
@@ -219,7 +220,7 @@ export default function KasirPage() {
 
           {!bukaKeranjang && (
             <div ref={panelKeranjang} className="hidden md:sticky md:top-20 md:block">
-              <Muncul gaya="kanan" tunda={0.04}>
+              <Muncul gaya="naik" tunda={0.04}>
                 <Keranjang keranjang={keranjang} ubah={ubahKeranjang} bayar={bayar} />
               </Muncul>
             </div>
@@ -256,10 +257,17 @@ export default function KasirPage() {
           key={terbang.id}
           aria-hidden="true"
           className="pointer-events-none fixed z-50 grid size-12 place-items-center overflow-hidden rounded-xl border border-aksen bg-aksen font-judul text-xs font-extrabold text-di-aksen"
-          style={{ left: terbang.x, top: terbang.y }}
-          initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-          animate={{ x: terbang.dx, y: terbang.dy, scale: 0.35, opacity: 0 }}
-          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          style={{ left: terbang.x, top: terbang.y, transformPerspective: 600 }}
+          initial={{ opacity: 1, x: 0, y: 0, scale: 1, rotateY: 0, rotateZ: 0 }}
+          animate={{
+            x: [0, terbang.dx * 0.45, terbang.dx],
+            y: [0, Math.min(0, terbang.dy) - 44, terbang.dy],
+            scale: [1, 0.92, 0.35],
+            rotateY: [0, 140, 260],
+            rotateZ: [0, -14, 16],
+            opacity: [1, 1, 0],
+          }}
+          transition={{ duration: 0.32, times: [0, 0.48, 1], ease: [0.22, 1, 0.36, 1] }}
           onAnimationComplete={() => aturTerbang((lama) => (lama?.id === terbang.id ? null : lama))}
         >
           {terbang.foto ? (
