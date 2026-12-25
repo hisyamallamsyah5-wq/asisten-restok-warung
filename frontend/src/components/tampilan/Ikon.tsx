@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-// Ikon SVG seragam (tanpa emoji) untuk navigasi, kasir, dasbor, dan Asisten.
+// Ikon SVG seragam (tanpa emoji, satu bobot garis) untuk seluruh aplikasi.
 type Properti = SVGProps<SVGSVGElement>;
 
 function Svg({ children, className = "size-5 shrink-0", ...lain }: Properti) {
@@ -81,6 +81,26 @@ export function IkonTambah(p: Properti) {
   return <Svg {...p}><path d="M12 5v14" /><path d="M5 12h14" /></Svg>;
 }
 
+export function IkonKurang(p: Properti) {
+  return <Svg {...p}><path d="M5 12h14" /></Svg>;
+}
+
 export function IkonStruk(p: Properti) {
   return <Svg {...p}><path d="M6 3h12v18l-2.5-1.6L13 21l-2.5-1.6L8 21l-2-1.6V3Z" /><path d="M9 8h6" /><path d="M9 12h6" /><path d="M9 16h3.5" /></Svg>;
+}
+
+export function IkonFoto(p: Properti) {
+  return <Svg {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="m21 15-4.5-4.5L9 18" /></Svg>;
+}
+
+export function IkonWarung(p: Properti) {
+  return <Svg {...p}><path d="M4 10h16l-1.5-5H5.5L4 10Z" /><path d="M5 10v9h14v-9" /><path d="M9.5 19v-5h5v5" /></Svg>;
+}
+
+export function IkonUlang(p: Properti) {
+  return <Svg {...p}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></Svg>;
+}
+
+export function IkonPutar(p: Properti) {
+  return <Svg {...p}><path d="M4 12a8 8 0 0 1 14.5-4.6" /><path d="M18.5 3.5v4h-4" /><path d="M20 12a8 8 0 0 1-14.5 4.6" /><path d="M5.5 20.5v-4h4" /></Svg>;
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import PengenalWarung from "@/components/tampilan/PengenalWarung";
+import Muncul from "@/components/tampilan/Muncul";
+import { IkonPanahKanan, IkonPeringatan } from "@/components/tampilan/Ikon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HasilSimpan, input, JudulHalaman, judulBagian, panel, sekunder, utama } from "@/components/admin/KontrolForm";
@@ -12,36 +15,65 @@ export default function DaftarAgenPage() {
   const router = useRouter();
   const { simpan, sibuk, hasil } = useSimpan();
   return (
-    <main className="min-h-dvh bg-latar px-4 py-5 font-warung sm:py-8">
-      <div className="mx-auto max-w-4xl space-y-4">
-        <JudulHalaman judul="Daftar sebagai Agen" deskripsi="Buat akun usaha untuk mengatur wilayah kirim dan harga barang." />
-        <section className={panel}>
-          <h2 className={judulBagian}>Data usaha</h2>
-          <p className="my-3 rounded-xl bg-aksen-muda p-3 text-sm font-semibold text-aksen">Versi demo lomba. Jangan masukkan data asli.</p>
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            void simpan(async () => {
-              const isi = { ...bacaProfil(form), password: String(form.get("password") ?? "") };
-              await api("/api/auth/daftar-agen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(isi) });
-              router.replace("/agen");
-            });
-          }}>
-            <fieldset disabled={sibuk} className="space-y-3 text-sm font-semibold">
-              <KolomProfil />
-              <label className="block sm:max-w-sm">Password
-                <input className={input} type="password" name="password" minLength={8} autoComplete="new-password" required aria-describedby="panjang-sandi" />
-              </label>
-              <p id="panjang-sandi" className="text-xs text-redup">Minimal 8 karakter</p>
-              <HasilSimpan hasil={hasil} />
-              <div className="flex flex-wrap gap-2">
-                <button className={utama} type="submit">{sibuk ? "Mendaftarkan…" : "Daftar sebagai Agen"}</button>
-                <Link href="/login" className={sekunder}>Sudah punya akun? Masuk</Link>
-              </div>
-            </fieldset>
-          </form>
-        </section>
-      </div>
+    <main className="latar-titik grid min-h-dvh place-items-center bg-latar px-4 py-6 font-warung text-tinta sm:py-10">
+      <Muncul gaya="skala" className="kartu mx-auto grid w-full max-w-6xl overflow-hidden shadow-[0_24px_80px_-32px_rgb(0_0_0/0.9)] md:grid-cols-[0.92fr_1.18fr]">
+        <PengenalWarung
+          judul="Jadi bagian dari rak warung."
+          deskripsi="Kelola harga barang dan wilayah kirim agar warung dapat membandingkan penawaran Anda."
+        >
+          <Link href="/login" className="tautan-garis">Sudah punya akun? Masuk</Link>
+          <Link href="/daftar" className="tautan-garis">Daftar warung baru</Link>
+        </PengenalWarung>
+
+        <div className="space-y-5 bg-permukaan p-6 sm:p-9">
+          <nav aria-label="Pilih halaman akun" className="inline-flex rounded-full border border-garis bg-latar p-1 text-xs font-bold">
+            <Link href="/login" className="rounded-full px-3.5 py-1.5 text-redup transition-colors hover:text-tinta">
+              Masuk
+            </Link>
+            <Link href="/daftar" className="rounded-full px-3.5 py-1.5 text-redup transition-colors hover:text-tinta">
+              Daftar warung
+            </Link>
+            <Link href="/daftar/agen" aria-current="page" className="rounded-full bg-aksen px-3.5 py-1.5 text-di-aksen">
+              Daftar Agen
+            </Link>
+          </nav>
+
+          <JudulHalaman judul="Daftar sebagai Agen" deskripsi="Buat akun usaha untuk mengatur wilayah kirim dan harga barang." />
+
+          <section className={panel}>
+            <h2 className={judulBagian}>Data usaha</h2>
+            <p className="my-3 flex items-center gap-2.5 rounded-xl border border-aksen/35 bg-aksen-muda px-3.5 py-2.5 text-xs font-semibold text-aksen sm:text-sm">
+              <IkonPeringatan className="size-4 shrink-0" />
+              <span>Versi demo lomba. Jangan masukkan data asli.</span>
+            </p>
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              void simpan(async () => {
+                const isi = { ...bacaProfil(form), password: String(form.get("password") ?? "") };
+                await api("/api/auth/daftar-agen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(isi) });
+                router.replace("/agen");
+              });
+            }}>
+              <fieldset disabled={sibuk} className="space-y-3 text-sm font-semibold">
+                <KolomProfil />
+                <label className="block sm:max-w-sm">Password
+                  <input className={input} type="password" name="password" minLength={8} autoComplete="new-password" required aria-describedby="panjang-sandi" />
+                </label>
+                <p id="panjang-sandi" className="text-xs text-redup">Minimal 8 karakter</p>
+                <HasilSimpan hasil={hasil} />
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button className={utama} type="submit">
+                    {sibuk ? "Mendaftarkan…" : "Daftar sebagai Agen"}
+                    {!sibuk && <IkonPanahKanan className="size-4" />}
+                  </button>
+                  <Link href="/login" className={sekunder}>Sudah punya akun? Masuk</Link>
+                </div>
+              </fieldset>
+            </form>
+          </section>
+        </div>
+      </Muncul>
     </main>
   );
 }

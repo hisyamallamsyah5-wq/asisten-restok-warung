@@ -6,6 +6,8 @@ import StatusData from "@/components/admin/StatusData";
 import LangkahAwalWarung from "@/components/admin/LangkahAwalWarung";
 import { KonteksSesi } from "@/components/PembatasPeran";
 import FormProduk from "@/components/produk/FormProduk";
+import GambarProduk from "@/components/tampilan/GambarProduk";
+import KeadaanKosong from "@/components/tampilan/KeadaanKosong";
 import Muncul from "@/components/tampilan/Muncul";
 import { IkonTambah } from "@/components/tampilan/Ikon";
 import { useDataAdmin } from "@/hooks/useDataAdmin";
@@ -18,7 +20,12 @@ export default function ProdukPage() {
   const { data, aturData, error, muatUlang } = useDataAdmin<Produk[]>("/api/produk");
   const [tindakan, aturTindakan] = useState<TindakanProduk | null>(null);
   const [pesan, aturPesan] = useState("");
+  const [cari, aturCari] = useState("");
+  const [kategori, aturKategori] = useState("");
   const [form, aturForm] = useState<"tambah" | Produk | null>(null);
+
+  const tersaring = data?.filter((item) => (!kategori || item.kategori === kategori) &&
+    item.nama.toLocaleLowerCase("id-ID").includes(cari.trim().toLocaleLowerCase("id-ID"))) ?? [];
 
   function bukaForm(mode: "tambah" | Produk) {
     aturPesan("");
@@ -89,6 +96,15 @@ export default function ProdukPage() {
         ? <FormProduk key="tambah" mode="tambah" simpan={simpan} batal={() => aturForm(null)} />
         : form && <FormProduk key={form.id} mode="ubah" produk={form} simpan={(isi) => simpan(isi, form)} batal={() => aturForm(null)} />}
 
+      {data && data.length > 0 && <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
+        <label className="sr-only" htmlFor="cari-produk">Cari produk</label>
+        <input id="cari-produk" type="search" className="kolom" placeholder="Cari produk" value={cari} onChange={(event) => aturCari(event.target.value)} />
+        <label className="sr-only" htmlFor="kategori-produk">Kategori produk</label>
+        <select id="kategori-produk" value={kategori} onChange={(event) => aturKategori(event.target.value)} className="kolom">
+          <option value="">Semua kategori</option>
+          {[...new Set(data.map((item) => item.kategori))].map((jenis) => <option key={jenis}>{jenis}</option>)}
+        </select>
+      </div>}
       {data === null ? (
         <StatusData error={error} cobaLagi={muatUlang} memuat="Memuat produk…" />
       ) : data.length === 0 ? (
@@ -106,11 +122,14 @@ export default function ProdukPage() {
               </tr>
             </thead>
             <tbody role="rowgroup" className="block divide-y divide-garis md:table-row-group">
-              {data.map((produk) => (
+              {tersaring.map((produk) => (
                 <tr key={produk.id} role="row" className="grid grid-cols-3 gap-2 p-4 transition-colors hover:bg-halus/55 md:table-row">
                   <th role="rowheader" scope="row" className="col-span-3 md:px-5 md:py-3.5">
-                    <span className="block font-bold text-tinta">{produk.nama}</span>
-                    <span className="block text-xs font-medium text-redup">{produk.kategori}</span>
+                    <div className="flex items-center gap-3">
+                      <GambarProduk kunci={produk.katalog_id} nama={produk.nama} kategori={produk.kategori} ukuran={52} className="rounded-xl" />
+                      <div><span className="block font-bold text-tinta">{produk.nama}</span>
+                        <span className="block text-xs font-medium text-redup">{produk.kategori}</span></div>
+                    </div>
                   </th>
                   <td role="cell" className="md:px-3 md:py-3.5">
                     <span aria-hidden="true" className="block pb-1 text-xs font-medium text-redup md:hidden">Stok</span>
@@ -158,6 +177,7 @@ export default function ProdukPage() {
               ))}
             </tbody>
           </table>
+          {tersaring.length === 0 && <KeadaanKosong judul="Produk tidak ditemukan">Coba kata pencarian atau kategori lain.</KeadaanKosong>}
         </Muncul>
       )}
 

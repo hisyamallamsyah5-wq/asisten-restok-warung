@@ -18,23 +18,23 @@
 
 :root {
   color-scheme: dark;
-  --background: #0b0b0c;
+  --background: #0a0a0c;
   --foreground: #f4f4f5;
   --halus: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-latar: #0b0b0c;
-  --color-permukaan: #151512;
-  --color-halus: #22221c;
-  --color-garis: #33332b;
+  --color-latar: #0a0a0c;
+  --color-permukaan: #141416;
+  --color-halus: #1d1d21;
+  --color-garis: #2b2b32;
   --color-tinta: #f4f4f5;
-  --color-redup: #b3b1a5;
+  --color-redup: #a8a8b3;
   --color-aksen: #facc15;
   --color-aksen-gelap: #eab308;
-  --color-di-aksen: #0b0b0c;
-  --color-aksen-muda: #29230b;
-  --color-krem: #fff4d6;
+  --color-di-aksen: #0a0a0c;
+  --color-aksen-muda: #28220c;
+  --color-krem: #fff8e7;
   --color-sukses: #86efac;
   --color-bahaya: #fb7185;
   --color-bahaya-latar: #2c1219;
@@ -53,15 +53,30 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-warung);
+  line-height: 1.6;
+  caret-color: #facc15;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
   background: #facc15;
-  color: #0b0b0c;
+  color: #0a0a0c;
 }
 
-/* ---------- Komponen dasar (gelap tajam ala motion.dev, GPU composited) ---------- */
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+
+button:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 2px solid #facc15;
+  outline-offset: 3px;
+}
+
+main, section, article, aside {
+  min-width: 0;
+}
+
+/* ---------- Komponen dasar (Editorial Gelap Tajam, 60fps GPU composited) ---------- */
 
 @utility tombol-utama {
   display: inline-flex;
@@ -72,21 +87,17 @@ body {
   gap: 0.5rem;
   border-radius: 0.75rem;
   background: #facc15;
-  padding-inline: 1.1rem;
+  padding-inline: 1.15rem;
   font-size: 0.875rem;
   font-weight: 800;
-  color: #0b0b0c;
-  transition: transform 180ms var(--halus), opacity 180ms ease;
+  color: #0a0a0c;
+  transition: transform 150ms var(--halus), background-color 150ms ease;
   &:hover:not(:disabled) {
     background: #fde047;
     transform: translateY(-1px);
   }
   &:active:not(:disabled) {
     transform: scale(0.97);
-  }
-  &:focus-visible {
-    outline: 2px solid #facc15;
-    outline-offset: 2px;
   }
   &:disabled {
     cursor: default;
@@ -108,7 +119,7 @@ body {
   font-size: 0.875rem;
   font-weight: 600;
   color: #f4f4f5;
-  transition: transform 180ms var(--halus), opacity 180ms ease;
+  transition: transform 150ms var(--halus), border-color 150ms ease, background-color 150ms ease;
   &:hover:not(:disabled) {
     border-color: #52525b;
     background: #24242b;
@@ -116,10 +127,6 @@ body {
   }
   &:active:not(:disabled) {
     transform: scale(0.97);
-  }
-  &:focus-visible {
-    outline: 2px solid #facc15;
-    outline-offset: 2px;
   }
   &:disabled {
     cursor: default;
@@ -141,7 +148,7 @@ body {
   font-size: 0.875rem;
   font-weight: 600;
   color: #fda4af;
-  transition: transform 180ms var(--halus), opacity 180ms ease;
+  transition: transform 150ms var(--halus), background-color 150ms ease, border-color 150ms ease;
   &:hover:not(:disabled) {
     border-color: #be123c;
     background: #3d1622;
@@ -149,10 +156,6 @@ body {
   }
   &:active:not(:disabled) {
     transform: scale(0.97);
-  }
-  &:focus-visible {
-    outline: 2px solid #fb7185;
-    outline-offset: 2px;
   }
   &:disabled {
     cursor: default;
@@ -172,20 +175,45 @@ body {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-color: #52525b;
-  transition: transform 180ms var(--halus), opacity 180ms ease;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
   &:hover {
     text-decoration-color: currentColor;
-  }
-  &:focus-visible {
-    outline: 2px solid #facc15;
-    outline-offset: 2px;
   }
 }
 
 @utility kartu {
-  border-radius: 1.15rem;
-  border: 1px solid #27272e;
-  background: #141417;
+  border-radius: 1.25rem;
+  border: 1px solid #2b2b32;
+  background: #141416;
+  box-shadow: 0 12px 32px -24px rgb(0 0 0 / 0.75);
+}
+
+/* Grid isometrik, senada dengan diorama 3D */
+@utility latar-iso {
+  background-image:
+    repeating-linear-gradient(30deg, rgb(250 204 21 / 0.05) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(150deg, rgb(250 204 21 / 0.05) 0 1px, transparent 1px 56px);
+}
+
+/* Garis buku kas warung */
+@utility latar-buku {
+  background-image:
+    linear-gradient(90deg, transparent 47px, rgb(250 204 21 / 0.12) 47px 48px, transparent 48px),
+    repeating-linear-gradient(0deg, rgb(255 248 231 / 0.045) 0 1px, transparent 1px 32px);
+}
+
+/* Titik halus + cahaya kuning di pojok */
+@utility latar-titik {
+  background-image:
+    radial-gradient(60rem 30rem at 85% 0%, rgb(250 204 21 / 0.08), transparent 70%),
+    radial-gradient(rgb(255 248 231 / 0.09) 1px, transparent 1.5px);
+  background-size: 100% 100%, 24px 24px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* Garis ilustrasi perjalanan tetap tipis walau SVG diperbesar */
+#perjalanan svg * {
+  vector-effect: non-scaling-stroke;
 }
 
 @utility kolom {
@@ -194,12 +222,12 @@ body {
   width: 100%;
   border-radius: 0.75rem;
   border: 1px solid #32323a;
-  background: #0b0b0c;
+  background: #0a0a0c;
   padding-inline: 0.875rem;
   font-size: 0.9375rem;
   font-weight: 500;
   color: #f4f4f5;
-  transition: transform 180ms var(--halus), opacity 180ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
   &::placeholder {
     color: #71717a;
   }
@@ -216,7 +244,7 @@ body {
   }
 }
 
-/* ---------- Animasi ringan (GPU composited) ---------- */
+/* ---------- Animasi mikro ringan ---------- */
 
 @keyframes muncul-letup {
   0% { transform: scale(1); }
@@ -249,7 +277,7 @@ body {
   height: 6px;
   border-radius: 999px;
   background: currentColor;
-  animation: ketik 350ms ease-in-out infinite;
+  animation: ketik 950ms ease-in-out infinite;
 }
 
 .titik-ketik > span:nth-child(2) { animation-delay: 140ms; }
@@ -263,70 +291,39 @@ dialog[open]::backdrop {
   animation: tirai-masuk 160ms ease-out;
 }
 
-/* ---------- Emblem ringan ---------- */
-
-.emblem-warung-objek {
-  transition: transform 180ms var(--halus), opacity 180ms ease;
-}
-
-.emblem-warung[data-terbalik="true"] .emblem-warung-objek {
-  opacity: 0;
-}
+/* ---------- Emblem balik ---------- */
 
 .emblem-warung-depan,
 .emblem-warung-belakang {
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, transform 220ms var(--halus);
 }
 
 .emblem-warung-belakang {
   opacity: 0;
-}
-.emblem-warung[data-terbalik="true"] .emblem-warung-objek { opacity: 1; }
-.emblem-warung[data-terbalik="true"] .emblem-warung-depan { opacity: 0; }
-.emblem-warung[data-terbalik="true"] .emblem-warung-belakang { opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-  }
-
-  .emblem-warung-objek,
-  .emblem-warung-depan,
-  .emblem-warung-belakang {
-    transform: none;
-    transition: transform 180ms var(--halus), opacity 180ms ease;
-  }
-
-  .emblem-warung[data-terbalik="false"] .emblem-warung-belakang,
-  .emblem-warung[data-terbalik="true"] .emblem-warung-depan {
-    visibility: hidden;
-  }
+  transform: scale(0.88);
 }
 
-/* Fondasi hangat: satu kisi, fokus jelas, navigasi terjangkau ibu jari. */
-body { line-height: 1.6; }
-button, a, input, select, textarea { touch-action: manipulation; }
-button:focus-visible, a:focus-visible, summary:focus-visible {
-  outline: 2px solid #facc15;
-  outline-offset: 4px;
+.emblem-warung[data-terbalik="true"] .emblem-warung-depan {
+  opacity: 0;
+  transform: scale(0.88);
 }
-main, section, article, aside { min-width: 0; }
+
+.emblem-warung[data-terbalik="true"] .emblem-warung-belakang {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---------- Navigasi bawah HP & dialog lembar ---------- */
+
 .nav-bawah {
   position: fixed;
   inset: auto 0 0;
   z-index: 40;
-  border-top: 1px solid #33332b;
-  background: #151512;
+  border-top: 1px solid #2b2b32;
+  background: #141416;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 }
+
 .menu-lainnya {
   position: fixed;
   inset: auto 0 0;
@@ -337,35 +334,131 @@ main, section, article, aside { min-width: 0; }
   border-radius: 24px 24px 0 0;
   padding-bottom: calc(20px + env(safe-area-inset-bottom));
 }
+
 @media (min-width: 1024px) {
-  .nav-bawah { position: static; border: 0; padding: 0; background: transparent; }
+  .nav-bawah {
+    position: static;
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
 }
-html:not([data-gerak="true"]) *, html:not([data-gerak="true"]) *::before,
+
+.lembar-keranjang {
+  position: fixed;
+  inset: auto 0 0;
+  margin: auto auto 0;
+  width: min(100%, 36rem);
+  max-height: 90dvh;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.level-stok {
+  height: 7px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #2b2b32;
+}
+
+.level-stok::-webkit-meter-bar {
+  border: 0;
+  border-radius: 999px;
+  background: #2b2b32;
+}
+
+.level-stok::-webkit-meter-optimum-value {
+  background: #facc15;
+  border-radius: 999px;
+}
+
+.level-stok::-moz-meter-bar {
+  background: #facc15;
+  border-radius: 999px;
+}
+
+/* ---------- Isi laporan Markdown ---------- */
+
+.isi-laporan {
+  color: #e4e4e7;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.isi-laporan > * {
+  margin-block: 0.7rem;
+}
+
+.isi-laporan :is(h3, h4, h5, h6) {
+  margin-block-start: 1.4rem;
+  color: #f4f4f5;
+  font-family: var(--font-judul);
+  font-weight: 800;
+}
+
+.isi-laporan h3 { font-size: 1.25rem; }
+.isi-laporan h4 { font-size: 1.125rem; }
+.isi-laporan ul { list-style: disc outside; padding-inline-start: 1.4rem; }
+.isi-laporan ol { list-style: decimal outside; padding-inline-start: 1.4rem; }
+.isi-laporan a { color: #facc15; text-decoration: underline; font-weight: 600; }
+.isi-laporan blockquote { border-inline-start: 3px solid #facc15; padding-inline-start: 1rem; color: #a8a8b3; }
+.isi-laporan pre { background: #0a0a0c; border: 1px solid #2b2b32; border-radius: 0.75rem; padding: 0.85rem; white-space: pre-wrap; }
+.tabel-laporan { overflow-x: auto; }
+.tabel-laporan table { width: 100%; border-collapse: collapse; }
+.tabel-laporan :is(th, td) { border-bottom: 1px solid #2b2b32; padding: 0.7rem; text-align: start; }
+.tabel-laporan th { background: #1d1d21; color: #f4f4f5; font-weight: 700; }
+
+/* ---------- Kertas struk hangat ---------- */
+
+.struk-kertas {
+  position: relative;
+  color-scheme: light;
+  color: #1f1d17;
+  background: #fff8e7;
+  border-radius: 14px;
+  border-top: 6px solid #facc15;
+  border-bottom: 8px dashed #0a0a0c;
+  box-shadow: 0 20px 50px -24px rgb(0 0 0 / 0.65);
+}
+
+.struk-kertas :is(.text-tinta, .text-aksen) { color: #1f1d17; }
+.struk-kertas .text-redup { color: #5b5546; }
+.struk-kertas .bg-halus { background: #f2e8cf; }
+.struk-kertas .border-garis { border-color: #d6c8a6; }
+.struk-kertas .tombol-kedua { background: #fff8e7; color: #1f1d17; border-color: #9c9178; }
+
+html:not([data-gerak="true"]) *,
+html:not([data-gerak="true"]) *::before,
 html:not([data-gerak="true"]) *::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  button:hover, button:active, a:hover, a:active, li:hover { transform: none !important; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  button:hover, button:active, a:hover, a:active, li:hover {
+    transform: none !important;
+  }
 }
 
-.lembar-keranjang {
-  position: fixed; inset: auto 0 0; margin: auto auto 0;
-  width: min(100%, 36rem); max-height: 90dvh; overflow: hidden;
-  border-radius: 24px 24px 0 0;
-  padding-bottom: env(safe-area-inset-bottom);
+@media print {
+  body:has([data-cetak]) { background: white !important; color: #111 !important; }
+  body:has([data-cetak]) *:not(:has([data-cetak]), [data-cetak], [data-cetak] *) { display: none !important; }
+  body:has([data-cetak]) *:has([data-cetak]), [data-cetak] {
+    display: block !important; width: auto !important; max-width: none !important;
+    min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; background: white !important; color: #111 !important;
+    box-shadow: none !important; transform: none !important; opacity: 1 !important;
+  }
+  [data-cetak] * { color: #111 !important; background: transparent !important; border-color: #ccc !important; }
+  [data-cetak] :is(button, a, .kontrol-struk) { display: none !important; }
+  [data-cetak] :is(h2, h3, h4) { break-after: avoid; }
+  [data-cetak] :is(tr, li) { break-inside: avoid; }
+  .tabel-laporan { overflow: visible; }
 }
-
-.rak-panggung { display: grid; width: 190px; height: 180px; place-items: center; perspective: 700px; }
-.rak-objek { position: relative; width: 155px; height: 115px; transform-style: preserve-3d; transform: rotateX(-12deg) rotateY(-22deg); }
-.rak-depan { position: absolute; inset: 0; border: 2px solid #4b321b; border-radius: 6px; background: #a46d36; padding: 12px 4px; text-align: center; }
-.rak-atas { position: absolute; left: 0; top: -42px; width: 155px; height: 42px; transform-origin: bottom; transform: rotateX(90deg); background: #c58d4f; border: 2px solid #4b321b; }
-.rak-kanan { position: absolute; right: -42px; top: 0; width: 42px; height: 115px; transform-origin: left; transform: rotateY(90deg); background: #805127; border: 2px solid #4b321b; }
-.timeline-asisten { border-left: 1px solid #33332b; margin-left: 6px; }
-.timeline-asisten > li::before { content: ""; position: absolute; left: -5px; top: 20px; width: 9px; height: 9px; border-radius: 50%; background: #facc15; }
-.level-stok { height: 8px; appearance: none; border: 0; border-radius: 10px; background: #33332b; }
-.level-stok::-webkit-meter-bar { border: 0; border-radius: 10px; background: #33332b; }
-.level-stok::-webkit-meter-optimum-value { background: #facc15; border-radius: 10px; }
-.level-stok::-moz-meter-bar { background: #facc15; border-radius: 10px; }

@@ -1,5 +1,7 @@
 "use client";
 
+import GambarProduk from "@/components/tampilan/GambarProduk";
+
 import { useState } from "react";
 import { HasilSimpan, input, judulBagian, panel, sekunder, utama } from "@/components/admin/KontrolForm";
 import StatusData from "@/components/admin/StatusData";
@@ -91,7 +93,7 @@ export default function TabelHarga() {
         <tbody className="block divide-y divide-garis sm:table-row-group">
         {[...harga.data].sort((a, b) => a.nama.localeCompare(b.nama, "id")).map((item) => (
           <tr key={item.katalog_id} className="grid gap-2 py-3 sm:table-row">
-            <th scope="row" className="font-bold wrap-anywhere sm:py-3 sm:pr-3">{item.nama}</th>
+            <th scope="row" className="font-bold wrap-anywhere sm:py-3 sm:pr-3"><div className="flex items-center gap-3"><GambarProduk nama={item.nama} kategori="" ukuran={48} className="rounded-xl" />{item.nama}</div></th>
             <td className="tabular-nums sm:py-3 sm:pr-3">{formatRupiah(item.harga)}/{item.satuan}<span className="block text-xs text-redup">Min. {item.minimal_order} {item.satuan}</span></td>
             <td className="sm:py-3"><div className="flex flex-wrap gap-2">
               <button type="button" className={sekunder} disabled={sibuk || !aktif.has(item.katalog_id)} onClick={() => buka(item)} aria-label={"Ubah harga " + item.nama}>Ubah</button>

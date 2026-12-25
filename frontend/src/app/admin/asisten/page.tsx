@@ -136,45 +136,47 @@ export default function AsistenPage() {
       <div className="grid flex-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18.5rem]">
         <div className="flex min-w-0 flex-col gap-4">
           {!run ? (
-            <section className="kartu relative flex min-h-64 flex-col items-start gap-4 overflow-hidden p-6 sm:p-8 sm:pr-56">
-              <div className="absolute top-6 right-4 hidden sm:block"><RakStok /></div>
-              <div className="grid size-11 place-items-center rounded-xl bg-aksen-muda text-aksen">
-                <IkonAsisten className="size-6" />
-              </div>
-              <div className="max-w-lg">
-                <h2 className="font-judul text-xl font-bold text-tinta">Mau dibantu apa hari ini?</h2>
-                <p className="mt-1 text-sm leading-relaxed text-redup">
-                  Tulis perintah di bawah atau pilih topik cepat. Setiap pesanan ke Agen dan perubahan harga tetap menunggu persetujuan Anda.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={sibuk}
-                  onClick={() => jalankan(perintahStok, false)}
-                  className="tombol-kedua text-xs sm:text-sm"
-                >
-                  {perintahStok}
-                </button>
-                <button
-                  type="button"
-                  disabled={sibuk}
-                  onClick={() => aturPesan(perintahBelanja)}
-                  className="tombol-kedua text-xs sm:text-sm"
-                >
-                  Siapkan belanja stok minggu ini
-                </button>
-                {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
+            <section className="kartu flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+              <div className="min-w-0 flex-1 space-y-4">
+                <div className="grid size-11 place-items-center rounded-xl bg-aksen-muda text-aksen">
+                  <IkonAsisten className="size-6" />
+                </div>
+                <div className="max-w-lg">
+                  <h2 className="font-judul text-xl font-bold text-tinta">Mau dibantu apa hari ini?</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-redup">
+                    Tulis perintah di atas, ketuk barang di rak 3D, atau pilih topik cepat. Setiap pesanan ke Agen dan perubahan harga tetap menunggu persetujuan Anda.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     disabled={sibuk}
-                    onClick={() => aturPesan(perintahHarga)}
+                    onClick={() => jalankan(perintahStok, false)}
                     className="tombol-kedua text-xs sm:text-sm"
                   >
-                    Tinjau harga jual
+                    {perintahStok}
                   </button>
-                )}
+                  <button
+                    type="button"
+                    disabled={sibuk}
+                    onClick={() => aturPesan(perintahBelanja)}
+                    className="tombol-kedua text-xs sm:text-sm"
+                  >
+                    Siapkan belanja stok minggu ini
+                  </button>
+                  {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
+                    <button
+                      type="button"
+                      disabled={sibuk}
+                      onClick={() => aturPesan(perintahHarga)}
+                      className="tombol-kedua text-xs sm:text-sm"
+                    >
+                      Tinjau harga jual
+                    </button>
+                  )}
+                </div>
               </div>
+              <RakStok pilihPerintah={(teks) => aturPesan(teks)} />
             </section>
           ) : (
             <div className="space-y-4">

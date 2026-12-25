@@ -1,3 +1,4 @@
+import GambarProduk from "@/components/tampilan/GambarProduk";
 import { useState } from "react";
 import { HasilSimpan, input, judulBagian, panel, sekunder, utama } from "@/components/admin/KontrolForm";
 import StatusData from "@/components/admin/StatusData";
@@ -41,7 +42,7 @@ function RincianAgen({ agen, perbarui }: { agen: PenyalurSaya; perbarui: (data: 
         harga.data.length ? <ul className="divide-y divide-garis">
           {harga.data.map((item) => (
             <li key={item.katalog_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-              <span className="wrap-anywhere">{item.nama}</span>
+              <span className="flex items-center gap-2 wrap-anywhere"><GambarProduk nama={item.nama} kategori="" ukuran={36} className="rounded-lg" />{item.nama}</span>
               <span className="tabular-nums">{formatRupiah(item.harga)}/{item.satuan} · Min. {item.minimal_order} {item.satuan}</span>
             </li>
           ))}
@@ -83,9 +84,9 @@ export default function TabVerifikasi() {
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <section className={panel}>
         <h2 className={judulBagian}>Daftar Agen</h2>
-        <ul className="mt-3 space-y-1">
+        <ul className="mt-3 flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1">
           {daftar.data.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="min-w-40 shrink-0 lg:min-w-0">
               <button type="button" aria-pressed={item.id === pilihan.id} onClick={() => aturId(item.id)}
                 className="w-full cursor-pointer rounded-xl border border-transparent p-3 text-left focus-visible:outline-2 focus-visible:outline-aksen hover:bg-halus aria-pressed:border-aksen aria-pressed:bg-aksen-muda">
                 <span className="block font-bold wrap-anywhere">{item.nama}</span>

@@ -1,4 +1,4 @@
-export const panel = "kartu min-w-0 p-4 text-tinta sm:p-5";
+export const panel = "kartu min-w-0 p-5 text-tinta sm:p-6";
 export const judulBagian = "font-judul text-xl font-extrabold text-tinta";
 export const input = "kolom mt-1.5";
 export const utama = "tombol-utama";

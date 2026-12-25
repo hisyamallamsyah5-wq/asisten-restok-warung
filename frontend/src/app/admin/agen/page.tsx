@@ -1,5 +1,7 @@
 "use client";
 
+import { IkonAgen } from "@/components/tampilan/Ikon";
+import GambarProduk from "@/components/tampilan/GambarProduk";
 import { useState } from "react";
 import { HasilSimpan, input, JudulHalaman, judulBagian, panel, utama } from "@/components/admin/KontrolForm";
 import StatusData from "@/components/admin/StatusData";
@@ -48,18 +50,21 @@ function Perbandingan({ katalog }: { katalog: KatalogBarang[] }) {
         <div aria-live="polite">
           {!hasilBanding.daftar.length && <p className="text-redup">Belum ada penawaran untuk barang ini.</p>}
           <ul className="divide-y divide-garis">
-            {hasilBanding.daftar.map((penawaran) => {
+            {hasilBanding.daftar.map((penawaran, urutan) => {
               const item = penawaran.items[0];
               return (
-                <li key={penawaran.penyalur_id} className="flex flex-wrap items-start justify-between gap-2 py-4 text-sm">
-                  <div className="min-w-0 wrap-anywhere">
-                    <p className="font-bold">{penawaran.nama_penyalur}</p>
+                <li key={penawaran.penyalur_id} className={`my-3 flex flex-wrap items-start justify-between gap-3 rounded-2xl border p-4 text-sm ${urutan === 0 && !penawaran.tidak_tersedia.length && item ? "border-aksen bg-aksen-muda" : "border-garis bg-latar"}`}>
+                  {item && <GambarProduk kunci={item.katalog_id} nama={item.nama} kategori="" ukuran={56} className="rounded-xl" />}
+                  <div className="min-w-0 flex-1 wrap-anywhere">
+                    <p className="font-judul text-lg font-bold">{penawaran.nama_penyalur}</p>
+                    {urutan === 0 && item && !penawaran.tidak_tersedia.length && <span className="mt-1 inline-block rounded-full bg-aksen px-2.5 py-1 text-xs font-extrabold text-latar">Termurah dan lengkap</span>}
+                    {urutan > 0 && item && !penawaran.tidak_tersedia.length && <span className="text-xs font-bold text-sukses">Lengkap</span>}
                     {item ? <>
                       <p className="mt-1 text-redup">{item.jumlah_pesan} {item.satuan} × {formatRupiah(item.harga)} + ongkir {formatRupiah(penawaran.ongkir)}</p>
                       {item.jumlah_pesan > hasilBanding.jumlah && <p className="mt-1 text-aksen">Minimal pesanan {item.minimal_order} {item.satuan}. Jumlah disesuaikan.</p>}
                     </> : <p className="text-redup">Barang tidak tersedia</p>}
                   </div>
-                  {item && <p className="font-judul text-xl font-bold text-aksen tabular-nums">{formatRupiah(penawaran.total)}</p>}
+                  {item && <p className="font-judul text-2xl font-extrabold text-aksen tabular-nums">{formatRupiah(penawaran.total)}</p>}
                 </li>
               );
             })}
@@ -71,6 +76,7 @@ function Perbandingan({ katalog }: { katalog: KatalogBarang[] }) {
 }
 
 export default function AgenWarungPage() {
+  const [cari, aturCari] = useState("");
   const agen = useDataAdmin<PenyalurRingkas[]>("/api/penyalur");
   const katalog = useDataAdmin<KatalogBarang[]>("/api/katalog");
   return (
@@ -81,17 +87,24 @@ export default function AgenWarungPage() {
       {!agen.data ? <StatusData error={agen.error} cobaLagi={agen.muatUlang} memuat="Memuat Agen…" /> : (
         <section className={panel}>
           <h2 className={judulBagian}>Agen di wilayah warung</h2>
+          <label className="sr-only" htmlFor="cari-agen">Cari Agen</label>
+          <input id="cari-agen" type="search" placeholder="Cari Agen" value={cari} onChange={(event) => aturCari(event.target.value)} className="kolom mt-4" />
           {!agen.data.length && <p className="mt-3 text-redup">Belum ada Agen terverifikasi yang melayani wilayah ini.</p>}
           <ul className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {agen.data.map((item) => (
+            {agen.data.filter((item) => item.nama.toLocaleLowerCase("id-ID").includes(cari.trim().toLocaleLowerCase("id-ID"))).map((item) => (
               <li key={item.id} className="rounded-xl bg-halus p-4 text-sm wrap-anywhere">
-                <p className="font-bold">{item.nama}</p>
+                <div className="mb-3 flex items-center gap-3">
+                  <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-xl border border-garis bg-permukaan text-aksen">
+                    <IkonAgen className="size-5" />
+                  </span>
+                  <div><p className="font-judul text-base font-extrabold">{item.nama}</p><p className="text-xs font-bold text-sukses">Terverifikasi</p></div></div>
                 <p className="mt-1 text-aksen">Ongkir {formatRupiah(item.ongkir)}</p>
                 <p className="mt-3 text-redup">{item.alamat}</p>
                 <p className="mt-1">{item.telepon}</p><p>{item.email}</p>
               </li>
             ))}
           </ul>
+          {agen.data.length > 0 && !agen.data.some((item) => item.nama.toLocaleLowerCase("id-ID").includes(cari.trim().toLocaleLowerCase("id-ID"))) && <p role="status" className="mt-3 text-redup">Agen tidak ditemukan.</p>}
         </section>
       )}
     </main>

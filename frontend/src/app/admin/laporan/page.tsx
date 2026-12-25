@@ -11,7 +11,7 @@ import { IkonUnduh } from "@/components/tampilan/Ikon";
 import { useDataAdmin } from "@/hooks/useDataAdmin";
 import { formatHari, formatTanggalWIB } from "@/lib/format";
 import type { Laporan, RingkasanLaporan } from "@/lib/types";
-import gaya from "./Laporan.module.css";
+import KeadaanKosong from "@/components/tampilan/KeadaanKosong";
 
 function periode(laporan: RingkasanLaporan) {
   return `${formatHari(laporan.periode_mulai)} – ${formatHari(laporan.periode_selesai)}`;
@@ -24,7 +24,7 @@ function IsiLaporan({ id }: { id: string }) {
   if (!data) return <StatusData error={error} cobaLagi={muatUlang} memuat="Memuat isi laporan…" />;
 
   return (
-    <article className={`${gaya.cetak} kartu min-w-0 p-5 text-tinta sm:p-7`}>
+    <article data-cetak="laporan" className="kartu min-w-0 border-t-4 border-t-aksen p-5 text-tinta sm:p-8">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-garis pb-5">
         <div>
           <h2 className="font-judul text-2xl font-extrabold text-tinta">{periode(data)}</h2>
@@ -43,12 +43,12 @@ function IsiLaporan({ id }: { id: string }) {
           Contoh laporan dengan data sintetis.
         </p>
       )}
-      <div className={gaya.isi}>
+      <div className="isi-laporan">
         <Markdown skipHtml disallowedElements={["img"]} remarkPlugins={[remarkGfm]} components={{
           h1: ({ children }) => <h3>{children}</h3>,
           h2: ({ children }) => <h3>{children}</h3>,
           h3: ({ children }) => <h4>{children}</h4>,
-          table: ({ children }) => <div className={gaya.tabel}><table>{children}</table></div>,
+          table: ({ children }) => <div className="tabel-laporan"><table>{children}</table></div>,
         }}>{data.isi}</Markdown>
       </div>
     </article>
@@ -88,10 +88,9 @@ export default function LaporanPage() {
           <IsiLaporan key={terpilih.id} id={terpilih.id} />
         </div>
       ) : (
-        <Muncul as="section" gaya="skala" className="kartu p-6 text-tinta">
-          <h2 className="font-judul text-xl font-extrabold">Belum ada laporan</h2>
-          <p className="mt-1 text-sm text-redup">Laporan yang tersimpan untuk warung ini akan muncul di sini.</p>
-        </Muncul>
+        <KeadaanKosong judul="Belum ada laporan">
+          Laporan yang tersimpan untuk warung ini akan muncul di sini.
+        </KeadaanKosong>
       )}
     </main>
   );

@@ -53,6 +53,7 @@ type Properti = {
   onPointerMove?: PointerEventHandler<HTMLElement>;
   onPointerLeave?: PointerEventHandler<HTMLElement>;
   id?: string;
+  "data-cetak"?: string;
   role?: string;
   tabIndex?: number;
   "aria-labelledby"?: string;

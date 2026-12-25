@@ -1,3 +1,4 @@
+import GambarProduk from "@/components/tampilan/GambarProduk";
 import { useState } from "react";
 import { HasilSimpan, input, judulBagian, panel, sekunder, utama } from "@/components/admin/KontrolForm";
 import StatusData from "@/components/admin/StatusData";
@@ -56,11 +57,12 @@ export default function TabKatalog() {
           </fieldset>
         </form>
       )}
+      {katalog.data.length === 0 && <p role="status" className="rounded-xl bg-halus p-4 text-sm text-redup">Belum ada barang di katalog. Tambahkan barang pertama.</p>}
       <ul className="divide-y divide-garis">
         {katalog.data.map((item) => (
           <li key={item.id} className="grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
             <div className="wrap-anywhere">
-              <p className="font-bold">{item.nama}</p>
+              <p className="flex items-center gap-3 font-bold"><GambarProduk nama={item.nama} kategori={item.kategori} ukuran={44} className="rounded-xl" />{item.nama}</p>
               <p className="text-sm text-redup">{item.kategori} · {item.satuan}</p>
             </div>
             <span className={item.aktif ? "text-sm text-aksen" : "text-sm text-redup"}>{item.aktif ? "Aktif" : "Nonaktif"}</span>

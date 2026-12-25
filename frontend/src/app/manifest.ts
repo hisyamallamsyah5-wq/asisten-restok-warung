@@ -1,4 +1,4 @@
-// Manifest PWA (FE-01). Pemilik: Haykal. Ikon taruh di public/ikon-192.png dan public/ikon-512.png.
+// Manifest PWA (FE-01). Pemilik: Haykal. Ikon di public/ikon-192.png dan public/ikon-512.png.
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Kasir Warung",
     start_url: "/kasir",
     display: "standalone",
-    background_color: "#f7f5f0",
-    theme_color: "#1e3a8a",
+    background_color: "#0b0b0c",
+    theme_color: "#0b0b0c",
     icons: [
       { src: "/ikon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/ikon-512.png", sizes: "512x512", type: "image/png" },

@@ -1,6 +1,5 @@
-// Halaman awal: langsung ke layar kasir (FE-03).
-import { redirect } from "next/navigation";
+import LandingWarung from "@/components/tampilan/LandingWarung";
 
 export default function Beranda() {
-  redirect("/kasir");
+  return <LandingWarung />;
 }

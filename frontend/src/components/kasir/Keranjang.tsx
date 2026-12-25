@@ -38,7 +38,7 @@ export default function Keranjang({ keranjang, ubah, bayar }: PropertiKeranjang)
               {keranjang.items.map(({ produk, jumlah: kuantitas }) => (
                 <li key={produk.id} className="space-y-2 p-1 pb-3 not-first:pt-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                    <p className="flex items-center gap-2 font-bold text-tinta"><GambarProduk nama={produk.nama} kategori={produk.kategori} ukuran={36} className="rounded-lg" />{produk.nama}</p>
+                    <p className="flex items-center gap-2 font-bold text-tinta"><GambarProduk kunci={produk.katalog_id} nama={produk.nama} kategori={produk.kategori} ukuran={36} className="rounded-lg" />{produk.nama}</p>
                     <p className="text-sm font-bold text-tinta tabular-nums">{formatRupiah(produk.harga_jual * kuantitas)}</p>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">

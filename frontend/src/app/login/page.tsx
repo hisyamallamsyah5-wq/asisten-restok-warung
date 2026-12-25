@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { api, ErrorApi } from "@/lib/api";
 import { tujuanPeran } from "@/lib/sesi";
-import EmblemWarung from "@/components/EmblemWarung";
+import PengenalWarung from "@/components/tampilan/PengenalWarung";
 import Muncul from "@/components/tampilan/Muncul";
+import { IkonPanahKanan } from "@/components/tampilan/Ikon";
 import akunDemo from "@/mock/akun.json";
 import akunKasir from "@/mock/akun-kasir.json";
 import akunAgen from "@/mock/akun-agen.json";
@@ -20,6 +21,7 @@ export default function LoginPage() {
   const sedangMengirim = useRef(false);
   const [email, aturEmail] = useState("");
   const [password, aturPassword] = useState("");
+  const [lihatSandi, aturLihatSandi] = useState(false);
   const [pesan, aturPesan] = useState<{ teks: string; kolom?: "email" | "password" | "keduanya" }>();
   const [memproses, aturMemproses] = useState(false);
 
@@ -61,39 +63,35 @@ export default function LoginPage() {
   const passwordTidakValid = pesan?.kolom === "password" || pesan?.kolom === "keduanya";
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-latar px-4 py-6 font-warung text-tinta sm:py-10">
-      <Muncul gaya="skala" className="kartu grid w-full max-w-4xl overflow-hidden md:grid-cols-[0.95fr_1.15fr]">
-        <div className="flex flex-col justify-between gap-6 border-b border-garis bg-halus p-6 text-tinta sm:p-8 md:border-r md:border-b-0">
-          <div className="flex items-center gap-3">
-            <EmblemWarung />
-            <span className="font-judul text-lg font-extrabold tracking-tight">Asisten Restok Warung</span>
-          </div>
+    <main className="latar-titik grid min-h-dvh place-items-center bg-latar px-4 py-6 font-warung text-tinta sm:py-10">
+      <Muncul gaya="skala" className="kartu grid w-full max-w-6xl overflow-hidden shadow-[0_24px_80px_-32px_rgb(0_0_0/0.9)] md:grid-cols-[1.02fr_1fr]">
+        <PengenalWarung
+          judul="Warung jalan. Stok aman. Pikiran tenang."
+          deskripsi="Catat penjualan harian dan biarkan Asisten membantu menyiapkan restok. Keputusan tetap di tangan Anda."
+        >
+          <Link href="/daftar" className="tautan-garis">Daftar warung baru</Link>
+          <Link href="/daftar/agen" className="tautan-garis">Daftar sebagai Agen</Link>
+        </PengenalWarung>
 
-          <div className="space-y-2.5">
-            <p className="font-judul text-2xl leading-snug font-extrabold tracking-tight text-tinta sm:text-3xl">
-              Catat penjualan, pantau stok, dan susun restok lebih tenang.
-            </p>
-            <p className="text-sm leading-relaxed text-redup">
-              Kasir harian untuk meja depan dan Asisten untuk membantu pemilik membandingkan harga Agen.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-x-3 border-t border-garis pt-4">
-            <Link href="/daftar" className="tautan-garis text-sm text-aksen hover:text-yellow-300">
-              Daftar warung baru
+        <section aria-labelledby="judul-login" className="flex flex-col justify-center bg-permukaan p-6 sm:p-10">
+          {/* Pengalih halaman autentikasi */}
+          <nav aria-label="Pilih halaman akun" className="mb-7 inline-flex self-start rounded-full border border-garis bg-latar p-1 text-xs font-bold">
+            <Link href="/login" aria-current="page" className="rounded-full bg-aksen px-3.5 py-1.5 text-di-aksen">
+              Masuk
             </Link>
-            <Link href="/daftar/agen" className="tautan-garis text-sm text-aksen hover:text-yellow-300">
-              Daftar sebagai Agen
+            <Link href="/daftar" className="rounded-full px-3.5 py-1.5 text-redup transition-colors hover:text-tinta">
+              Daftar warung
             </Link>
-          </div>
-        </div>
+            <Link href="/daftar/agen" className="rounded-full px-3.5 py-1.5 text-redup transition-colors hover:text-tinta">
+              Daftar Agen
+            </Link>
+          </nav>
 
-        <section aria-labelledby="judul-login" className="flex flex-col justify-center p-6 sm:p-9">
           <h1 id="judul-login" className="font-judul text-3xl font-extrabold tracking-tight text-tinta">
             Masuk ke akun
           </h1>
           <p className="mt-1.5 text-sm text-redup">
-            Masukkan email dan password akun Anda.
+            Masukkan email dan password akun warung, kasir, Agen, atau pengelola Anda.
           </p>
 
           <form onSubmit={masuk} noValidate className="mt-6 space-y-4" aria-busy={memproses}>
@@ -104,6 +102,7 @@ export default function LoginPage() {
                 id="email"
                 name="email"
                 type="email"
+                placeholder="nama@warung.test"
                 autoComplete="username"
                 value={email}
                 required
@@ -114,13 +113,24 @@ export default function LoginPage() {
                 className="kolom mt-1.5"
               />
             </div>
+
             <div>
-              <label htmlFor="password" className="text-sm font-bold text-tinta">Password</label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="password" className="text-sm font-bold text-tinta">Password</label>
+                <button
+                  type="button"
+                  onClick={() => aturLihatSandi((v) => !v)}
+                  className="cursor-pointer text-xs font-semibold text-redup transition-colors hover:text-aksen"
+                >
+                  {lihatSandi ? "Sembunyikan" : "Tampilkan"}
+                </button>
+              </div>
               <input
                 ref={kolomPassword}
                 id="password"
                 name="password"
-                type="password"
+                type={lihatSandi ? "text" : "password"}
+                placeholder="Masukkan password"
                 autoComplete="current-password"
                 value={password}
                 required
@@ -131,32 +141,42 @@ export default function LoginPage() {
                 className="kolom mt-1.5"
               />
             </div>
+
             {pesan && (
               <p id="pesan-login" role="alert" className="rounded-xl border border-rose-900/70 bg-bahaya-latar p-3 text-sm font-semibold text-bahaya">
                 {pesan.teks}
               </p>
             )}
+
             <button type="submit" disabled={memproses} className="tombol-utama min-h-12 w-full">
               {memproses ? "Sedang masuk…" : "Masuk"}
+              {!memproses && <IkonPanahKanan className="size-4" />}
             </button>
+
             {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
-              <div className="grid gap-2 pt-1 sm:grid-cols-2">
-                {[
-                  { akun: akunDemo, label: "Isi akun pemilik demo" },
-                  { akun: akunKasir, label: "Isi akun kasir demo" },
-                  { akun: akunAgen, label: "Isi akun Agen demo" },
-                  { akun: akunPengelola, label: "Isi akun pengelola demo" },
-                ].map(({ akun, label }) => (
-                  <button
-                    key={akun.email}
-                    type="button"
-                    disabled={memproses}
-                    onClick={() => { aturEmail(akun.email); aturPassword(akun.password); aturPesan(undefined); }}
-                    className="tombol-kedua text-xs sm:text-sm"
-                  >
-                    {label}
-                  </button>
-                ))}
+              <div className="space-y-2.5 border-t border-garis pt-4">
+                <p className="text-xs font-bold text-redup">Isi cepat akun demo</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[
+                    { akun: akunDemo, label: "Isi akun pemilik demo", peran: "Pemilik" },
+                    { akun: akunKasir, label: "Isi akun kasir demo", peran: "Kasir" },
+                    { akun: akunAgen, label: "Isi akun Agen demo", peran: "Agen" },
+                    { akun: akunPengelola, label: "Isi akun pengelola demo", peran: "Pengelola" },
+                  ].map(({ akun, label, peran }) => (
+                    <button
+                      key={akun.email}
+                      type="button"
+                      disabled={memproses}
+                      onClick={() => { aturEmail(akun.email); aturPassword(akun.password); aturPesan(undefined); }}
+                      className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-garis bg-latar px-3.5 text-left text-xs font-bold text-tinta transition-colors hover:border-aksen/60 hover:bg-halus disabled:opacity-50"
+                    >
+                      <span>{label}</span>
+                      <span className="rounded-md bg-halus px-1.5 py-0.5 font-mono text-[10px] text-aksen">
+                        {peran}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </form>

@@ -83,9 +83,9 @@ export default function DasborPage() {
                 </p>
               ) : (
                 <ul className="mt-3 divide-y divide-garis">
-                  {data.stok_menipis.map(({ id, nama, kategori, stok, stok_minimum, satuan }) => (
-                    <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
-                      <GambarProduk nama={nama} kategori={kategori} ukuran={48} className="rounded-xl" />
+                  {data.stok_menipis.map(({ id, katalog_id, nama, kategori, stok, stok_minimum, satuan }) => (
+                    <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                      <GambarProduk kunci={katalog_id} nama={nama} kategori={kategori} ukuran={48} className="rounded-xl" />
                       <div className="min-w-0 flex-1">
                         <p className="font-bold text-tinta">{nama}</p>
                         <p className="text-xs text-redup">Minimum {stok_minimum} {satuan}</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import KeadaanKosong from "@/components/tampilan/KeadaanKosong";
 import Link from "next/link";
 import PanggungAdmin from "@/components/admin/PanggungAdmin";
 import StatusData from "@/components/admin/StatusData";
@@ -12,7 +13,7 @@ import type { RingkasanRun, StatusRun } from "@/lib/types";
 const labelStatus: Record<StatusRun, { teks: string; warna: string }> = {
   berjalan: { teks: "Berjalan", warna: "bg-halus text-tinta" },
   menunggu_persetujuan: { teks: "Menunggu persetujuan", warna: "bg-aksen text-di-aksen" },
-  selesai: { teks: "Selesai", warna: "bg-aksen-muda text-aksen" },
+  selesai: { teks: "Selesai", warna: "bg-sukses/10 text-sukses" },
   gagal: { teks: "Gagal", warna: "bg-bahaya-latar text-bahaya" },
 };
 
@@ -54,7 +55,7 @@ export default function RiwayatPage() {
                     </td>
                     <td role="cell" className="font-semibold md:px-6 md:py-4">
                       <span aria-hidden="true" className="mb-1 block text-xs font-medium text-redup md:hidden">Keputusan</span>
-                      <span className={item.keputusan === "disetujui" ? "text-aksen" : item.keputusan === "ditolak" ? "text-bahaya" : "text-redup"}>
+                      <span className={item.keputusan === "disetujui" ? "text-sukses" : item.keputusan === "ditolak" ? "text-bahaya" : "text-redup"}>
                         {item.keputusan === "disetujui" ? "Disetujui" : item.keputusan === "ditolak" ? "Ditolak" : "Belum ada"}
                       </span>
                     </td>
@@ -65,14 +66,13 @@ export default function RiwayatPage() {
           </table>
         </Muncul>
       ) : (
-        <Muncul as="section" gaya="skala" className="kartu p-6 text-tinta">
-          <h2 className="font-judul text-xl font-extrabold">Belum ada aktivitas Asisten</h2>
-          <p className="mt-1 text-sm text-redup">Jalankan perintah di Asisten untuk mulai mengisi riwayat.</p>
+        <KeadaanKosong judul="Belum ada aktivitas Asisten">
+          <p>Jalankan perintah di Asisten untuk mulai mengisi riwayat.</p>
           <Link href="/admin/asisten" className="tombol-utama mt-4">
             <IkonAsisten className="size-4" />
             Buka Asisten
           </Link>
-        </Muncul>
+        </KeadaanKosong>
       )}
     </main>
   );

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import EmblemWarung from "@/components/EmblemWarung";
 import Muncul from "@/components/tampilan/Muncul";
-import { IkonStruk } from "@/components/tampilan/Ikon";
+import { IkonPeringatan, IkonStruk } from "@/components/tampilan/Ikon";
 import { api, ErrorApi } from "@/lib/api";
 import { formatRupiah, formatTanggalWIB } from "@/lib/format";
 import { linkWhatsAppStruk } from "@/lib/keranjang";
@@ -56,7 +56,12 @@ function IsiStruk({ nomor }: { nomor: string }) {
   if ("error" in hasil) {
     return (
       <section className="kartu space-y-4 p-6">
-        <h1 className="font-judul text-2xl font-extrabold text-tinta">Struk belanja</h1>
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="grid size-11 place-items-center rounded-xl bg-aksen-muda text-aksen">
+            <IkonPeringatan className="size-5" />
+          </span>
+          <h1 className="font-judul text-2xl font-extrabold text-tinta">Struk belanja</h1>
+        </div>
         <p role={hasil.tidakDitemukan ? "status" : "alert"} className="rounded-xl border border-aksen/35 bg-aksen-muda p-3.5 text-sm font-semibold text-aksen">
           {hasil.error}
         </p>
@@ -74,7 +79,7 @@ function IsiStruk({ nomor }: { nomor: string }) {
 
   const { struk, asal } = hasil;
   return (
-    <Muncul as="article" gaya="skala" className="kartu overflow-hidden" aria-labelledby="judul-struk">
+    <Muncul as="article" gaya="skala" className="struk-kertas overflow-hidden" data-cetak="struk" aria-labelledby="judul-struk">
       <header className="border-b border-garis bg-halus px-6 py-5 text-tinta sm:px-7">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -129,10 +134,12 @@ function IsiStruk({ nomor }: { nomor: string }) {
           )}
         </dl>
 
+        <p className="text-center text-xs font-semibold text-redup">Terima kasih sudah belanja di warung kami.</p>
+        <button type="button" onClick={() => window.print()} className="kontrol-struk tombol-kedua w-full">Cetak struk</button>
         {process.env.NEXT_PUBLIC_PAKAI_MOCK === "1" && (
           <p className="text-xs text-redup">Struk demo tersimpan di browser ini.</p>
         )}
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="kontrol-struk grid gap-2.5 sm:grid-cols-2">
           <a
             href={linkWhatsAppStruk(struk.nomor_struk, asal)}
             target="_blank"

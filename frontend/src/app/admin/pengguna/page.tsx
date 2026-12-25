@@ -44,10 +44,11 @@ export default function PenggunaPage() {
           <h2 className={judulBagian}>Pengguna warung</h2>
           {!daftar.data ? <StatusData error={daftar.error} cobaLagi={daftar.muatUlang} memuat="Memuat akun…" /> :
             <ul className="mt-3 divide-y divide-garis">
+              {daftar.data.length === 0 && <li role="status" className="py-4 text-sm text-redup">Belum ada akun kasir. Tambahkan akun lewat form di samping.</li>}
               {daftar.data.map(({ id, email, peran }) => (
                 <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                   <span className="wrap-anywhere">{email}</span>
-                  <span className="text-aksen">{peran === "pemilik" ? "Pemilik" : "Kasir"}</span>
+                  <span className="rounded-full bg-aksen-muda px-3 py-1 text-xs font-bold text-aksen">{peran === "pemilik" ? "Pemilik" : "Kasir"}</span>
                 </li>
               ))}
             </ul>}

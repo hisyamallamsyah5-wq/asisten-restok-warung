@@ -111,13 +111,15 @@ export default function KartuPersetujuan({ aksi, lanjutkan }: { aksi: AksiTertun
             <ul className="divide-y divide-garis">
               {items.map((item) => (
                 <li key={item.produk_id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
-                  <div className="min-w-0 flex-1">
-                    <GambarProduk nama={item.nama} kategori="" ukuran={48} className="float-left mr-3 mb-2 rounded-xl" />
-                    <p className="font-bold text-tinta wrap-anywhere">{item.nama}</p>
-                    <p className="mt-0.5 text-redup wrap-anywhere">{item.alasan}</p>
-                    <p className="mt-1 font-semibold text-tinta tabular-nums">
-                      {mode === "ubah" ? `${formatRupiah(item.harga_beli)} per ${item.satuan}` : `${item.jumlah} ${item.satuan} × ${formatRupiah(item.harga_beli)}`}
-                    </p>
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <GambarProduk kunci={item.produk_id} nama={item.nama} kategori="" ukuran={48} className="rounded-xl" />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-tinta wrap-anywhere">{item.nama}</p>
+                      <p className="mt-0.5 text-redup wrap-anywhere">{item.alasan}</p>
+                      <p className="mt-1 font-semibold text-tinta tabular-nums">
+                        {mode === "ubah" ? `${formatRupiah(item.harga_beli)} per ${item.satuan}` : `${item.jumlah} ${item.satuan} × ${formatRupiah(item.harga_beli)}`}
+                      </p>
+                    </div>
                   </div>
                   {mode === "ubah" && (
                     <label className="text-xs font-bold text-tinta">
