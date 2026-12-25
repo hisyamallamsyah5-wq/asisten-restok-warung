@@ -93,3 +93,69 @@ def database_tes() -> None:
 
     with transaksi() as conn:
         isi_ulang_demo(conn, buat_data_seed(42))
+
+
+from collections.abc import Iterator
+from uuid import uuid4
+
+from app.db.warung import daftar_warung
+
+
+@pytest.fixture
+def warung_a(database_tes) -> str:
+    """Mengembalikan ID warung demo dari seed 42."""
+
+    data = buat_data_seed(42)
+
+    return str(data["warung"]["id"])
+
+
+@pytest.fixture
+def warung_b(database_tes) -> Iterator[str]:
+    """Membuat warung baru untuk pengujian isolasi."""
+
+    data = buat_data_seed(42)
+    identitas = uuid4().hex
+
+    sesi = daftar_warung(
+        nama_warung=f"Warung Tes {identitas}",
+        wilayah_id=str(data["wilayah"][0]["id"]),
+        alamat="Jl. Pengujian",
+        email=f"tes-{identitas}@example.com",
+        password="PasswordTes123",
+    )
+
+    warung_id = sesi.warung_id
+
+    assert warung_id is not None
+
+    try:
+        yield warung_id
+
+    finally:
+        with transaksi() as conn:
+            parameter = {"warung_id": warung_id}
+
+            conn.execute(
+                text("""
+                    DELETE FROM pengguna
+                    WHERE warung_id = :warung_id
+                """),
+                parameter,
+            )
+
+            conn.execute(
+                text("""
+                    DELETE FROM produk
+                    WHERE warung_id = :warung_id
+                """),
+                parameter,
+            )
+
+            conn.execute(
+                text("""
+                    DELETE FROM warung
+                    WHERE id = :warung_id
+                """),
+                parameter,
+            )

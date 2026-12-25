@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.errors import ErrorDomain
-from app.routers import sehat
+from app.routers import auth, katalog, sehat
 
 
 logger = logging.getLogger(__name__)
@@ -86,3 +86,5 @@ async def tangani_error_server(
 
 
 app.include_router(sehat.router)
+app.include_router(katalog.router)
+app.include_router(auth.router)
