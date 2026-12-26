@@ -132,9 +132,26 @@ def warung_b(database_tes) -> Iterator[str]:
     try:
         yield warung_id
 
+
     finally:
         with transaksi() as conn:
             parameter = {"warung_id": warung_id}
+
+            conn.execute(
+                text("""
+                    DELETE FROM transaksi
+                    WHERE warung_id = :warung_id
+                """),
+                parameter,
+            )
+
+            conn.execute(
+                text("""
+                    DELETE FROM penomoran_struk
+                    WHERE warung_id = :warung_id
+                """),
+                parameter,
+            )
 
             conn.execute(
                 text("""
@@ -159,3 +176,78 @@ def warung_b(database_tes) -> Iterator[str]:
                 """),
                 parameter,
             )
+@pytest.fixture
+def login_tes(warung_b):
+    from uuid import uuid4
+    from fastapi.testclient import TestClient
+    from app.auth import hash_password
+    from app.main import app
+
+    emails = []
+    clients = []
+    password = "PasswordTes123"
+
+    def buat_client(peran="pemilik", warung_id=None):
+        email = f"api-{uuid4().hex}@example.com"
+
+        warung_id = (
+            warung_id or warung_b
+            if peran in ("pemilik", "kasir")
+            else None
+        )
+
+        penyalur_id = (
+            str(buat_data_seed(42)["penyalur"][0]["id"])
+            if peran == "penyalur"
+            else None
+        )
+
+        with transaksi() as conn:
+            conn.execute(text("""
+                INSERT INTO pengguna (
+                    email, hash_password, peran,
+                    warung_id, penyalur_id
+                )
+                VALUES (
+                    :email, :hash_password, :peran,
+                    :warung_id, :penyalur_id
+                )
+            """), {
+                "email": email,
+                "hash_password": hash_password(password),
+                "peran": peran,
+                "warung_id": warung_id,
+                "penyalur_id": penyalur_id,
+            })
+
+        emails.append(email)
+
+        client = TestClient(app)
+        clients.append(client)
+
+        respons = client.post(
+            "/api/auth/login",
+            json={
+                "email": email,
+                "password": password,
+            },
+        )
+
+        assert respons.status_code == 200, respons.text
+        assert "sesi" in respons.cookies
+
+        return client
+
+    try:
+        yield buat_client
+
+    finally:
+        for client in clients:
+            client.close()
+
+        with transaksi() as conn:
+            for email in emails:
+                conn.execute(
+                    text("DELETE FROM pengguna WHERE email = :email"),
+                    {"email": email},
+                )

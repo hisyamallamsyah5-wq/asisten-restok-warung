@@ -1,3 +1,4 @@
+
 """ambil_stok, ubah_harga_jual, terima_barang (Syahla)
 buat_produk, ubah_produk, nonaktifkan_produk (Isam, Tugas S6a)
 
@@ -96,3 +97,58 @@ def nonaktifkan_produk(warung_id: str, produk_id: str) -> None:
             """), {"id": produk_id, "warung_id": warung_id}).rowcount
     if berubah == 0:
         raise TidakDitemukan("Barang tidak ditemukan")
+
+
+def ambil_stok(
+    warung_id: str,
+    produk_ids: list[str] | None = None,
+) -> list[Produk]:
+    """Mengambil produk aktif milik warung."""
+
+    ids = []
+
+    if produk_ids is not None:
+        ids = [
+            str(UUID(produk_id))
+            for produk_id in produk_ids
+            if _uuid_sah(produk_id)
+        ]
+
+        if not ids:
+            return []
+
+    with transaksi() as conn:
+        hasil = conn.execute(
+            text("""
+                SELECT
+                    CAST(p.id AS text) AS id,
+                    CAST(p.katalog_id AS text) AS katalog_id,
+                    k.nama,
+                    k.kategori,
+                    k.satuan,
+                    p.harga_jual,
+                    p.harga_beli_terakhir,
+                    p.stok,
+                    p.stok_minimum
+                FROM produk p
+                JOIN katalog_barang k
+                  ON k.id = p.katalog_id
+                WHERE p.warung_id = :warung_id
+                  AND p.aktif
+                  AND (
+                      :semua_produk
+                      OR p.id = ANY(CAST(:produk_ids AS uuid[]))
+                  )
+                ORDER BY k.nama, p.id
+            """),
+            {
+                "warung_id": warung_id,
+                "semua_produk": produk_ids is None,
+                "produk_ids": ids,
+            },
+        ).mappings().all()
+
+    return [
+        Produk(**baris)
+        for baris in hasil
+    ]

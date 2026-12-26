@@ -1,3 +1,4 @@
+
 """Aplikasi FastAPI: daftar semua router dan handler error -> { "error": pesan }.
 
 Pemilik: Syahla. Lihat docs/spec-backend.md.
@@ -13,6 +14,8 @@ from starlette.exceptions import HTTPException
 
 from app.errors import ErrorDomain
 from app.routers import auth, katalog, sehat
+from app.routers.produk import router as router_produk
+from app.routers.transaksi import router as router_transaksi
 
 
 logger = logging.getLogger(__name__)
@@ -88,3 +91,5 @@ async def tangani_error_server(
 app.include_router(sehat.router)
 app.include_router(katalog.router)
 app.include_router(auth.router)
+app.include_router(router_produk)
+app.include_router(router_transaksi)

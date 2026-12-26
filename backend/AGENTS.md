@@ -160,15 +160,15 @@ buat_transaksi(warung_id: str, items: list[ItemKeranjang], metode: Literal['tuna
 ambil_struk(nomor: str) -> dict | None
 ```
 
-- [ ] Tes wajib:
+- [x] Tes wajib:
   - Stok berkurang, total dan kembalian benar.
   - **Dua transaksi berebut stok terakhir** (pakai `ThreadPoolExecutor`): tepat satu berhasil, satu `StokTidakCukup`, stok akhir 0.
   - Tunai dengan uang kurang → `UangKurang`.
   - Jumlah ≤ 0 atau produk tidak ada → `ValidasiGagal`.
   - Nomor struk cocok dengan `^TRX-\d{8}-\d{4}-[A-Z0-9]{6}$`, urutannya per warung per hari WIB.
   - Warung B menjual barang warung A → `ValidasiGagal`, stok warung A tidak berubah.
-- [ ] Logika stok aman persis seperti `docs/kontrak.md` bagian 5 (BE-21 s.d. BE-24): satu transaksi database, `UPDATE ... WHERE stok >= :jumlah`, cek baris yang berubah, simpan harga jual dan harga beli saat itu.
-- [ ] Endpoint (BE-20, BE-25): `GET /api/produk`, `POST /api/transaksi` (409 untuk stok), `GET /api/struk/{nomor}` (404, isi termasuk `nama_warung`).
+- [x] Logika stok aman persis seperti `docs/kontrak.md` bagian 5 (BE-21 s.d. BE-24): satu transaksi database, `UPDATE ... WHERE stok >= :jumlah`, cek baris yang berubah, simpan harga jual dan harga beli saat itu.
+- [x] Endpoint (BE-20, BE-25): `GET /api/produk`, `POST /api/transaksi` (409 untuk stok), `GET /api/struk/{nomor}` (404, isi termasuk `nama_warung`).
 - [ ] Commit `feat: transaksi kasir dengan stok aman`.
 
 ### S3: Data untuk Asisten dan perbandingan Agen (Syahla, 27–28 Des, lapis 1)

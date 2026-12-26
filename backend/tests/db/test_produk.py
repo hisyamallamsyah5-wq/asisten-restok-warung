@@ -207,3 +207,42 @@ def test_riwayat_penjualan_tetap_ada_setelah_barang_dihapus(warung):
             SELECT i.nama_saat_itu, i.harga_jual_saat_itu FROM item_transaksi i
             JOIN produk p ON p.id = i.produk_id WHERE i.transaksi_id = :id
         """), {"id": transaksi_id}).one() == ("Telur Ayam", 30000)
+
+def test_ambil_stok_semua_produk(warung_a):
+    from app.db.produk import ambil_stok
+
+    hasil = ambil_stok(warung_a)
+
+    assert len(hasil) == 25
+
+
+def test_ambil_stok_filter_produk(warung_a):
+    from app.db.produk import ambil_stok
+
+    semua = ambil_stok(warung_a)
+    produk_id = semua[0].id
+
+    hasil = ambil_stok(warung_a, [produk_id])
+
+    assert len(hasil) == 1
+    assert hasil[0].id == produk_id
+
+
+def test_ambil_stok_filter_kosong(warung_a):
+    from app.db.produk import ambil_stok
+
+    assert ambil_stok(warung_a, []) == []
+
+
+def test_ambil_stok_filter_antarwarung(warung_a, warung_b):
+    from app.db.produk import ambil_stok
+
+    produk_id = ambil_stok(warung_a)[0].id
+
+    assert ambil_stok(warung_b, [produk_id]) == []
+
+
+def test_ambil_stok_id_tidak_valid(warung_a):
+    from app.db.produk import ambil_stok
+
+    assert ambil_stok(warung_a, ["id-palsu"]) == []
