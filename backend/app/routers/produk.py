@@ -6,9 +6,9 @@ Pemilik: Syahla. Lihat Kontrak bersama di dokumen rencana implementasi.
 
 from fastapi import APIRouter, Depends
 
-from app.auth import butuh_warung
-from app.db.produk import ambil_stok
-from app.schemas import Produk, Sesi
+from app.auth import butuh_pemilik, butuh_warung
+from app.db.produk import ambil_stok, buat_produk, nonaktifkan_produk, ubah_produk
+from app.schemas import Produk, ProdukBaru, ProdukUbah, Sesi
 
 
 router = APIRouter(prefix="/api")
@@ -29,3 +29,36 @@ def daftar_produk(
         ]
 
     return produk
+
+
+@router.post("/produk", response_model=Produk, status_code=201)
+def tambah_produk(
+    data: ProdukBaru,
+    sesi: Sesi = Depends(butuh_pemilik),
+) -> Produk:
+    """Tambah barang dari katalog ke warung."""
+
+    return buat_produk(sesi.warung_id, data)
+
+
+@router.put("/produk/{produk_id}", response_model=Produk)
+def simpan_perubahan_produk(
+    produk_id: str,
+    data: ProdukUbah,
+    sesi: Sesi = Depends(butuh_pemilik),
+) -> Produk:
+    """Ubah harga dan stok minimum. Stok tidak ikut berubah."""
+
+    return ubah_produk(sesi.warung_id, produk_id, data)
+
+
+@router.delete("/produk/{produk_id}")
+def hapus_produk(
+    produk_id: str,
+    sesi: Sesi = Depends(butuh_pemilik),
+) -> dict[str, bool]:
+    """Sembunyikan barang. Struk dan riwayat lamanya tetap ada."""
+
+    nonaktifkan_produk(sesi.warung_id, produk_id)
+
+    return {"ok": True}

@@ -6,10 +6,11 @@ Pemilik: Syahla, Isam.
 Lihat docs/kontrak.md bagian 5, 7, dan 9.
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 
-from app.db.katalog import daftar_wilayah
-from app.schemas import Wilayah
+from app.auth import butuh_login
+from app.db.katalog import daftar_katalog, daftar_wilayah
+from app.schemas import KatalogBarang, Sesi, Wilayah
 
 
 router = APIRouter(
@@ -26,3 +27,21 @@ def ambil_wilayah() -> list[Wilayah]:
     """Mengambil daftar wilayah untuk pendaftaran warung."""
 
     return daftar_wilayah()
+
+
+@router.get(
+    "/katalog",
+    response_model=list[KatalogBarang],
+)
+def ambil_katalog(
+    sesi: Sesi = Depends(butuh_login),
+) -> list[KatalogBarang]:
+    """Barang katalog yang aktif. Pengelola juga melihat yang nonaktif."""
+
+    if sesi.peran == "kasir":
+        raise HTTPException(
+            status_code=403,
+            detail="Khusus pemilik",
+        )
+
+    return daftar_katalog(termasuk_nonaktif=sesi.peran == "pengelola")

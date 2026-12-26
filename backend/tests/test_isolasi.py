@@ -6,6 +6,7 @@ Lihat docs/kontrak.md bagian 5.
 """
 
 
+import pytest
 from sqlalchemy import text
 
 from app.database import transaksi
@@ -191,3 +192,72 @@ def test_warung_id_dari_body_diabaikan(
 
     assert pemilik_transaksi == warung_b
     assert pemilik_transaksi != warung_a
+
+
+@pytest.mark.parametrize("metode", ["PUT", "DELETE"])
+def test_warung_b_tidak_bisa_mengubah_atau_menghapus_produk_warung_a(
+    login_tes,
+    warung_a,
+    metode,
+):
+    client = login_tes("pemilik")
+
+    def baca_produk_a():
+        with transaksi() as conn:
+            return conn.execute(
+                text("""
+                    SELECT *
+                    FROM produk
+                    WHERE warung_id = :warung_id
+                    ORDER BY id
+                """),
+                {"warung_id": warung_a},
+            ).mappings().all()
+
+    sebelum = baca_produk_a()
+    produk_id = next(p["id"] for p in sebelum if p["aktif"])
+
+    respons = client.request(
+        metode,
+        f"/api/produk/{produk_id}",
+        json={
+            "harga_jual": 1,
+            "harga_beli_terakhir": 1,
+            "stok_minimum": 1,
+        },
+    )
+
+    assert respons.status_code == 404
+    assert respons.json() == {"error": "Barang tidak ditemukan"}
+    assert baca_produk_a() == sebelum
+
+
+def test_warung_id_dari_body_diabaikan_saat_tambah_produk(
+    login_tes,
+    warung_a,
+    warung_b,
+):
+    client = login_tes("pemilik")
+    katalog_id = client.get("/api/katalog").json()[0]["id"]
+
+    respons = client.post(
+        "/api/produk",
+        json={
+            "warung_id": warung_a,
+            "katalog_id": katalog_id,
+            "harga_jual": 5000,
+            "harga_beli_terakhir": 3000,
+            "stok": 10,
+            "stok_minimum": 2,
+        },
+    )
+
+    assert respons.status_code == 201
+
+    with transaksi() as conn:
+        pemilik_produk = conn.execute(
+            text("SELECT CAST(warung_id AS text) FROM produk WHERE id = :id"),
+            {"id": respons.json()["id"]},
+        ).scalar_one()
+
+    assert pemilik_produk == warung_b
