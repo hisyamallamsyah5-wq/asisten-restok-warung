@@ -26,9 +26,9 @@ export default function PanggungAdmin({
     <Muncul
       as="header"
       gaya="naik"
-      className="flex flex-wrap items-end justify-between gap-4 border-b border-garis pb-5"
+      className="flex flex-col gap-4 border-b border-garis pb-5 lg:flex-row lg:items-end lg:justify-between"
     >
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 flex-1 space-y-1">
         {labelAtas && (
           <p className="font-mono text-xs font-bold tracking-wider text-aksen uppercase">
             {labelAtas}
@@ -45,9 +45,9 @@ export default function PanggungAdmin({
             </span>
           )}
         </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-redup">{deskripsi}</p>
+        <p className="max-w-xl text-sm leading-relaxed text-redup lg:truncate">{deskripsi}</p>
       </div>
-      {aksi && <div className="flex flex-wrap items-center gap-2">{aksi}</div>}
+      {aksi && <div className="flex shrink-0 flex-wrap items-center gap-2">{aksi}</div>}
     </Muncul>
   );
 }

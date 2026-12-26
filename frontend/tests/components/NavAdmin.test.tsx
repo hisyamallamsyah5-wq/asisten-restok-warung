@@ -43,6 +43,19 @@ test("emblem dapat diputar dan dikembalikan dari keyboard", async () => {
   expect(tombol).toHaveAttribute("aria-pressed", "false");
 });
 
+test("bilah samping admin bisa ditutup dan dibuka kembali", async () => {
+  vi.stubEnv("NEXT_PUBLIC_PAKAI_MOCK", "");
+  const pengguna = userEvent.setup();
+  render(<LayoutAdmin><p>Isi admin</p></LayoutAdmin>);
+  const tombol = await screen.findByRole("button", { name: "Tutup bilah samping" });
+  expect(tombol).toHaveAttribute("aria-expanded", "true");
+  await pengguna.click(tombol);
+  const tombolBuka = screen.getByRole("button", { name: "Buka bilah samping" });
+  expect(tombolBuka).toHaveAttribute("aria-expanded", "false");
+  await pengguna.click(tombolBuka);
+  expect(screen.getByRole("button", { name: "Tutup bilah samping" })).toHaveAttribute("aria-expanded", "true");
+});
+
 test.each([["kasir", "/kasir"], ["penyalur", "/agen"], ["pengelola", "/pengelola"]])(
   "peran %s dialihkan sebelum dasbor pemilik ditampilkan",
   async (peran, tujuan) => {

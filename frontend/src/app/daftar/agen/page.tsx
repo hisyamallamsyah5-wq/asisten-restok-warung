@@ -26,17 +26,26 @@ export default function DaftarAgenPage() {
         </PengenalWarung>
 
         <div className="space-y-5 bg-permukaan p-5 sm:p-9">
-          <nav aria-label="Pilih halaman akun" className="grid w-full grid-cols-3 rounded-full border border-garis bg-latar p-1 text-center text-xs font-bold sm:inline-flex sm:w-auto">
-            <Link href="/login" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
-              Masuk
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <nav aria-label="Pilih halaman akun" className="grid w-full grid-cols-3 rounded-full border border-garis bg-latar p-1 text-center text-xs font-bold sm:inline-flex sm:w-auto">
+              <Link href="/login" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
+                Masuk
+              </Link>
+              <Link href="/daftar" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
+                Daftar warung
+              </Link>
+              <Link href="/daftar/agen" aria-current="page" className="rounded-full bg-aksen px-2.5 py-1.5 text-di-aksen sm:px-3.5">
+                Daftar Agen
+              </Link>
+            </nav>
+            <Link
+              href="/"
+              className="hidden min-h-9 items-center gap-1.5 rounded-full border border-garis bg-latar px-3 text-xs font-bold text-redup transition-colors hover:border-aksen/60 hover:text-tinta md:inline-flex"
+            >
+              <span aria-hidden="true">←</span>
+              Beranda
             </Link>
-            <Link href="/daftar" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
-              Daftar warung
-            </Link>
-            <Link href="/daftar/agen" aria-current="page" className="rounded-full bg-aksen px-2.5 py-1.5 text-di-aksen sm:px-3.5">
-              Daftar Agen
-            </Link>
-          </nav>
+          </div>
 
           <JudulHalaman judul="Daftar sebagai Agen" deskripsi="Buat akun usaha untuk mengatur wilayah kirim dan harga barang." />
 

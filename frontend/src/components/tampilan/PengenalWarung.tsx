@@ -126,9 +126,12 @@ export default function PengenalWarung({
         </div>
         <Link
           href="/"
-          className="inline-flex min-h-9 items-center rounded-full border border-garis bg-latar/80 px-3 text-xs font-bold text-redup transition-colors hover:border-aksen/60 hover:text-tinta"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-garis bg-latar/90 px-3.5 text-xs font-bold text-tinta transition-colors hover:border-aksen/60 hover:text-aksen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen"
         >
-          Beranda
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5">
+            <path d="M10 3.5 5.5 8 10 12.5" />
+          </svg>
+          Kembali
         </Link>
       </div>
 

@@ -74,18 +74,27 @@ export default function LoginPage() {
         </PengenalWarung>
 
         <section aria-labelledby="judul-login" className="flex flex-col justify-center bg-permukaan p-5 sm:p-10">
-          {/* Pengalih halaman autentikasi */}
-          <nav aria-label="Pilih halaman akun" className="mb-5 grid w-full grid-cols-3 rounded-full border border-garis bg-latar p-1 text-center text-xs font-bold sm:mb-7 sm:inline-flex sm:w-auto sm:self-start">
-            <Link href="/login" aria-current="page" className="rounded-full bg-aksen px-2.5 py-1.5 text-di-aksen sm:px-3.5">
-              Masuk
+          {/* Pengalih halaman autentikasi + tombol kembali */}
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 sm:mb-7">
+            <nav aria-label="Pilih halaman akun" className="grid w-full grid-cols-3 rounded-full border border-garis bg-latar p-1 text-center text-xs font-bold sm:inline-flex sm:w-auto">
+              <Link href="/login" aria-current="page" className="rounded-full bg-aksen px-2.5 py-1.5 text-di-aksen sm:px-3.5">
+                Masuk
+              </Link>
+              <Link href="/daftar" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
+                Daftar warung
+              </Link>
+              <Link href="/daftar/agen" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
+                Daftar Agen
+              </Link>
+            </nav>
+            <Link
+              href="/"
+              className="hidden min-h-9 items-center gap-1.5 rounded-full border border-garis bg-latar px-3 text-xs font-bold text-redup transition-colors hover:border-aksen/60 hover:text-tinta md:inline-flex"
+            >
+              <span aria-hidden="true">←</span>
+              Beranda
             </Link>
-            <Link href="/daftar" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
-              Daftar warung
-            </Link>
-            <Link href="/daftar/agen" className="rounded-full px-2.5 py-1.5 text-redup transition-colors hover:text-tinta sm:px-3.5">
-              Daftar Agen
-            </Link>
-          </nav>
+          </div>
 
           <h1 id="judul-login" className="font-judul text-3xl font-extrabold tracking-tight text-tinta">
             Masuk ke akun
