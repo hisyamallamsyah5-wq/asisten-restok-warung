@@ -169,7 +169,7 @@ ambil_struk(nomor: str) -> dict | None
   - Warung B menjual barang warung A → `ValidasiGagal`, stok warung A tidak berubah.
 - [x] Logika stok aman persis seperti `docs/kontrak.md` bagian 5 (BE-21 s.d. BE-24): satu transaksi database, `UPDATE ... WHERE stok >= :jumlah`, cek baris yang berubah, simpan harga jual dan harga beli saat itu.
 - [x] Endpoint (BE-20, BE-25): `GET /api/produk`, `POST /api/transaksi` (409 untuk stok), `GET /api/struk/{nomor}` (404, isi termasuk `nama_warung`).
-- [ ] Commit `feat: transaksi kasir dengan stok aman`.
+- [x] Commit `feat: transaksi kasir dengan stok aman`.
 
 ### S3: Data untuk Asisten dan perbandingan Agen (Syahla, 27–28 Des, lapis 1)
 
