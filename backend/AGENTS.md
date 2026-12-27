@@ -185,8 +185,8 @@ File: `app/db/produk.py`, `banding.py`, `pesanan.py`, `laporan.py`, `app/routers
   - Isolasi: data warung B tidak memuat data warung A.
 - [x] Fungsi Syahla di `docs/kontrak.md` bagian 9 (BE-30 s.d. BE-35). Tanda tangan jangan diubah: Naira sudah memakai versi palsunya.
 - [x] Endpoint (BE-35 s.d. BE-37): `GET /api/penyalur`, `POST /api/penyalur/banding`, `POST /api/produk/{id}/terima`, `GET /api/dasbor`, `GET /api/laporan`, `GET /api/laporan/{id}`.
-- [ ] Kabari Naira di grup begitu fungsi asli siap (target 28 Des).
-- [ ] Commit `feat: fungsi data dan perbandingan agen`.
+- [x] Kabari Naira di grup begitu fungsi asli siap (target 28 Des).
+- [x] Commit `feat: fungsi data dan perbandingan agen`.
 
 ### S6: Barang, Agen, pengelola, dan unggah Excel (Isam, 25 Des – 2 Jan, direview Syahla)
 
