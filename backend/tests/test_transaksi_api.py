@@ -345,3 +345,71 @@ def test_struk_tidak_ditemukan():
     assert respons.json() == {
         "error": "Struk tidak ditemukan"
     }
+
+def test_terima_barang_api_berhasil(
+    login_tes, produk_api
+):
+    client = login_tes("pemilik")
+
+    respons = client.post(
+        f"/api/produk/{produk_api}/terima",
+        json={"jumlah": 5},
+    )
+
+    assert respons.status_code == 200
+
+    produk = respons.json()
+
+    assert produk["id"] == produk_api
+    assert produk["stok"] == 15
+    assert produk["harga_jual"] == 5000
+    assert produk["harga_beli_terakhir"] == 3000
+
+
+@pytest.mark.parametrize("jumlah", [0, -1])
+def test_terima_barang_api_jumlah_invalid(
+    login_tes, produk_api, jumlah
+):
+    client = login_tes("pemilik")
+
+    respons = client.post(
+        f"/api/produk/{produk_api}/terima",
+        json={"jumlah": jumlah},
+    )
+
+    assert respons.status_code == 400
+
+    produk = client.get("/api/produk").json()
+
+    assert produk[0]["stok"] == 10
+
+
+def test_terima_barang_api_tanpa_login(produk_api):
+    client = TestClient(app)
+
+    respons = client.post(
+        f"/api/produk/{produk_api}/terima",
+        json={"jumlah": 5},
+    )
+
+    assert respons.status_code == 401
+
+
+@pytest.mark.parametrize(
+    "peran",
+    ["kasir", "penyalur", "pengelola"],
+)
+def test_terima_barang_api_bukan_pemilik(
+    login_tes, produk_api, peran
+):
+    client = login_tes(peran)
+
+    respons = client.post(
+        f"/api/produk/{produk_api}/terima",
+        json={"jumlah": 5},
+    )
+
+    assert respons.status_code == 403
+    assert respons.json() == {
+        "error": "Khusus pemilik"
+    }

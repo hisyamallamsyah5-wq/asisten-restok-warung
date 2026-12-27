@@ -175,7 +175,7 @@ ambil_struk(nomor: str) -> dict | None
 
 File: `app/db/produk.py`, `banding.py`, `pesanan.py`, `laporan.py`, `app/routers/penyalur.py` (`GET /api/penyalur`, `POST /api/penyalur/banding`), `app/routers/produk.py` (terima), `app/routers/dasbor.py`, `app/routers/laporan.py`. Tes: satu file per modul di `tests/db/`.
 
-- [ ] Tes wajib:
+- [x] Tes wajib:
   - `ringkas_penjualan`: Telur Ayam terjual > 0, `laba_kotor == omzet − modal`.
   - `bandingkan_penyalur(WARUNG_DEMO, [telur 30])`: 3 Agen, urut **total** termurah, `total == subtotal + ongkir`.
   - Agen yang `menunggu`, `ditolak`, nonaktif, atau tidak melayani wilayah warung **tidak pernah** muncul.
@@ -183,8 +183,8 @@ File: `app/db/produk.py`, `banding.py`, `pesanan.py`, `laporan.py`, `app/routers
   - `simpan_draft_pesanan`: harga dan ongkir diambil server dari database, bukan dari argumen. Total + ongkir melebihi budget → `ValidasiGagal`. Agen tidak layak → `TidakDitemukan`.
   - `terima_barang(WARUNG_DEMO, TELUR, 0)` → `ValidasiGagal('Jumlah harus lebih dari 0')`.
   - Isolasi: data warung B tidak memuat data warung A.
-- [ ] Fungsi Syahla di `docs/kontrak.md` bagian 9 (BE-30 s.d. BE-35). Tanda tangan jangan diubah: Naira sudah memakai versi palsunya.
-- [ ] Endpoint (BE-35 s.d. BE-37): `GET /api/penyalur`, `POST /api/penyalur/banding`, `POST /api/produk/{id}/terima`, `GET /api/dasbor`, `GET /api/laporan`, `GET /api/laporan/{id}`.
+- [x] Fungsi Syahla di `docs/kontrak.md` bagian 9 (BE-30 s.d. BE-35). Tanda tangan jangan diubah: Naira sudah memakai versi palsunya.
+- [x] Endpoint (BE-35 s.d. BE-37): `GET /api/penyalur`, `POST /api/penyalur/banding`, `POST /api/produk/{id}/terima`, `GET /api/dasbor`, `GET /api/laporan`, `GET /api/laporan/{id}`.
 - [ ] Kabari Naira di grup begitu fungsi asli siap (target 28 Des).
 - [ ] Commit `feat: fungsi data dan perbandingan agen`.
 

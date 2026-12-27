@@ -152,3 +152,136 @@ def ambil_stok(
         Produk(**baris)
         for baris in hasil
     ]
+
+def terima_barang(
+    warung_id: str,
+    produk_id: str,
+    jumlah: int,
+) -> Produk:
+    """Menambah stok barang milik warung secara atomik."""
+
+    if jumlah <= 0:
+        raise ValidasiGagal(
+            "Jumlah harus lebih dari 0"
+        )
+
+    if jumlah > ANGKA_MAKS:
+        raise ValidasiGagal(
+            "Jumlah barang terlalu besar"
+        )
+
+    if not _uuid_sah(produk_id):
+        raise TidakDitemukan(
+            "Barang tidak ditemukan"
+        )
+
+    with transaksi() as conn:
+        produk = conn.execute(
+            text("""
+                UPDATE produk p
+                SET stok = p.stok + :jumlah
+
+                FROM katalog_barang k
+
+                WHERE k.id = p.katalog_id
+                  AND p.id = :produk_id
+                  AND p.warung_id = :warung_id
+                  AND p.aktif
+                  AND p.stok <= :batas_stok
+
+                RETURNING
+                    CAST(p.id AS text) AS id,
+                    CAST(p.katalog_id AS text) AS katalog_id,
+                    k.nama,
+                    k.kategori,
+                    k.satuan,
+                    p.harga_jual,
+                    p.harga_beli_terakhir,
+                    p.stok,
+                    p.stok_minimum
+            """),
+            {
+                "produk_id": produk_id,
+                "warung_id": warung_id,
+                "jumlah": jumlah,
+                "batas_stok": ANGKA_MAKS - jumlah,
+            },
+        ).mappings().first()
+
+        if produk is None:
+            ada = conn.execute(
+                text("""
+                    SELECT id
+                    FROM produk
+                    WHERE id = :produk_id
+                      AND warung_id = :warung_id
+                      AND aktif
+                """),
+                {
+                    "produk_id": produk_id,
+                    "warung_id": warung_id,
+                },
+            ).scalar_one_or_none()
+
+            if ada is None:
+                raise TidakDitemukan(
+                    "Barang tidak ditemukan"
+                )
+
+            raise ValidasiGagal(
+                "Stok terlalu besar"
+            )
+
+        return Produk(**produk)
+
+def ubah_harga_jual(
+    warung_id: str,
+    produk_id: str,
+    harga_baru: int,
+) -> Produk:
+    """Mengubah harga jual barang milik warung."""
+
+    _cek_angka(harga_baru)
+
+    if not _uuid_sah(produk_id):
+        raise TidakDitemukan(
+            "Barang tidak ditemukan"
+        )
+
+    with transaksi() as conn:
+        produk = conn.execute(
+            text("""
+                UPDATE produk p
+                SET harga_jual = :harga_baru
+
+                FROM katalog_barang k
+
+                WHERE k.id = p.katalog_id
+                  AND p.id = :produk_id
+                  AND p.warung_id = :warung_id
+                  AND p.aktif
+
+                RETURNING
+                    CAST(p.id AS text) AS id,
+                    CAST(p.katalog_id AS text) AS katalog_id,
+                    k.nama,
+                    k.kategori,
+                    k.satuan,
+                    p.harga_jual,
+                    p.harga_beli_terakhir,
+                    p.stok,
+                    p.stok_minimum
+            """),
+            {
+                "produk_id": produk_id,
+                "warung_id": warung_id,
+                "harga_baru": harga_baru,
+            },
+        ).mappings().first()
+
+        if produk is None:
+            raise TidakDitemukan(
+                "Barang tidak ditemukan"
+            )
+
+        return Produk(**produk)

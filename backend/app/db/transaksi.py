@@ -350,3 +350,97 @@ def ambil_struk(nomor: str) -> dict | None:
             "kembalian": data["kembalian"],
             "items": [dict(item) for item in items],
         }
+
+def ringkas_penjualan(
+    warung_id: str,
+    mulai: str,
+    selesai: str,
+) -> list[dict]:
+    """Menghitung ringkasan penjualan per produk."""
+
+    from datetime import date
+
+    try:
+        tanggal_mulai = date.fromisoformat(mulai)
+        tanggal_selesai = date.fromisoformat(selesai)
+
+        if tanggal_mulai > tanggal_selesai:
+            raise ValidasiGagal(
+                "Periode penjualan tidak valid"
+            )
+
+        waktu_mulai = datetime.combine(
+            tanggal_mulai,
+            datetime.min.time(),
+            tzinfo=WIB,
+        )
+
+        waktu_selesai = datetime.combine(
+            tanggal_selesai + timedelta(days=1),
+            datetime.min.time(),
+            tzinfo=WIB,
+        )
+
+    except (ValueError, OverflowError):
+        raise ValidasiGagal(
+            "Tanggal penjualan tidak valid"
+        ) from None
+
+    with transaksi() as conn:
+        hasil = conn.execute(
+            text("""
+                SELECT
+                    CAST(p.id AS text) AS produk_id,
+                    k.nama,
+
+                    SUM(i.jumlah) AS terjual,
+
+                    SUM(
+                        CAST(i.jumlah AS bigint)
+                        * i.harga_jual_saat_itu
+                    ) AS omzet,
+
+                    SUM(
+                        CAST(i.jumlah AS bigint)
+                        * i.harga_beli_saat_itu
+                    ) AS modal
+
+                FROM item_transaksi i
+
+                JOIN transaksi t
+                  ON t.id = i.transaksi_id
+
+                JOIN produk p
+                  ON p.id = i.produk_id
+                  AND p.warung_id = t.warung_id
+
+                JOIN katalog_barang k
+                  ON k.id = p.katalog_id
+
+                WHERE t.warung_id = :warung_id
+                  AND t.dibuat_pada >= :mulai
+                  AND t.dibuat_pada < :selesai
+
+                GROUP BY p.id, k.nama
+                ORDER BY k.nama, p.id
+            """),
+            {
+                "warung_id": warung_id,
+                "mulai": waktu_mulai,
+                "selesai": waktu_selesai,
+            },
+        ).mappings().all()
+
+    return [
+        {
+            "produk_id": baris["produk_id"],
+            "nama": baris["nama"],
+            "terjual": int(baris["terjual"]),
+            "omzet": int(baris["omzet"]),
+            "laba_kotor": (
+                int(baris["omzet"])
+                - int(baris["modal"])
+            ),
+        }
+        for baris in hasil
+    ]

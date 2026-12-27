@@ -261,3 +261,287 @@ def test_warung_id_dari_body_diabaikan_saat_tambah_produk(
         ).scalar_one()
 
     assert pemilik_produk == warung_b
+
+def test_terima_barang_antarwarung(
+    warung_a, warung_b
+):
+    from app.db.produk import ambil_stok, terima_barang
+    from app.errors import TidakDitemukan
+
+    produk = ambil_stok(warung_a)[0]
+
+    with pytest.raises(TidakDitemukan):
+        terima_barang(
+            warung_b,
+            produk.id,
+            10,
+        )
+
+    hasil = ambil_stok(
+        warung_a,
+        [produk.id],
+    )[0]
+
+    assert hasil.stok == produk.stok
+
+
+def test_terima_barang_api_antarwarung(
+    warung_a, warung_b, login_tes
+):
+    from app.db.produk import ambil_stok
+
+    produk = ambil_stok(warung_a)[0]
+
+    client = login_tes(
+        "pemilik",
+        warung_id=warung_b,
+    )
+
+    respons = client.post(
+        f"/api/produk/{produk.id}/terima",
+        json={
+            "jumlah": 10,
+            "warung_id": warung_a,
+        },
+    )
+
+    assert respons.status_code == 404
+    assert respons.json() == {
+        "error": "Barang tidak ditemukan"
+    }
+
+    hasil = ambil_stok(
+        warung_a,
+        [produk.id],
+    )[0]
+
+    assert hasil.stok == produk.stok
+
+
+def test_ubah_harga_jual_antarwarung(
+    warung_a, warung_b
+):
+    from app.db.produk import ambil_stok, ubah_harga_jual
+    from app.errors import TidakDitemukan
+
+    produk = ambil_stok(warung_a)[0]
+
+    with pytest.raises(TidakDitemukan):
+        ubah_harga_jual(
+            warung_b,
+            produk.id,
+            9999,
+        )
+
+    hasil = ambil_stok(
+        warung_a,
+        [produk.id],
+    )[0]
+
+    assert hasil.harga_jual == produk.harga_jual
+
+def test_isolasi_wilayah_penyalur_s3(
+    warung_a, warung_b, login_tes
+):
+    from uuid import uuid4
+
+    from app.db.banding import (
+        daftar_penyalur_layak,
+        bandingkan_penyalur,
+    )
+    from app.db.produk import ambil_stok
+    from app.schemas import KebutuhanBarang
+
+    # Wilayah baru tanpa Agen yang melayani.
+    wilayah_baru = str(uuid4())
+
+    with transaksi() as conn:
+        wilayah_lama = conn.execute(
+            text("""
+                SELECT wilayah_id
+                FROM warung
+                WHERE id = :id
+            """),
+            {"id": warung_b},
+        ).scalar_one()
+
+        conn.execute(
+            text("""
+                INSERT INTO wilayah (id, nama)
+                VALUES (:id, :nama)
+            """),
+            {
+                "id": wilayah_baru,
+                "nama": f"Wilayah Tes {uuid4().hex}",
+            },
+        )
+
+        conn.execute(
+            text("""
+                UPDATE warung
+                SET wilayah_id = :wilayah_id
+                WHERE id = :warung_id
+            """),
+            {
+                "wilayah_id": wilayah_baru,
+                "warung_id": warung_b,
+            },
+        )
+
+    try:
+        katalog_id = ambil_stok(warung_a)[0].katalog_id
+
+        kebutuhan = [
+            KebutuhanBarang(
+                katalog_id=katalog_id,
+                jumlah=30,
+            )
+        ]
+
+        assert daftar_penyalur_layak(warung_a)
+        assert daftar_penyalur_layak(warung_b) == []
+
+        assert bandingkan_penyalur(
+            warung_b,
+            kebutuhan,
+        ) == []
+
+        client = login_tes(
+            "pemilik",
+            warung_id=warung_b,
+        )
+
+        respons = client.get(
+            "/api/penyalur",
+            params={"warung_id": warung_a},
+        )
+
+        assert respons.status_code == 200
+        assert respons.json() == []
+
+        respons = client.post(
+            "/api/penyalur/banding",
+            json={
+                "warung_id": warung_a,
+                "barang": [
+                    item.model_dump()
+                    for item in kebutuhan
+                ],
+            },
+        )
+
+        assert respons.status_code == 200
+        assert respons.json() == []
+
+    finally:
+        with transaksi() as conn:
+            conn.execute(
+                text("""
+                    UPDATE warung
+                    SET wilayah_id = :wilayah_id
+                    WHERE id = :warung_id
+                """),
+                {
+                    "wilayah_id": wilayah_lama,
+                    "warung_id": warung_b,
+                },
+            )
+
+            conn.execute(
+                text("""
+                    DELETE FROM wilayah
+                    WHERE id = :id
+                """),
+                {"id": wilayah_baru},
+            )
+
+
+def test_isolasi_detail_laporan_s3(
+    warung_a, warung_b, login_tes
+):
+    from uuid import uuid4
+
+    from app.db.laporan import (
+        simpan_laporan,
+        ambil_laporan,
+    )
+
+    run_id = str(uuid4())
+
+    with transaksi() as conn:
+        conn.execute(
+            text("""
+                INSERT INTO run_agen (
+                    id, warung_id, perintah
+                )
+                VALUES (
+                    :id, :warung_id, 'Tes isolasi laporan'
+                )
+            """),
+            {
+                "id": run_id,
+                "warung_id": warung_a,
+            },
+        )
+
+    try:
+        laporan = simpan_laporan(
+            warung_a,
+            run_id,
+            "2026-12-01",
+            "2026-12-07",
+            "Laporan khusus warung A",
+        )
+
+        laporan_id = laporan["id"]
+
+        assert ambil_laporan(
+            warung_a,
+            laporan_id,
+        ) is not None
+
+        assert ambil_laporan(
+            warung_b,
+            laporan_id,
+        ) is None
+
+        client = login_tes(
+            "pemilik",
+            warung_id=warung_b,
+        )
+
+        respons = client.get(
+            f"/api/laporan/{laporan_id}"
+        )
+
+        assert respons.status_code == 404
+
+        assert respons.json() == {
+            "error": "Laporan tidak ditemukan"
+        }
+
+        respons = client.get(
+            "/api/laporan",
+            params={"warung_id": warung_a},
+        )
+
+        assert respons.status_code == 200
+        assert respons.json() == []
+
+    finally:
+        with transaksi() as conn:
+            conn.execute(
+                text("""
+                    DELETE FROM laporan
+                    WHERE run_id = :run_id
+                """),
+                {"run_id": run_id},
+            )
+
+            conn.execute(
+                text("""
+                    DELETE FROM run_agen
+                    WHERE id = :run_id
+                """),
+                {"run_id": run_id},
+            )

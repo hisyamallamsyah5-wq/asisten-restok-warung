@@ -548,3 +548,130 @@ def test_rollback_beberapa_produk(warung_b, produk_tes):
         ).scalar_one()
 
     assert jumlah_sesudah == jumlah_sebelum
+
+def test_ringkas_penjualan_demo(warung_a):
+    from app.db.transaksi import ringkas_penjualan
+
+    hasil = ringkas_penjualan(
+        warung_a,
+        "2000-01-01",
+        "2100-01-01",
+    )
+
+    telur = next(
+        barang for barang in hasil
+        if barang["nama"] == "Telur Ayam"
+    )
+
+    assert telur["terjual"] > 0
+    assert telur["omzet"] > 0
+
+
+def test_ringkas_penjualan_laba_kotor(
+    warung_b, produk_tes
+):
+    from app.db.transaksi import ringkas_penjualan
+
+    buat_transaksi(
+        warung_b,
+        [
+            ItemKeranjang(
+                produk_id=produk_tes,
+                jumlah=2,
+            )
+        ],
+        "tunai",
+        10000,
+    )
+
+    hasil = ringkas_penjualan(
+        warung_b,
+        "2000-01-01",
+        "2100-01-01",
+    )
+
+    assert len(hasil) == 1
+
+    barang = hasil[0]
+
+    assert barang["produk_id"] == produk_tes
+    assert barang["terjual"] == 2
+    assert barang["omzet"] == 10000
+
+    modal = 2 * 3000
+
+    assert barang["laba_kotor"] == (
+        barang["omzet"] - modal
+    )
+
+
+def test_ringkas_penjualan_isolasi(
+    warung_a, warung_b
+):
+    from app.db.transaksi import ringkas_penjualan
+
+    hasil_a = ringkas_penjualan(
+        warung_a,
+        "2000-01-01",
+        "2100-01-01",
+    )
+
+    hasil_b = ringkas_penjualan(
+        warung_b,
+        "2000-01-01",
+        "2100-01-01",
+    )
+
+    assert len(hasil_a) > 0
+    assert hasil_b == []
+
+def test_ringkas_penjualan_batas_wib(
+    warung_b, produk_tes
+):
+    from app.db.transaksi import ringkas_penjualan
+
+    data = [
+        ("2026-12-25T16:59:59+00:00", 1),
+        ("2026-12-25T17:00:00+00:00", 2),
+        ("2026-12-26T16:59:59+00:00", 3),
+        ("2026-12-26T17:00:00+00:00", 1),
+    ]
+
+    for waktu, jumlah in data:
+        hasil = buat_transaksi(
+            warung_b,
+            [
+                ItemKeranjang(
+                    produk_id=produk_tes,
+                    jumlah=jumlah,
+                )
+            ],
+            "tunai",
+            50000,
+        )
+
+        with transaksi() as conn:
+            conn.execute(
+                text("""
+                    UPDATE transaksi
+                    SET dibuat_pada = :waktu
+                    WHERE nomor_struk = :nomor
+                      AND warung_id = :warung_id
+                """),
+                {
+                    "waktu": datetime.fromisoformat(waktu),
+                    "nomor": hasil["nomor_struk"],
+                    "warung_id": warung_b,
+                },
+            )
+
+    hasil = ringkas_penjualan(
+        warung_b,
+        "2026-12-26",
+        "2026-12-26",
+    )
+
+    assert len(hasil) == 1
+    assert hasil[0]["terjual"] == 5
+    assert hasil[0]["omzet"] == 25000
+    assert hasil[0]["laba_kotor"] == 10000
