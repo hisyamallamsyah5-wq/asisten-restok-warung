@@ -226,7 +226,7 @@ tolak_aksi(warung_id: str, aksi_id: str, alasan: str) -> dict                   
 - [x] Urutan di `setujui_aksi` (BE-40 s.d. BE-46): validasi dulu → kunci (`UPDATE ... WHERE status = 'menunggu'`) → jalankan aksi (`kirim_email_pesanan` + `tandai_pesanan_dikirim`, atau `ubah_harga_jual`) → `lanjutkan_run`.
 - [x] `email.py` (BE-44): Resend, tabel barang/jumlah/harga/subtotal/ongkir/total pakai `format_rupiah`, selalu ke `EMAIL_PENYALUR_TIRUAN`, bukan ke email yang diketik Agen. Isi email memuat nama Agen dan email aslinya, nama warung, dan alamat kirim.
 - [x] Endpoint: `POST /api/aksi/{id}/setujui` (400, 409), `POST /api/aksi/{id}/tolak` (409).
-- [ ] Commit `feat: eksekusi aksi setelah persetujuan`.
+- [x] Commit `feat: eksekusi aksi setelah persetujuan`.
 
 Catatan: 301 pytest passed. Pengujian persetujuan
 dan email menggunakan mock. Integrasi fungsi asli
