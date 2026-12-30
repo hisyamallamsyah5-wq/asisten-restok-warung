@@ -216,17 +216,21 @@ setujui_aksi(warung_id: str, aksi_id: str, jumlah: list[dict] | None = None) -> 
 tolak_aksi(warung_id: str, aksi_id: str, alasan: str) -> dict                            # { status: 'ditolak' }
 ```
 
-- [ ] Tes wajib (`kirim_email_pesanan` dan `lanjutkan_run` dipalsukan):
+- [x] Tes wajib (`kirim_email_pesanan` dan `lanjutkan_run` dipalsukan):
   - **Setujui dua kali bersamaan**: tepat satu berhasil, satu `SudahDiputuskan`, email dipanggil **sekali**.
   - Jumlah diubah: subtotal dan total dihitung ulang server, harga dan ongkir tetap dari draft.
   - Agen tujuan sudah dinonaktifkan atau ditolak sejak draft dibuat → `ValidasiGagal`, aksi tetap `menunggu`, email tidak dipanggil.
   - Jumlah diubah jadi 0 → `ValidasiGagal`, status aksi tetap `menunggu`.
   - Pemilik warung B menyetujui atau menolak aksi warung A → `TidakDitemukan`, status tetap `menunggu`, email tidak dipanggil.
   - Tolak → `lanjutkan_run(warung_id, run_id, { tool: 'kirim_pesanan', disetujui: False, alasan: 'Terlalu mahal' })`.
-- [ ] Urutan di `setujui_aksi` (BE-40 s.d. BE-46): validasi dulu → kunci (`UPDATE ... WHERE status = 'menunggu'`) → jalankan aksi (`kirim_email_pesanan` + `tandai_pesanan_dikirim`, atau `ubah_harga_jual`) → `lanjutkan_run`.
-- [ ] `email.py` (BE-44): Resend, tabel barang/jumlah/harga/subtotal/ongkir/total pakai `format_rupiah`, selalu ke `EMAIL_PENYALUR_TIRUAN`, bukan ke email yang diketik Agen. Isi email memuat nama Agen dan email aslinya, nama warung, dan alamat kirim.
-- [ ] Endpoint: `POST /api/aksi/{id}/setujui` (400, 409), `POST /api/aksi/{id}/tolak` (409).
+- [x] Urutan di `setujui_aksi` (BE-40 s.d. BE-46): validasi dulu → kunci (`UPDATE ... WHERE status = 'menunggu'`) → jalankan aksi (`kirim_email_pesanan` + `tandai_pesanan_dikirim`, atau `ubah_harga_jual`) → `lanjutkan_run`.
+- [x] `email.py` (BE-44): Resend, tabel barang/jumlah/harga/subtotal/ongkir/total pakai `format_rupiah`, selalu ke `EMAIL_PENYALUR_TIRUAN`, bukan ke email yang diketik Agen. Isi email memuat nama Agen dan email aslinya, nama warung, dan alamat kirim.
+- [x] Endpoint: `POST /api/aksi/{id}/setujui` (400, 409), `POST /api/aksi/{id}/tolak` (409).
 - [ ] Commit `feat: eksekusi aksi setelah persetujuan`.
+
+Catatan: 301 pytest passed. Pengujian persetujuan
+dan email menggunakan mock. Integrasi fungsi asli
+ambil_aksi dan lanjutkan_run menunggu Naira.
 
 ### S5b: Reset demo (Syahla, 2 Jan)
 

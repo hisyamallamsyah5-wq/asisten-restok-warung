@@ -545,3 +545,50 @@ def test_isolasi_detail_laporan_s3(
                 """),
                 {"run_id": run_id},
             )
+
+from tests.test_persetujuan import data_aksi, mock_aksi
+
+
+@pytest.mark.parametrize(
+    "tindakan", ["setujui", "tolak"]
+)
+def test_isolasi_aksi_s4(
+    login_tes,
+    warung_a,
+    warung_b,
+    data_aksi,
+    mock_aksi,
+    tindakan,
+):
+    aksi_id = data_aksi["aksi_id"]
+
+    client = login_tes(
+        "pemilik",
+        warung_id=warung_a,
+    )
+
+    respons = client.post(
+        f"/api/aksi/{aksi_id}/{tindakan}",
+        json={
+            "alasan": "Terlalu mahal",
+            "warung_id": warung_b,
+        },
+    )
+
+    assert respons.status_code == 404
+
+    with transaksi() as conn:
+        status = conn.execute(
+            text("""
+                SELECT status
+                FROM aksi_tertunda
+                WHERE id = :id
+                  AND warung_id = :warung_id
+            """),
+            {
+                "id": aksi_id,
+                "warung_id": warung_b,
+            },
+        ).scalar_one()
+
+    assert status == "menunggu"
