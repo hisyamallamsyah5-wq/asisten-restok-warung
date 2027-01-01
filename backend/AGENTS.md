@@ -125,16 +125,16 @@ buat_data_seed(benih: int) -> dict
 
 File: `app/config.py`, `app/database.py`, `app/errors.py`, `app/schemas.py`, `app/format.py`, `app/main.py`, `tests/conftest.py`. Tes: `tests/test_format.py`, `tests/test_sehat.py` (sudah ada).
 
-- [ ] Tes `format.py`:
+- [x] Tes `format.py`:
   ```python
   assert format_rupiah(1850000) == "Rp1.850.000"
   assert format_rupiah(0) == "Rp0"
   assert format_tanggal_wib("2026-12-31T17:30:00Z") == "1 Jan 2027, 00.30"
   ```
 - [ ] `schemas.py`: salin persis dari `docs/kontrak.md` bagian 6.
-- [ ] `errors.py` + handler di `main.py` (BE-02): semua error jadi `{ "error": "pesan" }`, validasi Pydantic jadi 400, error tak terduga jadi 500 `Terjadi kesalahan di server`.
-- [ ] `database.py` (BE-04): engine dari `DATABASE_URL` (Session pooler), helper transaksi.
-- [ ] `conftest.py`: pakai `DATABASE_URL_TEST`, jalankan skema + `buat_data_seed(42)` sebelum tes. Sediakan fixture `warung_a` (warung demo) dan `warung_b` (dibuat lewat `daftar_warung`) untuk tes isolasi. **Tolak jalan** kalau `DATABASE_URL_TEST` sama dengan `DATABASE_URL`.
+- [x] `errors.py` + handler di `main.py` (BE-02): semua error jadi `{ "error": "pesan" }`, validasi Pydantic jadi 400, error tak terduga jadi 500 `Terjadi kesalahan di server`.
+- [x] `database.py` (BE-04): engine dari `DATABASE_URL` (Session pooler), helper transaksi.
+- [x] `conftest.py`: pakai `DATABASE_URL_TEST`, jalankan skema + `buat_data_seed(42)` sebelum tes. Sediakan fixture `warung_a` (warung demo) dan `warung_b` (dibuat lewat `daftar_warung`) untuk tes isolasi. **Tolak jalan** kalau `DATABASE_URL_TEST` sama dengan `DATABASE_URL`.
 - [ ] Deploy (BE-06): pilih hosting backend bersama Isam, catat di `docs/kontrak.md` bagian 12, isi env, hubungkan repo ke Vercel (Root Directory `frontend`, env `BACKEND_URL`). Selesai kalau halaman di `.vercel.app` bisa membuka `/api/sehat` dari backend production.
 - [ ] Commit `chore: fondasi backend dan deploy pertama`.
 
@@ -144,10 +144,10 @@ Dikerjakan **sebelum S2**, karena semua endpoint butuh `warung_id` dari sesi.
 
 File: `app/auth.py`, `app/routers/auth.py`, `app/db/warung.py`, `app/db/pengguna.py` (`cari_pengguna`). Tes: `tests/test_auth.py`, `tests/db/test_warung.py`, `tests/test_isolasi.py`.
 
-- [ ] Tes wajib: login benar → cookie `sesi`; password salah → 401; endpoint selain `publik` tanpa cookie → 401; kasir memanggil endpoint khusus pemilik → 403 `Khusus pemilik`; `GET /api/produk` sebagai kasir → `harga_beli_terakhir` `null`, sebagai pemilik → terisi (dua tes `GET /api/produk` ini dilengkapi di S2).
+- [x] Tes wajib: login benar → cookie `sesi`; password salah → 401; endpoint selain `publik` tanpa cookie → 401; kasir memanggil endpoint khusus pemilik → 403 `Khusus pemilik`; `GET /api/produk` sebagai kasir → `harga_beli_terakhir` `null`, sebagai pemilik → terisi (dua tes `GET /api/produk` ini dilengkapi di S2).
 - [x] Tes wajib daftar: berhasil → 201 + cookie, warung baru kosong; email sudah dipakai → 409 dan **tidak** ada baris `warung` yang tertinggal; password < 8 karakter → 400; `warung_id` yang disisipkan di body diabaikan.
 - [x] Buat kerangka `tests/test_isolasi.py`: satu tes per endpoint yang memakai ID. Login sebagai warung B, minta data warung A, harus 404. Setiap tugas berikutnya menambah tesnya di sini.
-- [ ] Login untuk keempat peran (BE-50 s.d. BE-52, BE-54) dan daftar warung (BE-60 s.d. BE-62) sesuai `docs/kontrak.md` bagian 8. Buat lima dependency (`butuh_login`, `butuh_warung`, `butuh_pemilik`, `butuh_penyalur`, `butuh_pengelola`). Router agen memakai `butuh_pemilik` (koordinasi dengan Naira). Endpoint yang dibuat setelah ini langsung memakai salah satunya.
+- [x] Login untuk keempat peran (BE-50 s.d. BE-52, BE-54) dan daftar warung (BE-60 s.d. BE-62) sesuai `docs/kontrak.md` bagian 8. Buat lima dependency (`butuh_login`, `butuh_warung`, `butuh_pemilik`, `butuh_penyalur`, `butuh_pengelola`). Router agen memakai `butuh_pemilik` (koordinasi dengan Naira). Endpoint yang dibuat setelah ini langsung memakai salah satunya.
 - [x] `GET /api/wilayah` (publik) untuk pilihan wilayah di form daftar.
 - [x] Commit `feat: login, daftar warung, dan isolasi data`.
 
