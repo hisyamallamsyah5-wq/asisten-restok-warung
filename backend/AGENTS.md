@@ -125,16 +125,16 @@ buat_data_seed(benih: int) -> dict
 
 File: `app/config.py`, `app/database.py`, `app/errors.py`, `app/schemas.py`, `app/format.py`, `app/main.py`, `tests/conftest.py`. Tes: `tests/test_format.py`, `tests/test_sehat.py` (sudah ada).
 
-- [ ] Tes `format.py`:
+- [x] Tes `format.py`:
   ```python
   assert format_rupiah(1850000) == "Rp1.850.000"
   assert format_rupiah(0) == "Rp0"
   assert format_tanggal_wib("2026-12-31T17:30:00Z") == "1 Jan 2027, 00.30"
   ```
 - [ ] `schemas.py`: salin persis dari `docs/kontrak.md` bagian 6.
-- [ ] `errors.py` + handler di `main.py` (BE-02): semua error jadi `{ "error": "pesan" }`, validasi Pydantic jadi 400, error tak terduga jadi 500 `Terjadi kesalahan di server`.
-- [ ] `database.py` (BE-04): engine dari `DATABASE_URL` (Session pooler), helper transaksi.
-- [ ] `conftest.py`: pakai `DATABASE_URL_TEST`, jalankan skema + `buat_data_seed(42)` sebelum tes. Sediakan fixture `warung_a` (warung demo) dan `warung_b` (dibuat lewat `daftar_warung`) untuk tes isolasi. **Tolak jalan** kalau `DATABASE_URL_TEST` sama dengan `DATABASE_URL`.
+- [x] `errors.py` + handler di `main.py` (BE-02): semua error jadi `{ "error": "pesan" }`, validasi Pydantic jadi 400, error tak terduga jadi 500 `Terjadi kesalahan di server`.
+- [x] `database.py` (BE-04): engine dari `DATABASE_URL` (Session pooler), helper transaksi.
+- [x] `conftest.py`: pakai `DATABASE_URL_TEST`, jalankan skema + `buat_data_seed(42)` sebelum tes. Sediakan fixture `warung_a` (warung demo) dan `warung_b` (dibuat lewat `daftar_warung`) untuk tes isolasi. **Tolak jalan** kalau `DATABASE_URL_TEST` sama dengan `DATABASE_URL`.
 - [ ] Deploy (BE-06): pilih hosting backend bersama Isam, catat di `docs/kontrak.md` bagian 12, isi env, hubungkan repo ke Vercel (Root Directory `frontend`, env `BACKEND_URL`). Selesai kalau halaman di `.vercel.app` bisa membuka `/api/sehat` dari backend production.
 - [ ] Commit `chore: fondasi backend dan deploy pertama`.
 
@@ -144,12 +144,12 @@ Dikerjakan **sebelum S2**, karena semua endpoint butuh `warung_id` dari sesi.
 
 File: `app/auth.py`, `app/routers/auth.py`, `app/db/warung.py`, `app/db/pengguna.py` (`cari_pengguna`). Tes: `tests/test_auth.py`, `tests/db/test_warung.py`, `tests/test_isolasi.py`.
 
-- [ ] Tes wajib: login benar → cookie `sesi`; password salah → 401; endpoint selain `publik` tanpa cookie → 401; kasir memanggil endpoint khusus pemilik → 403 `Khusus pemilik`; `GET /api/produk` sebagai kasir → `harga_beli_terakhir` `null`, sebagai pemilik → terisi (dua tes `GET /api/produk` ini dilengkapi di S2).
-- [ ] Tes wajib daftar: berhasil → 201 + cookie, warung baru kosong; email sudah dipakai → 409 dan **tidak** ada baris `warung` yang tertinggal; password < 8 karakter → 400; `warung_id` yang disisipkan di body diabaikan.
-- [ ] Buat kerangka `tests/test_isolasi.py`: satu tes per endpoint yang memakai ID. Login sebagai warung B, minta data warung A, harus 404. Setiap tugas berikutnya menambah tesnya di sini.
-- [ ] Login untuk keempat peran (BE-50 s.d. BE-52, BE-54) dan daftar warung (BE-60 s.d. BE-62) sesuai `docs/kontrak.md` bagian 8. Buat lima dependency (`butuh_login`, `butuh_warung`, `butuh_pemilik`, `butuh_penyalur`, `butuh_pengelola`). Router agen memakai `butuh_pemilik` (koordinasi dengan Naira). Endpoint yang dibuat setelah ini langsung memakai salah satunya.
-- [ ] `GET /api/wilayah` (publik) untuk pilihan wilayah di form daftar.
-- [ ] Commit `feat: login, daftar warung, dan isolasi data`.
+- [x] Tes wajib: login benar → cookie `sesi`; password salah → 401; endpoint selain `publik` tanpa cookie → 401; kasir memanggil endpoint khusus pemilik → 403 `Khusus pemilik`; `GET /api/produk` sebagai kasir → `harga_beli_terakhir` `null`, sebagai pemilik → terisi (dua tes `GET /api/produk` ini dilengkapi di S2).
+- [x] Tes wajib daftar: berhasil → 201 + cookie, warung baru kosong; email sudah dipakai → 409 dan **tidak** ada baris `warung` yang tertinggal; password < 8 karakter → 400; `warung_id` yang disisipkan di body diabaikan.
+- [x] Buat kerangka `tests/test_isolasi.py`: satu tes per endpoint yang memakai ID. Login sebagai warung B, minta data warung A, harus 404. Setiap tugas berikutnya menambah tesnya di sini.
+- [x] Login untuk keempat peran (BE-50 s.d. BE-52, BE-54) dan daftar warung (BE-60 s.d. BE-62) sesuai `docs/kontrak.md` bagian 8. Buat lima dependency (`butuh_login`, `butuh_warung`, `butuh_pemilik`, `butuh_penyalur`, `butuh_pengelola`). Router agen memakai `butuh_pemilik` (koordinasi dengan Naira). Endpoint yang dibuat setelah ini langsung memakai salah satunya.
+- [x] `GET /api/wilayah` (publik) untuk pilihan wilayah di form daftar.
+- [x] Commit `feat: login, daftar warung, dan isolasi data`.
 
 ### S2: Transaksi kasir (Syahla, 25–26 Des, setelah S5a, lapis 1)
 
@@ -160,22 +160,22 @@ buat_transaksi(warung_id: str, items: list[ItemKeranjang], metode: Literal['tuna
 ambil_struk(nomor: str) -> dict | None
 ```
 
-- [ ] Tes wajib:
+- [x] Tes wajib:
   - Stok berkurang, total dan kembalian benar.
   - **Dua transaksi berebut stok terakhir** (pakai `ThreadPoolExecutor`): tepat satu berhasil, satu `StokTidakCukup`, stok akhir 0.
   - Tunai dengan uang kurang → `UangKurang`.
   - Jumlah ≤ 0 atau produk tidak ada → `ValidasiGagal`.
   - Nomor struk cocok dengan `^TRX-\d{8}-\d{4}-[A-Z0-9]{6}$`, urutannya per warung per hari WIB.
   - Warung B menjual barang warung A → `ValidasiGagal`, stok warung A tidak berubah.
-- [ ] Logika stok aman persis seperti `docs/kontrak.md` bagian 5 (BE-21 s.d. BE-24): satu transaksi database, `UPDATE ... WHERE stok >= :jumlah`, cek baris yang berubah, simpan harga jual dan harga beli saat itu.
-- [ ] Endpoint (BE-20, BE-25): `GET /api/produk`, `POST /api/transaksi` (409 untuk stok), `GET /api/struk/{nomor}` (404, isi termasuk `nama_warung`).
-- [ ] Commit `feat: transaksi kasir dengan stok aman`.
+- [x] Logika stok aman persis seperti `docs/kontrak.md` bagian 5 (BE-21 s.d. BE-24): satu transaksi database, `UPDATE ... WHERE stok >= :jumlah`, cek baris yang berubah, simpan harga jual dan harga beli saat itu.
+- [x] Endpoint (BE-20, BE-25): `GET /api/produk`, `POST /api/transaksi` (409 untuk stok), `GET /api/struk/{nomor}` (404, isi termasuk `nama_warung`).
+- [x] Commit `feat: transaksi kasir dengan stok aman`.
 
 ### S3: Data untuk Asisten dan perbandingan Agen (Syahla, 27–28 Des, lapis 1)
 
 File: `app/db/produk.py`, `banding.py`, `pesanan.py`, `laporan.py`, `app/routers/penyalur.py` (`GET /api/penyalur`, `POST /api/penyalur/banding`), `app/routers/produk.py` (terima), `app/routers/dasbor.py`, `app/routers/laporan.py`. Tes: satu file per modul di `tests/db/`.
 
-- [ ] Tes wajib:
+- [x] Tes wajib:
   - `ringkas_penjualan`: Telur Ayam terjual > 0, `laba_kotor == omzet − modal`.
   - `bandingkan_penyalur(WARUNG_DEMO, [telur 30])`: 3 Agen, urut **total** termurah, `total == subtotal + ongkir`.
   - Agen yang `menunggu`, `ditolak`, nonaktif, atau tidak melayani wilayah warung **tidak pernah** muncul.
@@ -183,16 +183,16 @@ File: `app/db/produk.py`, `banding.py`, `pesanan.py`, `laporan.py`, `app/routers
   - `simpan_draft_pesanan`: harga dan ongkir diambil server dari database, bukan dari argumen. Total + ongkir melebihi budget → `ValidasiGagal`. Agen tidak layak → `TidakDitemukan`.
   - `terima_barang(WARUNG_DEMO, TELUR, 0)` → `ValidasiGagal('Jumlah harus lebih dari 0')`.
   - Isolasi: data warung B tidak memuat data warung A.
-- [ ] Fungsi Syahla di `docs/kontrak.md` bagian 9 (BE-30 s.d. BE-35). Tanda tangan jangan diubah: Naira sudah memakai versi palsunya.
-- [ ] Endpoint (BE-35 s.d. BE-37): `GET /api/penyalur`, `POST /api/penyalur/banding`, `POST /api/produk/{id}/terima`, `GET /api/dasbor`, `GET /api/laporan`, `GET /api/laporan/{id}`.
-- [ ] Kabari Naira di grup begitu fungsi asli siap (target 28 Des).
-- [ ] Commit `feat: fungsi data dan perbandingan agen`.
+- [x] Fungsi Syahla di `docs/kontrak.md` bagian 9 (BE-30 s.d. BE-35). Tanda tangan jangan diubah: Naira sudah memakai versi palsunya.
+- [x] Endpoint (BE-35 s.d. BE-37): `GET /api/penyalur`, `POST /api/penyalur/banding`, `POST /api/produk/{id}/terima`, `GET /api/dasbor`, `GET /api/laporan`, `GET /api/laporan/{id}`.
+- [x] Kabari Naira di grup begitu fungsi asli siap (target 28 Des).
+- [x] Commit `feat: fungsi data dan perbandingan agen`.
 
 ### S6: Barang, Agen, pengelola, dan unggah Excel (Isam, 25 Des – 2 Jan, direview Syahla)
 
 Kerjakan berurutan. Lapis 2 dan 3 boleh dipotong sesuai titik cek. `db/produk.py`, `routers/penyalur.py`, dan `routers/auth.py` juga diisi Syahla: selalu `git pull` dulu, dan tambahkan fungsi baru tanpa mengubah yang sudah ada. Setiap endpoint yang memakai ID ditambah ke `tests/test_isolasi.py`.
 
-- [ ] **S6a barang dan katalog (25–26 Des, lapis 1, BE-70 s.d. BE-72, BE-80):** `GET /api/katalog`, `POST`, `PUT`, `DELETE /api/produk`. File: `app/db/katalog.py`, `app/db/produk.py`, `app/routers/katalog.py`, `app/routers/produk.py`. Tes: angka negatif → 400; barang katalog yang sama dua kali → 409; barang yang pernah dihapus aktif lagi saat ditambah; `PUT` tidak mengubah stok; struk lama barang yang dihapus tetap bisa dibuka; barang warung lain → 404; kasir → 403.
+- [x] **S6a barang dan katalog (25–26 Des, lapis 1, BE-70 s.d. BE-72, BE-80):** `GET /api/katalog`, `POST`, `PUT`, `DELETE /api/produk`. File: `app/db/katalog.py`, `app/db/produk.py`, `app/routers/katalog.py`, `app/routers/produk.py`. Tes: angka negatif → 400; barang katalog yang sama dua kali → 409; barang yang pernah dihapus aktif lagi saat ditambah; `PUT` tidak mengubah stok; struk lama barang yang dihapus tetap bisa dibuka; barang warung lain → 404; kasir → 403.
 - [ ] **S6b Agen (27–28 Des, lapis 2, BE-90 s.d. BE-93):** `POST /api/auth/daftar-agen` dan semua `/api/penyalur/saya*` selain template dan unggahan. File: `app/db/penyalur.py`, `app/routers/penyalur.py`, `app/routers/auth.py`. Tes: Agen baru berstatus `menunggu` dan tidak muncul di `banding`; ganti `nama` atau `nib` → kembali `menunggu`, ganti harga atau telepon → tidak; harga ≤ 0 → 400; Agen A tidak bisa membaca atau mengubah harga Agen B.
 - [ ] **S6c pengelola (29–30 Des, lapis 2, BE-81, BE-94, BE-95):** `/api/pengelola/penyalur*` (tanpa `aktif`), `POST` dan `PUT /api/katalog`. File: `app/db/pengelola.py`, `app/routers/pengelola.py`, `app/routers/katalog.py`. Tes: setelah disetujui Agen muncul di `banding`; menolak tanpa alasan → 400; pemilik, kasir, dan Agen → 403; pengelola memanggil `/api/dasbor`, `/api/laporan`, `/api/produk`, `/api/agen/run` → 403.
 - [ ] **S6d unggah Excel milik Agen sendiri (31 Des – 1 Jan, lapis 3, BE-96 s.d. BE-98, BE-100):** aturan lengkap di `docs/kontrak.md` bagian 5, *Unggah harga dari Excel*. File: `app/excel.py`, `app/db/unggahan.py`, `app/routers/unggahan.py`. `kenali_kolom` dan `cocokkan_nama` milik Naira dipalsukan di tes. Tes:
@@ -216,25 +216,33 @@ setujui_aksi(warung_id: str, aksi_id: str, jumlah: list[dict] | None = None) -> 
 tolak_aksi(warung_id: str, aksi_id: str, alasan: str) -> dict                            # { status: 'ditolak' }
 ```
 
-- [ ] Tes wajib (`kirim_email_pesanan` dan `lanjutkan_run` dipalsukan):
+- [x] Tes wajib (`kirim_email_pesanan` dan `lanjutkan_run` dipalsukan):
   - **Setujui dua kali bersamaan**: tepat satu berhasil, satu `SudahDiputuskan`, email dipanggil **sekali**.
   - Jumlah diubah: subtotal dan total dihitung ulang server, harga dan ongkir tetap dari draft.
   - Agen tujuan sudah dinonaktifkan atau ditolak sejak draft dibuat → `ValidasiGagal`, aksi tetap `menunggu`, email tidak dipanggil.
   - Jumlah diubah jadi 0 → `ValidasiGagal`, status aksi tetap `menunggu`.
   - Pemilik warung B menyetujui atau menolak aksi warung A → `TidakDitemukan`, status tetap `menunggu`, email tidak dipanggil.
   - Tolak → `lanjutkan_run(warung_id, run_id, { tool: 'kirim_pesanan', disetujui: False, alasan: 'Terlalu mahal' })`.
-- [ ] Urutan di `setujui_aksi` (BE-40 s.d. BE-46): validasi dulu → kunci (`UPDATE ... WHERE status = 'menunggu'`) → jalankan aksi (`kirim_email_pesanan` + `tandai_pesanan_dikirim`, atau `ubah_harga_jual`) → `lanjutkan_run`.
-- [ ] `email.py` (BE-44): Resend, tabel barang/jumlah/harga/subtotal/ongkir/total pakai `format_rupiah`, selalu ke `EMAIL_PENYALUR_TIRUAN`, bukan ke email yang diketik Agen. Isi email memuat nama Agen dan email aslinya, nama warung, dan alamat kirim.
-- [ ] Endpoint: `POST /api/aksi/{id}/setujui` (400, 409), `POST /api/aksi/{id}/tolak` (409).
-- [ ] Commit `feat: eksekusi aksi setelah persetujuan`.
+- [x] Urutan di `setujui_aksi` (BE-40 s.d. BE-46): validasi dulu → kunci (`UPDATE ... WHERE status = 'menunggu'`) → jalankan aksi (`kirim_email_pesanan` + `tandai_pesanan_dikirim`, atau `ubah_harga_jual`) → `lanjutkan_run`.
+- [x] `email.py` (BE-44): Resend, tabel barang/jumlah/harga/subtotal/ongkir/total pakai `format_rupiah`, selalu ke `EMAIL_PENYALUR_TIRUAN`, bukan ke email yang diketik Agen. Isi email memuat nama Agen dan email aslinya, nama warung, dan alamat kirim.
+- [x] Endpoint: `POST /api/aksi/{id}/setujui` (400, 409), `POST /api/aksi/{id}/tolak` (409).
+- [x] Commit `feat: eksekusi aksi setelah persetujuan`.
+
+Catatan: 301 pytest passed. Pengujian persetujuan
+dan email menggunakan mock. Integrasi fungsi asli
+ambil_aksi dan lanjutkan_run menunggu Naira.
 
 ### S5b: Reset demo (Syahla, 2 Jan)
 
 File: `app/routers/demo.py`.
 
-- [ ] `POST /api/demo/reset` (BE-53): dalam satu transaksi, kembalikan data warung demo, profil + status + wilayah + harga Agen demo, dan barang katalog seed ke `buat_data_seed(42)`. Baris `warung`, `penyalur`, dan `pengguna` demo tidak dihapus, supaya sesi login dan pesanan warung lain tetap berlaku.
-- [ ] Tes wajib: barang dan transaksi warung B serta harga Agen lain utuh setelah reset; Agen demo yang sempat ditolak kembali `terverifikasi`; pemilik warung B memanggil reset → 403 `Khusus warung demo`.
-- [ ] Commit `feat: reset data demo`.
+- [x] `POST /api/demo/reset` (BE-53): dalam satu transaksi, kembalikan data warung demo, profil + status + wilayah + harga Agen demo, dan barang katalog seed ke `buat_data_seed(42)`. Baris `warung`, `penyalur`, dan `pengguna` demo tidak dihapus, supaya sesi login dan pesanan warung lain tetap berlaku.
+- [x] Tes wajib: barang dan transaksi warung B serta harga Agen lain utuh setelah reset; Agen demo yang sempat ditolak kembali `terverifikasi`; pemilik warung B memanggil reset → 403 `Khusus warung demo`.
+- [x] Commit `feat: reset data demo`.
+
+**Catatan pengujian:** 9 tes S5b lulus.
+Full pytest: 310 passed, termasuk tes isolasi
+data, hak akses, dan rollback reset.
 
 ### X1: Uji alur lengkap (2–3 Jan, semua orang)
 

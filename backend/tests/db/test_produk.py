@@ -207,3 +207,153 @@ def test_riwayat_penjualan_tetap_ada_setelah_barang_dihapus(warung):
             SELECT i.nama_saat_itu, i.harga_jual_saat_itu FROM item_transaksi i
             JOIN produk p ON p.id = i.produk_id WHERE i.transaksi_id = :id
         """), {"id": transaksi_id}).one() == ("Telur Ayam", 30000)
+
+def test_ambil_stok_semua_produk(warung_a):
+    from app.db.produk import ambil_stok
+
+    hasil = ambil_stok(warung_a)
+
+    assert len(hasil) == 25
+
+
+def test_ambil_stok_filter_produk(warung_a):
+    from app.db.produk import ambil_stok
+
+    semua = ambil_stok(warung_a)
+    produk_id = semua[0].id
+
+    hasil = ambil_stok(warung_a, [produk_id])
+
+    assert len(hasil) == 1
+    assert hasil[0].id == produk_id
+
+
+def test_ambil_stok_filter_kosong(warung_a):
+    from app.db.produk import ambil_stok
+
+    assert ambil_stok(warung_a, []) == []
+
+
+def test_ambil_stok_filter_antarwarung(warung_a, warung_b):
+    from app.db.produk import ambil_stok
+
+    produk_id = ambil_stok(warung_a)[0].id
+
+    assert ambil_stok(warung_b, [produk_id]) == []
+
+
+def test_ambil_stok_id_tidak_valid(warung_a):
+    from app.db.produk import ambil_stok
+
+    assert ambil_stok(warung_a, ["id-palsu"]) == []
+
+@pytest.fixture
+def produk_s3(warung_a, warung_b):
+    from app.db.produk import ambil_stok, buat_produk
+    from app.schemas import ProdukBaru
+
+    katalog_id = ambil_stok(warung_a)[0].katalog_id
+
+    return buat_produk(
+        warung_b,
+        ProdukBaru(
+            katalog_id=katalog_id,
+            harga_jual=5000,
+            harga_beli_terakhir=3000,
+            stok=10,
+            stok_minimum=2,
+        ),
+    )
+
+
+def test_terima_barang_berhasil(warung_b, produk_s3):
+    from app.db.produk import terima_barang, ambil_stok
+
+    hasil = terima_barang(
+        warung_b,
+        produk_s3.id,
+        5,
+    )
+
+    assert hasil.id == produk_s3.id
+    assert hasil.stok == 15
+    assert hasil.harga_jual == 5000
+    assert hasil.harga_beli_terakhir == 3000
+
+    tersimpan = ambil_stok(
+        warung_b,
+        [produk_s3.id],
+    )[0]
+
+    assert tersimpan.stok == 15
+
+
+@pytest.mark.parametrize("jumlah", [0, -1])
+def test_terima_barang_jumlah_invalid(
+    warung_b, produk_s3, jumlah
+):
+    from app.db.produk import terima_barang, ambil_stok
+    from app.errors import ValidasiGagal
+
+    with pytest.raises(
+        ValidasiGagal,
+        match="Jumlah harus lebih dari 0",
+    ):
+        terima_barang(
+            warung_b,
+            produk_s3.id,
+            jumlah,
+        )
+
+    assert ambil_stok(
+        warung_b,
+        [produk_s3.id],
+    )[0].stok == 10
+
+def test_ubah_harga_jual_berhasil(
+    warung_b, produk_s3
+):
+    from app.db.produk import ubah_harga_jual, ambil_stok
+
+    hasil = ubah_harga_jual(
+        warung_b,
+        produk_s3.id,
+        6000,
+    )
+
+    assert hasil.harga_jual == 6000
+    assert hasil.harga_beli_terakhir == 3000
+    assert hasil.stok == 10
+    assert hasil.stok_minimum == 2
+
+    tersimpan = ambil_stok(
+        warung_b,
+        [produk_s3.id],
+    )[0]
+
+    assert tersimpan.harga_jual == 6000
+
+
+@pytest.mark.parametrize(
+    "harga_baru",
+    [-1, 2_147_483_648],
+)
+def test_ubah_harga_jual_invalid(
+    warung_b, produk_s3, harga_baru
+):
+    from app.db.produk import ubah_harga_jual, ambil_stok
+    from app.errors import ValidasiGagal
+
+    with pytest.raises(ValidasiGagal):
+        ubah_harga_jual(
+            warung_b,
+            produk_s3.id,
+            harga_baru,
+        )
+
+    hasil = ambil_stok(
+        warung_b,
+        [produk_s3.id],
+    )[0]
+
+    assert hasil.harga_jual == 5000

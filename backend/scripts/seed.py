@@ -8,13 +8,13 @@ Baris milik warung dan Agen lain tidak disentuh.
 Pemilik: Isam. Lihat docs/kontrak.md bagian 13.
 """
 
-import os
 import sys
 
 import bcrypt
-from dotenv import load_dotenv
-from sqlalchemy import Connection, create_engine, text
+from sqlalchemy import Connection, text
 
+from app.config import konfigurasi
+from app.database import buat_engine
 from scripts.data_seed import buat_data_seed
 
 BENIH = 42
@@ -119,25 +119,67 @@ def isi_akun_demo(conn: Connection, data: dict, password: dict[str, str]) -> Non
 
 
 def main() -> None:
-    # Sementara membaca env di sini karena app/config.py belum diisi (Tugas S1).
-    # Pindahkan ke app.config begitu S1 selesai.
-    load_dotenv()
-    nama_url = "DATABASE_URL_TEST" if "--tes" in sys.argv[1:] else "DATABASE_URL"
-    kosong = [n for n in (nama_url, *ENV_PASSWORD.values()) if not os.getenv(n)]
+    mode_tes = "--tes" in sys.argv[1:]
+
+    nama_url = (
+        "DATABASE_URL_TEST"
+        if mode_tes
+        else "DATABASE_URL"
+    )
+
+    url = getattr(konfigurasi, nama_url)
+
+    kosong = [
+        nama
+        for nama in (nama_url, *ENV_PASSWORD.values())
+        if not getattr(konfigurasi, nama)
+    ]
+
     if kosong:
-        sys.exit("Isi dulu di backend/.env: " + ", ".join(kosong))
-    password = {peran: os.environ[nama] for peran, nama in ENV_PASSWORD.items()}
-    pendek = [ENV_PASSWORD[peran] for peran, isi in password.items() if len(isi) < 8]
+        sys.exit(
+            "Isi dulu di backend/.env: "
+            + ", ".join(kosong)
+        )
+
+    if mode_tes and url == konfigurasi.DATABASE_URL:
+        sys.exit(
+            "Database tes tidak boleh sama dengan database utama"
+        )
+
+    password = {
+        peran: getattr(konfigurasi, nama)
+        for peran, nama in ENV_PASSWORD.items()
+    }
+
+    pendek = [
+        ENV_PASSWORD[peran]
+        for peran, isi in password.items()
+        if len(isi) < 8
+    ]
+
     if pendek:
-        sys.exit("Password minimal 8 karakter: " + ", ".join(pendek))
+        sys.exit(
+            "Password minimal 8 karakter: "
+            + ", ".join(pendek)
+        )
 
     data = buat_data_seed(BENIH)
-    with create_engine(os.environ[nama_url]).begin() as conn:
-        isi_ulang_demo(conn, data)
-        isi_akun_demo(conn, data, password)
-    print(f"Selesai mengisi {nama_url}: {len(data['produk'])} produk, "
-          f"{len(data['transaksi'])} transaksi, {len(data['penyalur'])} Agen, "
-          f"{len(data['pengguna'])} akun.")
+    engine = buat_engine(url)
+
+    try:
+        with engine.begin() as conn:
+            isi_ulang_demo(conn, data)
+            isi_akun_demo(conn, data, password)
+    finally:
+        engine.dispose()
+
+    print(
+        f"Selesai mengisi {nama_url}: "
+        f"{len(data['produk'])} produk, "
+        f"{len(data['transaksi'])} transaksi, "
+        f"{len(data['penyalur'])} Agen, "
+        f"{len(data['pengguna'])} akun."
+    )
 
 
 if __name__ == "__main__":

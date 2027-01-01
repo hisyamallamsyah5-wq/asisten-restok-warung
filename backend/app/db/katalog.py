@@ -7,7 +7,7 @@ Pemilik: Syahla, Isam. Lihat docs/kontrak.md bagian 5, 7, dan 9.
 from sqlalchemy import text
 
 from app.database import transaksi
-from app.schemas import KatalogBarang
+from app.schemas import KatalogBarang, Wilayah
 
 
 def daftar_katalog(termasuk_nonaktif: bool = False) -> list[KatalogBarang]:
@@ -20,3 +20,18 @@ def daftar_katalog(termasuk_nonaktif: bool = False) -> list[KatalogBarang]:
             ORDER BY nama
         """), {"termasuk_nonaktif": termasuk_nonaktif})
         return [KatalogBarang(**b) for b in hasil.mappings()]
+
+def daftar_wilayah() -> list[Wilayah]:
+    """Mengambil daftar wilayah untuk pilihan pendaftaran."""
+
+    with transaksi() as conn:
+        hasil = conn.execute(text("""
+            SELECT CAST(id AS text) AS id, nama
+            FROM wilayah
+            ORDER BY nama
+        """))
+
+        return [
+            Wilayah(**baris)
+            for baris in hasil.mappings()
+        ]
