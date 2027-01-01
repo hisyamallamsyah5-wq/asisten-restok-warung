@@ -236,9 +236,13 @@ ambil_aksi dan lanjutkan_run menunggu Naira.
 
 File: `app/routers/demo.py`.
 
-- [ ] `POST /api/demo/reset` (BE-53): dalam satu transaksi, kembalikan data warung demo, profil + status + wilayah + harga Agen demo, dan barang katalog seed ke `buat_data_seed(42)`. Baris `warung`, `penyalur`, dan `pengguna` demo tidak dihapus, supaya sesi login dan pesanan warung lain tetap berlaku.
-- [ ] Tes wajib: barang dan transaksi warung B serta harga Agen lain utuh setelah reset; Agen demo yang sempat ditolak kembali `terverifikasi`; pemilik warung B memanggil reset → 403 `Khusus warung demo`.
+- [x] `POST /api/demo/reset` (BE-53): dalam satu transaksi, kembalikan data warung demo, profil + status + wilayah + harga Agen demo, dan barang katalog seed ke `buat_data_seed(42)`. Baris `warung`, `penyalur`, dan `pengguna` demo tidak dihapus, supaya sesi login dan pesanan warung lain tetap berlaku.
+- [x] Tes wajib: barang dan transaksi warung B serta harga Agen lain utuh setelah reset; Agen demo yang sempat ditolak kembali `terverifikasi`; pemilik warung B memanggil reset → 403 `Khusus warung demo`.
 - [ ] Commit `feat: reset data demo`.
+
+**Catatan pengujian:** 9 tes S5b lulus.
+Full pytest: 310 passed, termasuk tes isolasi
+data, hak akses, dan rollback reset.
 
 ### X1: Uji alur lengkap (2–3 Jan, semua orang)
 

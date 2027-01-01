@@ -20,6 +20,7 @@ from app.routers.penyalur import router as router_penyalur
 from app.routers.laporan import router as router_laporan
 from app.routers.dasbor import router as router_dasbor
 from app.routers.aksi import router as router_aksi
+from app.routers.demo import router as router_demo
 
 logger = logging.getLogger(__name__)
 
@@ -100,3 +101,4 @@ app.include_router(router_penyalur)
 app.include_router(router_laporan)
 app.include_router(router_dasbor)
 app.include_router(router_aksi)
+app.include_router(router_demo)
